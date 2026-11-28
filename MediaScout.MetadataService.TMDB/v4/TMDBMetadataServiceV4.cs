@@ -111,14 +111,18 @@ namespace MediaScout.MetadataService.TMDB.v4
             return SendAsync<ListItemStatus>(HttpMethod.Get, $"4/list/{listId}/item_status{queryString}", cancellationToken: cancellationToken);
         }
 
-        public Task<AccountListsResponse> GetAccountListsAsync(string accountObjectId, int? page = null, CancellationToken cancellationToken = default)
+        public async Task<AccountListsResponse> GetAccountListsAsync(string accountObjectId, int? page = null, CancellationToken cancellationToken = default)
         {
             var queryParameters = new Dictionary<string, string>();
             if (page.HasValue) queryParameters.Add("page", page.Value.ToString());
 
             var queryString = QueryStringHelper.Build(queryParameters);
-            // The account ID identifies the user, so the log shows the endpoint without it.
-            return SendAsync<AccountListsResponse>(HttpMethod.Get, $"4/account/{accountObjectId}/lists{queryString}", logPath: "4/account/{id}/lists", cancellationToken: cancellationToken);
+
+            // The account ID identifies the user, so this request is logged as its endpoint
+            // and sent without the logging that every other request gets.
+            _logger.LogDebug("TMDB v4 {Method} {Path}", HttpMethod.Get, "4/account/{id}/lists");
+            var response = await SendUnloggedAsync(HttpMethod.Get, $"4/account/{accountObjectId}/lists{queryString}", cancellationToken: cancellationToken);
+            return await ReadJsonAsync<AccountListsResponse>(response, cancellationToken);
         }
 
         #endregion
@@ -183,11 +187,15 @@ namespace MediaScout.MetadataService.TMDB.v4
 
         #endregion
 
-        // logPath: what the debug log shows instead of path, for a path that carries a user identifier.
-        private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? bearerOverride = null, object? requestBody = null, string? logPath = null, CancellationToken cancellationToken = default)
+        private Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? bearerOverride = null, object? requestBody = null, CancellationToken cancellationToken = default)
         {
-            _logger.LogDebug("TMDB v4 {Method} {Path}", method, logPath ?? path);
+            _logger.LogDebug("TMDB v4 {Method} {Path}", method, path);
+            return SendUnloggedAsync(method, path, bearerOverride, requestBody, cancellationToken);
+        }
 
+        // Sends without logging the path: for a path that carries a user identifier, whose caller logs its own line.
+        private async Task<HttpResponseMessage> SendUnloggedAsync(HttpMethod method, string path, string? bearerOverride = null, object? requestBody = null, CancellationToken cancellationToken = default)
+        {
             var request = new HttpRequestMessage(method, path);
 
             if (bearerOverride != null)
@@ -205,9 +213,14 @@ namespace MediaScout.MetadataService.TMDB.v4
             return response;
         }
 
-        private async Task<T> SendAsync<T>(HttpMethod method, string path, string? bearerOverride = null, object? requestBody = null, string? logPath = null, CancellationToken cancellationToken = default)
+        private async Task<T> SendAsync<T>(HttpMethod method, string path, string? bearerOverride = null, object? requestBody = null, CancellationToken cancellationToken = default)
         {
-            var response = await SendAsync(method, path, bearerOverride, requestBody, logPath, cancellationToken);
+            var response = await SendAsync(method, path, bearerOverride, requestBody, cancellationToken);
+            return await ReadJsonAsync<T>(response, cancellationToken);
+        }
+
+        private static async Task<T> ReadJsonAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+        {
             var jsonString = await response.Content.ReadAsStringAsync(cancellationToken);
             return JsonSerializer.Deserialize<T>(jsonString, JsonOptions)!;
         }
