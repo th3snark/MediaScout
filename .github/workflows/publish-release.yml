@@ -1,5 +1,8 @@
 name: Publish Release
 
+# Runs on a v* tag, or by hand. A manual run on any branch other than master builds and
+# tests only (quality-gate); the publish and GitHub Release jobs are skipped.
+
 on:
   push:
     tags: ["v*"]
