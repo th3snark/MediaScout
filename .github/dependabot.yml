@@ -1,0 +1,38 @@
+# Weekly version-update checks. Security fixes come separately (Dependabot security updates
+# are switched on for the repository). Updates are grouped so each ecosystem opens at most
+# one pull request a week for minor and patch versions; major versions get their own.
+version: 2
+updates:
+  # NuGet: versions are pinned centrally in Directory.Packages.props.
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      nuget-minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  # The website's build tools. A bump to esbuild or workerd also needs its exact version
+  # re-approved under "allowScripts" in website/package.json, or their install scripts won't run.
+  - package-ecosystem: "npm"
+    directory: "/website"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  # Actions in publish-release.yml are pinned by commit SHA; Dependabot updates the SHA and
+  # the version comment together.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      actions:
+        patterns: ["*"]
