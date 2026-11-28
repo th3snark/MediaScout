@@ -1,0 +1,297 @@
+<UserControl x:Class="MediaScout.Panels.TranscriptPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:behaviors="clr-namespace:MediaScout.Behaviors"
+             mc:Ignorable="d"
+             PreviewKeyDown="TranscriptPanel_PreviewKeyDown"
+             ScrollViewer.ScrollChanged="TranscriptGrid_ScrollChanged"
+             d:DesignHeight="220"
+             d:DesignWidth="900">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Severity filter buttons: each shows a live count (TranscriptViewModel.ErrorCount/
+             WarningCount/MessageCount) and independently shows/hides that severity in the grid
+             below via ShowErrors/ShowWarnings/ShowMessages. An in-session jump-to-next/previous-
+             error feature was tried once and dropped in favor of these toggles alone, but Next
+             Error/Previous Error (the context menu below, TranscriptViewModel.NextError/
+             PreviousError) has since been added back as a VS-Error-List-style companion - it walks
+             Error-severity rows within EntriesView, so it already respects whatever these toggles
+             currently show/hide. All per-icon/per-label/toolbar visual properties live in
+             AppTheme.xaml (AppTranscript* styles) - nothing here is a local color/font/margin
+             override. -->
+        <StackPanel Grid.Row="0"
+                    Style="{StaticResource AppTranscriptToolbarStyle}">
+            <ToggleButton IsChecked="{Binding ShowErrors}"
+                          Style="{StaticResource AppSeverityFilterToggleButtonStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource AppTranscriptErrorIconStyle}" />
+                    <TextBlock Style="{StaticResource AppTranscriptFilterCountLabelStyle}">
+                        <Run Text="{Binding ErrorCount, Mode=OneWay}" /><Run Text=" Errors" />
+                    </TextBlock>
+                </StackPanel>
+            </ToggleButton>
+            <ToggleButton IsChecked="{Binding ShowWarnings}"
+                          Style="{StaticResource AppSeverityFilterToggleButtonStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource AppTranscriptWarningIconStyle}" />
+                    <TextBlock Style="{StaticResource AppTranscriptFilterCountLabelStyle}">
+                        <Run Text="{Binding WarningCount, Mode=OneWay}" /><Run Text=" Warnings" />
+                    </TextBlock>
+                </StackPanel>
+            </ToggleButton>
+            <ToggleButton IsChecked="{Binding ShowMessages}"
+                          Style="{StaticResource AppSeverityFilterToggleButtonStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource AppTranscriptMessageIconStyle}" />
+                    <TextBlock Style="{StaticResource AppTranscriptFilterCountLabelStyle}">
+                        <Run Text="{Binding MessageCount, Mode=OneWay}" /><Run Text=" Messages" />
+                    </TextBlock>
+                </StackPanel>
+            </ToggleButton>
+        </StackPanel>
+
+        <!-- Replaces the former plain TextBox: a DataGrid gives per-line Severity/Text columns (so
+             errors can be filtered/found - see the severity toggles above), plus Type/Item/Season/
+             Season Title/Episode/Episode Title/Folder/File columns (bound to TranscriptEntry.Context)
+             so a row's full context is readable directly off the row - see TranscriptContext/
+             TranscriptEntry for why the former Level-based indentation was dropped entirely in favor
+             of this. Season Title/Episode Title are hidden by default (Visibility="Collapsed" in
+             XAML, not the ColumnChooserHiddenColumns setting - see DataGridColumnChooserBehavior)
+             since the plain Season/Episode numbers are the go-to columns in normal usage. Bound to
+             EntriesView (a filtered ICollectionView over TranscriptViewModel.Entries), not Entries
+             directly, so the severity toggles can hide/show rows without ever discarding transcript
+             history. All constant visual/behavioral configuration (background, selection mode,
+             virtualization, etc.) lives in
+             AppTranscriptDataGridStyle/AppTranscriptGridCellStyle/AppTranscriptGridRowStyle/
+             AppTranscriptGridRowHeaderStyle in AppTheme.xaml, scoped by x:Key so it can't leak onto
+             ProcessAllMoviesDialog's unrelated dgMovies - only ItemsSource/SelectedItem (per-instance
+             data) and Columns/RowStyle/ContextMenu (structural content, not simple properties) stay
+             inline here. RowStyle is a local BasedOn override of AppTranscriptGridRowStyle rather than
+             a StaticResource reference, purely so its EventSetter (row right-click capture for Copy
+             Row, see TranscriptRow_PreviewMouseRightButtonDown in the code-behind) has this file's own
+             code-behind class to resolve its Handler against - AppTheme.xaml is a shared
+             ResourceDictionary with no code-behind of its own. HeadersVisibility="All" (set on
+             AppTranscriptDataGridStyle) turns the row header back on
+             purely for its built-in current-row arrow glyph - it's always the leftmost column,
+             ahead of every DataGridColumn below, since it isn't itself a DataGridColumn. Per-column
+             show/hide is handled entirely by DataGridColumnChooserBehavior (EnableColumnChooser
+             below), which injects a "Show Columns" submenu into DataGrid.ContextMenu at runtime -
+             it isn't declared in the ContextMenu block further down. EnableColumnWidthLock adds a
+             Visual-Studio-style checkable "Lock Column Widths" item alongside it, and persists both
+             that lock state and every resizable column's width - see DataGridColumnChooserBehavior
+             for how a first-time user still gets sensible per-column defaults with nothing saved yet. -->
+        <DataGrid Grid.Row="1"
+                  x:Name="dgTranscript"
+                  Style="{StaticResource AppTranscriptDataGridStyle}"
+                  CellStyle="{StaticResource AppTranscriptGridCellStyle}"
+                  RowHeaderStyle="{StaticResource AppTranscriptGridRowHeaderStyle}"
+                  behaviors:DataGridColumnChooserBehavior.EnableColumnChooser="True"
+                  behaviors:DataGridColumnChooserBehavior.PersistenceKey="Transcript"
+                  behaviors:DataGridColumnChooserBehavior.EnableColumnWidthLock="True"
+                  ItemsSource="{Binding EntriesView}"
+                  SelectedItem="{Binding SelectedEntry, Mode=TwoWay}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Time"
+                                     Binding="{Binding Timestamp, StringFormat='HH:mm:ss.fff'}"
+                                     Width="Auto">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="When this message was logged" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <!-- Header is blank and the column sized via SizeToCells (not a hardcoded pixel Width)
+                     so it collapses to exactly the icon's own width regardless of font/DPI - showing
+                     only the severity icon, not the "Error"/"Warning"/"Message" text, since the icon
+                     alone already matches the toolbar filter buttons above. DisplayName gives the
+                     "Show Columns" submenu a real label ("Severity") since the blank Header itself
+                     isn't human-readable. -->
+                <DataGridTemplateColumn Header=""
+                                         behaviors:DataGridColumnChooserBehavior.DisplayName="Severity"
+                                         Width="SizeToCells"
+                                         CanUserResize="False">
+                    <DataGridTemplateColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="Message, Warning, or Error - matches the filter toggles above" />
+                        </Style>
+                    </DataGridTemplateColumn.HeaderStyle>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Style="{StaticResource AppTranscriptSeverityCellIconStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Text"
+                                         Width="Auto">
+                    <DataGridTemplateColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="The log message itself" />
+                        </Style>
+                    </DataGridTemplateColumn.HeaderStyle>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Text}"
+                                       Style="{StaticResource AppTranscriptGridTextCellStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <!-- Context.MediaType/ItemName/Season/Episode/FolderPath/FileName default to
+                     TranscriptContext.None's blank values for rows with no item association (e.g.
+                     generic/startup messages), so these bindings never throw. Type is icon-only, same
+                     treatment as the Severity column above (blank Header + DisplayName for the "Show
+                     Columns" submenu label, Width="SizeToCells" to fit the icon exactly) - styled by
+                     AppTranscriptMediaTypeCellIconStyle in AppTheme.xaml, which reuses the same
+                     movies.ico/tv-show.ico icons as the app's tab headers instead of a font glyph. -->
+                <DataGridTemplateColumn Header=""
+                                         behaviors:DataGridColumnChooserBehavior.DisplayName="Type"
+                                         Width="SizeToCells"
+                                         CanUserResize="False">
+                    <DataGridTemplateColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="Whether this message is about a Movie or a TV Show - blank for generic messages" />
+                        </Style>
+                    </DataGridTemplateColumn.HeaderStyle>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Image Style="{StaticResource AppTranscriptMediaTypeCellIconStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Item"
+                                     Binding="{Binding Context.ItemName}"
+                                     Width="Auto">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="The movie title or TV show name this message is about" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Season"
+                                     Binding="{Binding Context.Season}"
+                                     Width="Auto">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="The season number - TV Show messages only" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <!-- Hidden by default (Visibility="Collapsed") - the season number above is the
+                     go-to column in normal usage; this is available via "Show Columns" for anyone
+                     who needs the season's display name instead of/alongside its number. -->
+                <DataGridTextColumn Header="Season Title"
+                                     Binding="{Binding Context.SeasonTitle}"
+                                     Width="Auto"
+                                     Visibility="Collapsed">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="The season's display name (e.g. &quot;Season 01&quot; or &quot;Specials&quot;) - TV Show messages only" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Episode"
+                                     Binding="{Binding Context.Episode}"
+                                     Width="Auto">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="The episode number - TV Show messages only" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <!-- Hidden by default (Visibility="Collapsed") - the episode number above is the
+                     go-to column in normal usage; this is available via "Show Columns" for anyone
+                     who needs the episode's actual title. -->
+                <DataGridTextColumn Header="Episode Title"
+                                     Binding="{Binding Context.EpisodeTitle}"
+                                     Width="Auto"
+                                     Visibility="Collapsed">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="The episode's title - TV Show messages only" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Folder"
+                                     Binding="{Binding Context.FolderPath}"
+                                     Width="Auto">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="The folder this message is about" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="File"
+                                     Binding="{Binding Context.FileName}"
+                                     Width="Auto">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="The media file this message is about" />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+            <!-- BasedOn AppTranscriptGridRowStyle (still the source of every visual Setter) so this
+                 view's own code-behind can capture "which row was right-clicked" for Copy Row -
+                 EventSetter needs a code-behind class to resolve its Handler against, which the
+                 shared AppTheme.xaml ResourceDictionary doesn't have. -->
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow"
+                       BasedOn="{StaticResource AppTranscriptGridRowStyle}">
+                    <EventSetter Event="PreviewMouseRightButtonDown"
+                                 Handler="TranscriptRow_PreviewMouseRightButtonDown" />
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="_Copy"
+                              Click="mnuTranscriptCopy_Click" />
+                    <MenuItem Header="Copy _Row"
+                              Click="mnuTranscriptCopyRow_Click" />
+                    <MenuItem Header="_Save..."
+                              Click="mnuTranscriptSave_Click" />
+                    <MenuItem Header="C_lear..."
+                              Click="mnuTranscriptClear_Click" />
+                    <Separator />
+                    <MenuItem Header="Go to _Bottom"
+                              InputGestureText="Ctrl+End"
+                              Click="mnuTranscriptGoToBottom_Click" />
+                    <MenuItem Header="Go to _Top"
+                              InputGestureText="Ctrl+Home"
+                              Click="mnuTranscriptGoToTop_Click" />
+                    <Separator />
+                    <MenuItem Header="_Next Error"
+                              Click="mnuTranscriptNextError_Click" />
+                    <MenuItem Header="Pre_vious Error"
+                              Click="mnuTranscriptPreviousError_Click" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+        </DataGrid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,186 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        x:Class="MediaScout.SubtitleSelectionDialog"
+        x:Name="Window"
+        Title="{x:Static h:DialogNames.SelectSubtitleTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.SelectSubtitleId}"
+        Width="980"
+        MinWidth="980"
+        MinHeight="300"
+        Height="440"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource AppWindowBackgroundBrush}">
+
+    <Grid x:Name="LayoutRoot"
+          Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: "Subtitles for" label + item name badge, mirroring SelectResultDialog's header -->
+        <Grid Grid.Row="0"
+              Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0"
+                   Content="Subtitles for"
+                   Style="{StaticResource AppDialogHeadingStyle}" />
+            <Label Grid.Column="1"
+                   Content="{Binding ItemName}"
+                   Name="lbItemName"
+                   Style="{StaticResource AppDialogHeadingStyle}">
+                <Label.ContentTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </Label.ContentTemplate>
+            </Label>
+        </Grid>
+
+        <DataGrid x:Name="dgResults"
+                  Grid.Row="1"
+                  Style="{StaticResource AppDialogDataGridStyle}"
+                  IsTextSearchEnabled="True"
+                  ItemsSource="{Binding Rows}"
+                  SelectedItem="{Binding SelectedRow}"
+                  MouseDoubleClick="dgResults_MouseDoubleClick">
+            <!-- A moviehash match is the one signal here that's a guarantee rather than a heuristic
+                 (see SubtitleSelectionHelper's ordering comment) - the checkbox column alone doesn't
+                 make that stand out in a grid this wide, so matching rows also get a colored outline
+                 and bold text. Deliberately BorderBrush/BorderThickness, NOT Background - confirmed
+                 against WPF-UI 4.3.0's actual DefaultDataGridRowStyle ControlTemplate
+                 (Wpf.Ui/Controls/DataGrid/DataGrid.xaml) that its ControlTemplate.Triggers include
+                 `<Trigger Property="AlternationIndex" Value="0"><Setter TargetName="DGR_Border"
+                 Property="Background" .../></Trigger>` - since this grid never sets AlternationCount,
+                 every row's AlternationIndex stays at its default of 0, so that trigger is
+                 permanently active on every row, unconditionally pinning DGR_Border's actual rendered
+                 Background to DataGrid.RowBackground (Transparent). A ControlTemplate trigger
+                 targeting a named part like that always outranks a plain Style.Trigger on the
+                 templated parent's own Background property, so a Background Setter here would be
+                 silently discarded regardless of MatchesYourFile (confirmed live: ticks/data correct,
+                 no visible tint). BorderBrush/BorderThickness are untouched by any trigger in that
+                 template, so they render correctly. -->
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow"
+                       BasedOn="{StaticResource DefaultDataGridRowStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MatchesYourFile}"
+                                     Value="True">
+                            <Setter Property="BorderBrush"
+                                    Value="{StaticResource AppSuccessBrush}" />
+                            <Setter Property="BorderThickness"
+                                    Value="2" />
+                            <Setter Property="FontWeight"
+                                    Value="Bold" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Language"
+                                    Width="90"
+                                    Binding="{Binding Language}" />
+                <DataGridTextColumn Header="Type"
+                                    Width="80"
+                                    Binding="{Binding Variant}" />
+                <DataGridCheckBoxColumn Header="Matches File"
+                                         Width="110"
+                                         Binding="{Binding MatchesYourFile, Mode=OneWay}" />
+                <DataGridCheckBoxColumn Header="HD"
+                                         Width="50"
+                                         Binding="{Binding Hd, Mode=OneWay}" />
+                <DataGridCheckBoxColumn Header="Trusted"
+                                         Width="80"
+                                         Binding="{Binding FromTrusted, Mode=OneWay}" />
+                <DataGridCheckBoxColumn Header="MT/AI"
+                                         Width="70"
+                                         Binding="{Binding MachineOrAiTranslated, Mode=OneWay}" />
+                <DataGridTextColumn Header="Release"
+                                     Width="*"
+                                     MinWidth="200"
+                                     Binding="{Binding Release}">
+                    <!-- A long release name ends in an ellipsis (its tooltip has all of it) instead of being cut off by the cell. -->
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming"
+                                    Value="CharacterEllipsis" />
+                            <Setter Property="ToolTip"
+                                    Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Uploader"
+                                     Width="120"
+                                     MinWidth="80"
+                                     Binding="{Binding Uploader}">
+                    <!-- A long release name ends in an ellipsis (its tooltip has all of it) instead of being cut off by the cell. -->
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming"
+                                    Value="CharacterEllipsis" />
+                            <Setter Property="ToolTip"
+                                    Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Downloads"
+                                     Width="100"
+                                     Binding="{Binding DownloadCount}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- With no results the grid showed only its headers; say so. -->
+        <TextBlock Grid.Row="1"
+                   Text="No subtitles to choose from"
+                   Margin="0,40,0,0"
+                   VerticalAlignment="Top">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock"
+                       BasedOn="{StaticResource AppEmptyHintTextStyle}">
+                    <Setter Property="Visibility"
+                            Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Rows.Count}"
+                                     Value="0">
+                            <Setter Property="Visibility"
+                                    Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <!-- The credit OpenSubtitles' terms require wherever their subtitles are searched or picked. -->
+        <TextBlock Grid.Row="2"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Center"
+                   Foreground="{StaticResource AppForegroundBrush}">
+            <Run Text="Subtitles provided by " /><Hyperlink RequestNavigate="HandleLinkClick"
+                                                           NavigateUri="https://www.opensubtitles.com">OpenSubtitles.com</Hyperlink>
+        </TextBlock>
+
+        <StackPanel Grid.Row="2"
+                    Style="{StaticResource AppDialogFooterStyle}">
+            <Button Content="_Select"
+                    Name="btnSelect"
+                    Command="{Binding SelectCommand}"
+                    IsDefault="True"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+            <Button Content="_Cancel"
+                    Name="btnCancel"
+                    Command="{Binding CancelCommand}"
+                    IsCancel="True"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</Window>

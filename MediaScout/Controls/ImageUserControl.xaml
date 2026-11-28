@@ -1,0 +1,101 @@
+<UserControl x:Class="MediaScout.Controls.ImageUserControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:Controls="clr-namespace:MediaScout.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="300"
+             d:DesignWidth="300">
+
+    <UserControl.Resources>
+        <BitmapImage x:Key="imgloading" />
+
+        <!-- Standard "image" glyph (rounded frame, mountain + sun) - vector, not a raster asset, so
+             it (and the TextBlock label beside it) stay crisp at any DPI/zoom. Replaces the old
+             per-slot raster PNGs (noposter.png/nobackdrop.png/nobanner.png) that had their "No
+             Poster"/"No Backdrop"/"No Banner" text baked in at a fixed pixel size - three different
+             native sizes authored independently, so the text both blurred under upscaling and never
+             quite agreed in size/weight across the three when seen side by side. -->
+        <Geometry x:Key="NoImageGlyphGeometry">M21,19V5C21,3.89,20.1,3,19,3H5C3.89,3,3,3.89,3,5V19C3,20.1,3.89,21,5,21H19C20.1,21,21,20.1,21,19M8.5,13.5L11,16.51L14.5,12L19,18H5L8.5,13.5Z</Geometry>
+    </UserControl.Resources>
+
+    <Grid>
+        <Border x:Name="borderImage"
+                Style="{StaticResource AppBevelledImageBorderStyle}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                ToolTipService.IsEnabled="False"
+                ToolTipOpening="BorderImage_ToolTipOpening">
+            <!-- Large, non-distorted preview of the currently displayed image. imgPreview's
+                 Source is set imperatively from code-behind (see the Source property setter),
+                 NOT via a {Binding ElementName=imgImage} - a ToolTip's content is a logically
+                 disconnected tree (no Parent link back to this page until/unless the Popup is
+                 open), so ElementName's runtime FindName walk can't reach "imgImage" and the
+                 binding silently resolves to null. Only enabled (also in the Source setter)
+                 once a real image - not the placeholder or a loading state - is showing. -->
+            <Border.ToolTip>
+                <!-- Padding/BorderThickness zeroed out so the popup hugs the image exactly -
+                     no dead space beyond what the image itself renders at, regardless of
+                     whatever chrome insets the active ToolTip theme applies by default.
+                     MaxWidth/MaxHeight are set here on the ToolTip itself (not just on the
+                     inner Image) because WPF-UI's default Fluent ToolTip style applies its own
+                     (much smaller, text-tooltip-sized) MaxWidth - without overriding it here,
+                     that style constrains the space available to the Image regardless of the
+                     Image's own MaxWidth, which is why wide images (backdrop/banner) weren't
+                     visibly enlarging even after raising the Image's cap. -->
+                <ToolTip Placement="Mouse"
+                         HorizontalOffset="16"
+                         VerticalOffset="16"
+                         Padding="0"
+                         BorderThickness="0"
+                         MaxWidth="800"
+                         MaxHeight="467"
+                         HorizontalContentAlignment="Left"
+                         VerticalContentAlignment="Top">
+                    <Image x:Name="imgPreview"
+                           Stretch="Uniform"
+                           MaxWidth="800"
+                           MaxHeight="467" />
+                </ToolTip>
+            </Border.ToolTip>
+            <Grid>
+                <Image x:Name="imgImage" />
+
+                <!-- Fixed, modest size - deliberately NOT stretched/scaled to fill the container.
+                     That's what makes it read identically (same crispness, same visual weight)
+                     whether it's sitting in a tall poster slot, a wide backdrop slot, or a short
+                     banner slot, matching how the current placeholders are laid out (Border sizes to
+                     content and centers, same as the real-image case). -->
+                <StackPanel x:Name="spPlaceholder"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Margin="14,10"
+                            Visibility="Collapsed"
+                            d:Visibility="Visible">
+                    <Path Data="{StaticResource NoImageGlyphGeometry}"
+                          Fill="{StaticResource AppLoadingForegroundBrush}"
+                          Width="24"
+                          Height="24"
+                          Stretch="Uniform"
+                          VerticalAlignment="Center" />
+                    <TextBlock x:Name="txtPlaceholder"
+                               Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource AppLoadingForegroundBrush}"
+                               d:Text="No Image" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <ProgressBar Name="prgLoading"
+                     Visibility="Collapsed"
+                     IsIndeterminate="True"
+                     Background="{x:Null}"
+                     Margin="0"
+                     BorderThickness="0"
+                     BorderBrush="{x:Null}" />
+    </Grid>
+</UserControl>

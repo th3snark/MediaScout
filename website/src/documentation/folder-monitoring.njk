@@ -1,0 +1,42 @@
+---
+layout: base.njk
+title: Folder Monitoring
+permalink: /documentation/folder-monitoring/
+---
+<section class="page-header">
+  <h1>Folder Monitoring</h1>
+  <p>Folder Monitoring watches a folder of your choice, a &ldquo;drop box&rdquo;, and processes each new video that lands in it without you pressing anything: download a file into it and MediaScout looks it up, names it and files it into a show or movie folder there. There is one drop box for TV episodes and one for movies.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="set-up">Setting it up</h2>
+  <figure class="doc-shot">
+    <img src="/assets/docs/settings-folder-monitoring.png" alt="The Folder Monitoring tab of the Settings dialog, with a Watched Folder box and an Enable Folder Monitoring tick box for Movies and for TV Shows" width="1184" height="992" loading="lazy">
+    <figcaption>Tools &gt; Settings &gt; Folder Monitoring.</figcaption>
+  </figure>
+  <ol>
+    <li>Open <strong>Tools &gt; Settings &gt; Folder Monitoring</strong>.</li>
+    <li>Under <strong>TV Shows</strong> or <strong>Movies</strong>, choose the <strong>Watched Folder</strong> with the <strong>...</strong> button. Use a folder of its own, not one of your library folders.</li>
+    <li>Tick <strong>Enable Folder Monitoring</strong>. The tick box is only available once the folder exists.</li>
+  </ol>
+  <p>Monitoring runs only while MediaScout is open. Files that arrive while it is closed are not picked up later; process them with Process as usual.</p>
+
+  <h2 id="what-happens">What happens to a new file</h2>
+  <ul>
+    <li>Only video files count (the types under Settings &gt; General &gt; Video Filetypes). Anything else in the folder is left alone.</li>
+    <li>MediaScout waits until the file has finished copying, then processes it once, using your current settings: naming formats, artwork, metadata and subtitles, just as Process would. The transcript shows each one as <em>Autorun</em>.</li>
+    <li>The result stays in the drop box, inside a folder for the show (with its season folder) or the movie. Move it into your library when you are ready; MediaScout doesn&rsquo;t move it there for you.</li>
+  </ul>
+
+  <h2 id="tv">How a TV episode is recognised</h2>
+  <ul>
+    <li>Put an episode straight into the drop box, for example <code>Dark.Matter.S01E01.mkv</code>, and MediaScout asks which show it is, since there is no show folder to go by.</li>
+    <li>Put it in a show folder, for example <code>Dark Matter\Dark.Matter.S01E01.mkv</code>, or a show and season folder, for example <code>Dark Matter\Season 1\...</code>, and the folder names tell MediaScout the show and the season. It then asks only when your Settings say to always ask for a search term.</li>
+  </ul>
+
+  <h2 id="movies">How a movie is recognised</h2>
+  <p>A movie file put straight into the drop box is looked up by its file name; a movie in a folder of its own, or a whole folder dropped in, is looked up by the folder&rsquo;s name. If several titles match, MediaScout asks which one is right, as Process does, unless your Settings choose automatically.</p>
+
+  <h2 id="pausing">Pausing and stopping</h2>
+  <p>Untick <strong>Enable Folder Monitoring</strong> to stop. Clearing the Watched Folder box, or a watched folder that goes missing, pauses monitoring; it carries on by itself once the box names a folder that exists again. While MediaScout is processing a dropped file it ignores the changes it makes itself, so nothing is processed twice.</p>
+</section>

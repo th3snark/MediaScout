@@ -1,0 +1,41 @@
+---
+layout: base.njk
+title: Home
+permalink: /
+---
+<section class="hero">
+  <img class="hero__icon" src="/assets/mediascouticon.png" alt="MediaScout" width="96" height="96">
+  <h1>MediaScout</h1>
+  <p class="hero__tagline">
+    A Windows media library scanner that fetches TMDB and TheTVDB metadata and
+    writes it back out as <code>.nfo</code>/<code>.xml</code> sidecar files your
+    media center already understands.
+  </p>
+  <a class="button button--primary" href="/download/">Download for Windows</a>
+</section>
+
+<section class="features">
+  <div class="feature-card">
+    <h2>Scan your library</h2>
+    <p>Point MediaScout at your Movies and TV Shows folders and it scans the folder tree for video files, grouping them into movies, TV shows, seasons, and episodes.</p>
+  </div>
+  <div class="feature-card">
+    <h2>Rich metadata lookup</h2>
+    <p>Titles, overviews, cast/crew, genres, ratings, and air dates are looked up from TheMovieDB (TMDB) and TheTVDB.</p>
+  </div>
+  <div class="feature-card">
+    <h2>Artwork included</h2>
+    <p>Posters, backdrops, banners, and actor photos are downloaded alongside each title.</p>
+  </div>
+  <div class="feature-card">
+    <h2>Works with your media center</h2>
+    <p>Metadata is written to disk as <code>.nfo</code>/<code>.xml</code> sidecar files so Kodi and Kodi-based systems (LibreELEC, OSMC, CoreELEC), Emby, Jellyfin, and My Movies can display it without their own internet lookups. Plex can read the <code>.nfo</code> files too, through its NFO agent (Plex Media Server 1.43.1 or newer).</p>
+    <p>Most testing is done with Kodi. Support for Plex, Emby, Jellyfin and My Movies is written against their published documentation, so it has been tested only lightly there: <a href="https://github.com/th3snark/MediaScout/issues/new/choose" target="_blank" rel="noopener">bug reports, issues and suggestions</a> are very welcome.</p>
+  </div>
+</section>
+
+<section class="cta-strip">
+  <a href="/how-it-works/">See how the sidecar files work &rarr;</a>
+  <a href="/whats-new/">Read what's new &rarr;</a>
+  <a href="https://github.com/th3snark/MediaScout/issues/new/choose" target="_blank" rel="noopener">Found a bug? Have an idea? &rarr;</a>
+</section>

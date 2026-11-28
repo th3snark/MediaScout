@@ -1,0 +1,299 @@
+<UserControl x:Class="MediaScout.Panels.TVShowSeasonsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:Controls="clr-namespace:MediaScout.Controls"
+             xmlns:behaviors="clr-namespace:MediaScout.Behaviors"
+             mc:Ignorable="d"
+             d:DesignHeight="600"
+             d:DesignWidth="604">
+    <!-- Same pattern as TVShowListPanel.xaml - see its header comment. ItemTemplate is left unset on
+         lstSeasons (SeasonsTemplate stays in MainWindow.xaml's Window.Resources, pushed in by
+         MainWindow.xaml.cs's WireUpPanels() via FindResource after construction), and Click=/
+         SelectionChanged= are likewise omitted in favor of a plain C# += subscription. -->
+    <Grid x:Name="gridSeasons">
+        <!-- Flat single Grid, deliberately NOT nested - an earlier version wrapped the details
+             content (breadcrumb/back/artwork/chips/buttons) in its own sub-Grid placed in an Auto
+             outer row, so the artwork row could be star-sized and absorb whatever the outer Auto row
+             computed. That broke live twice: an Auto row hands its child a Measure pass with
+             *infinite* available height, and the artwork's ImageUserControl (Stretch="Uniform", no
+             DecodeWidth, no explicit size anywhere in ImageUserControl.xaml/.xaml.cs) responded to
+             that by sizing to its native decoded resolution, blowing the whole block up past the
+             window - no Min/MaxHeight fixed it reliably while nested under that infinite pass.
+             The artwork row and the gallery row are both direct star-sized siblings of this one flat
+             Grid instead: with no Auto row anywhere above them in the ancestor chain, this Grid's own
+             available height is always finite (inherited straight from the real window), so the two
+             star rows just divide it proportionally - completely standard, unambiguous Grid math, the
+             same mechanism the master/detail column splitter already uses successfully elsewhere in
+             this app. MinHeight on each is a floor, not a magic default - 100 keeps the artwork from
+             being dragged away to nothing, 190 guarantees at least one full row of 130x170 tiles
+             (plus their own Margin="10") stays visible before the gallery's own ScrollViewer takes
+             over (see AppImageGalleryListStyle). The 2*/3* split is fixed at these weights - no
+             GridSplitter anymore (removed once the Large/Small/Details view switcher made manual
+             resizing unnecessary), so this ratio is the permanent default, not just a starting point. -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!-- Season number/title row for the currently-selected season - fixed 28px, matching
+                 TVShowEpisodesPanel.xaml's own title row height (same single-line, non-wrapping
+                 content). -->
+            <RowDefinition Height="28" />
+            <!-- Season overview (from season.nfo / TVDB) - Auto so it takes no space at all when the
+                 selected season has none, leaving the layout exactly as it was. -->
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="2*"
+                           MinHeight="100" />
+            <!-- Small gap between the bottom of the artwork and the gallery view below - without it,
+                 the images butt directly against the chips row with no breathing room. 14, not 8 - an
+                 image that fills its row exactly (no internal centering margin of its own, e.g. the
+                 portrait poster in its Auto column, bound by the row's height) still has
+                 AppBevelledImageBorderStyle's DropShadowEffect bleeding a few px below its layout
+                 bounds (effects paint outside the Arrange rect, they don't reserve extra space for
+                 it), which ate most of a smaller gap here and made it look like it hadn't been
+                 applied at all - confirmed live (Banner/Backdrop, which have their own internal
+                 centering margin, showed the gap fine at 8). -->
+            <RowDefinition Height="14" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
+            <!-- Buttons row: was pointed at the "20" spacer row below instead of a real Auto row -
+                 a pre-existing bug (present in the original file, before this whole fix), invisible
+                 until now only because this area used to be clipped away entirely. Restored to its
+                 own Auto row, with the actual spacer moved below it. -->
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="20" />
+            <RowDefinition Height="3*"
+                           MinHeight="190" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="77*" />
+            <ColumnDefinition Width="79" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="271*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="130*" />
+            <ColumnDefinition Width="12" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Back button shares row 0 with the breadcrumb via a small nested Grid (same "extra column
+             lives in its own local Grid" pattern as the artwork Grid below) rather than getting its
+             own outer row - the extra column needed to sit it beside the breadcrumb text is entirely
+             local to this cell, so it doesn't touch any other row's Grid.Column/ColumnSpan. The
+             button's old row (a since-removed empty Auto row between the two "10" spacers below) has
+             been deleted outright rather than left as dead space - every row after it is renumbered
+             down by one accordingly. -->
+        <Grid Grid.Row="0"
+              Grid.Column="1"
+              Grid.ColumnSpan="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="btnSeasonBack"
+                    Grid.Column="0"
+                    IsCancel="True"
+                    Style="{StaticResource AppBackButtonStyle}" />
+            <TextBlock Grid.Column="1"
+                       Style="{StaticResource AppBreadcrumbHeadingStyle}">
+                <Run Text="{Binding FolderName}" />
+                <Run Text=" (Season Count: " /><Run Text="{Binding SeasonCollection.Count, Mode=OneWay}" /><Run Text=")" />
+            </TextBlock>
+        </Grid>
+        <!-- Heading for whichever season is currently selected in the gallery below - bound through
+             SeasonCollection's current-item, same mechanism as the aggregate chips further down.
+             Season.HeadingText is "Season 2: Spook Street" when the season has a title (from its
+             season.nfo, or the show's <namedseason> entry) and otherwise just the folder name
+             (e.g. "Season 03"), exactly as before. TextAlignment overrides TitleTextBlockStyle's
+             Center (built for flanking a centered movie title) back to the style's normal
+             left-reading default, matching the Episode panel's row. -->
+        <TextBlock Grid.Row="1"
+                   Grid.Column="1"
+                   Grid.ColumnSpan="6"
+                   Text="{Binding SeasonCollection/HeadingText, Mode=OneWay}"
+                   Style="{StaticResource TitleTextBlockStyle}"
+                   TextAlignment="Left" />
+        <!-- Season overview: wraps and trims to a few lines (full text in the tooltip), and is
+             Collapsed when the selected season has none. -->
+        <TextBlock Grid.Row="2"
+                   Grid.Column="1"
+                   Grid.ColumnSpan="6"
+                   Text="{Binding SeasonCollection/Overview, Mode=OneWay}"
+                   ToolTip="{Binding SeasonCollection/Overview, Mode=OneWay}"
+                   TextWrapping="Wrap"
+                   TextTrimming="CharacterEllipsis"
+                   MaxHeight="64"
+                   Margin="0,4,0,0"
+                   TextAlignment="Left">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock"
+                       BasedOn="{StaticResource {x:Type TextBlock}}">
+                    <Setter Property="Visibility"
+                            Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SeasonCollection/HasOverview, Mode=OneWay}"
+                                     Value="False">
+                            <Setter Property="Visibility"
+                                    Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <!-- Backdrop/Poster sit in Auto-width columns (sized to their own content, height-bound by
+             the artwork row); Banner sits in a wide "4*" column, matching TVShowDetailPanel.xaml's
+             identical image row exactly (the one place this already looks right - a banner's own
+             aspect is short/wide, so giving it a generously wide box means the artwork row's HEIGHT
+             stays the binding Stretch="Uniform" constraint rather than the column's width, which is
+             what keeps it in proportion instead of looking cropped/stretched to fill the row
+             edge-to-edge. An earlier version made this column Auto to match its siblings, which broke
+             exactly that - reverted here to stay consistent with the known-good TVShowDetailPanel.xaml
+             layout. Real images in any of the three slots still grow/shrink together with the row
+             (Stretch="Uniform" against the row's bounded height); a slot showing its "No Backdrop"/
+             "No Banner"/"No Poster" placeholder stays a constant size "for free" - ImageUserControl's
+             placeholder (spPlaceholder) isn't stretched - and the equal "*" spacer columns keep
+             everything evenly centered either way. -->
+        <Grid Grid.Row="4"
+              Grid.Column="1"
+              Grid.ColumnSpan="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="4*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Controls:ImageUserControl x:Name="imgSeasonBackdrop"
+                                       Grid.Column="1"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       PlaceholderText="No Backdrop"
+                                       Stretch="Uniform" />
+            <Controls:ImageUserControl x:Name="imgSeasonBanner"
+                                       Grid.Column="3"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       PlaceholderText="No Banner"
+                                       Stretch="Uniform" />
+            <Controls:ImageUserControl x:Name="imgSeasonPoster"
+                                       Grid.Column="5"
+                                       HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   PlaceholderText="No Poster"
+                                   Stretch="Uniform" />
+        </Grid>
+        <!-- Season-level aggregate chips (Episode Count, total size on disk across every episode in
+             the season), for whichever season is currently selected in the gallery below - bound
+             through SeasonCollection's current-item the same way the poster/backdrop/banner images
+             above are refreshed in code-behind on selection (see SeasonsSelectionChanged in
+             MainWindow.xaml.cs, which calls Season.RefreshEpisodeAggregates() there). EpisodeCountLabel
+             is always non-null (shows "Episode Count: 0" for an empty season) so that chip always
+             renders; TotalFileSize uses the null-when-zero convention shared with the per-episode
+             Size chip on TVShowEpisodesPanel.xaml, so it stays collapsed until sizes are computed. -->
+        <StackPanel Grid.Row="7"
+                    Grid.Column="1"
+                    Grid.ColumnSpan="6"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,8">
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="The number of episodes in the season"
+                    Visibility="{Binding SeasonCollection/EpisodeCountLabel, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding SeasonCollection/EpisodeCountLabel}" />
+            </Border>
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="{Binding SeasonCollection/TotalFileSizeTooltip}"
+                    Visibility="{Binding SeasonCollection/TotalFileSize, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding SeasonCollection/TotalFileSize}" />
+            </Border>
+        </StackPanel>
+        <StackPanel x:Name="mnuSeasonMain"
+                    Grid.Row="8"
+                    Grid.Column="1"
+                    Grid.ColumnSpan="6"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <Button x:Name="btnProcessAllSeasons"
+                    Content="_Process All Seasons"
+                    Style="{StaticResource AppButtonStyle}"
+                    Margin="0,0,4,0" />
+            <Button x:Name="btnStripAllSeasons"
+                    Content="_Strip All Seasons"
+                    Style="{StaticResource AppButtonStyle}" />
+        </StackPanel>
+        <!-- Shares Row 8 with mnuSeasonMain above (that StackPanel stays HorizontalAlignment=Center;
+             this is anchored Right) - a Windows-Explorer-style Large Icons/Small Icons/Details switch.
+             SelectedMode is bound TwoWay to MainWindow's own GalleryViewMode DP (RelativeSource
+             AncestorType=Window), the same one all three galleries' switcher instances share - see
+             MainWindow.xaml.cs's ApplyGalleryViewMode. -->
+        <Controls:GalleryViewModeSwitcher Grid.Row="8"
+                                           Grid.Column="1"
+                                           Grid.ColumnSpan="6"
+                                           HorizontalAlignment="Right"
+                                           SelectedMode="{Binding GalleryViewMode, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}" />
+
+        <ListBox x:Name="lstSeasons"
+                 Grid.ColumnSpan="8"
+                 Grid.Row="10"
+                 Background="{StaticResource TColor}"
+                 BorderThickness="0"
+                 IsSynchronizedWithCurrentItem="True"
+                 ItemsSource="{Binding SeasonCollection}"
+                 Opacity="1"
+                 Style="{StaticResource AppImageGalleryListStyle}"
+                 VerticalContentAlignment="Top"
+                 SelectionMode="Extended" />
+        <!-- Details view: a plain DataGrid (ambient WPF-UI Fluent styling, no column-chooser/
+             persistence machinery - see ProcessAllMoviesDialog.xaml's dgMovies for the same simple
+             precedent) sharing the gallery's row/columns with lstSeasons above, Visibility toggled oppositely by
+             MainWindow.xaml.cs's ApplyGalleryViewMode. Deliberately omits Total Size - Season's
+             TotalFileSize is only populated lazily by RefreshEpisodeAggregates() (re-Load()s every
+             episode's sidecar) for whichever season was selected, not eagerly for every row in this
+             table. EpisodeCountLabel is cheap (just EpisodeCollection.Count, see Season.cs) so it's
+             always safe to show here. Every column is Width="Auto" (fit to content) rather than
+             star-sized, so there's no dead space stretched between them.
+             RowStyle is pushed in from MainWindow.xaml.cs's WireUpPanels() (dgSeasonsDetailsRowStyle,
+             defined in MainWindow.xaml next to SeasonsMenu) rather than set here, for the same
+             Window.Resources-scoping reason ItemTemplate/ContextMenu are - it gives each row the same
+             right-click menu as an individual season tile.
+             IsSynchronizedWithCurrentItem="True" against the same
+             ItemsSource as lstSeasons keeps single-selection in sync between the two views via the
+             shared CollectionView's current item, without a second SelectionChanged handler.
+             ColumnSpan is 7, not 8 like lstSeasons above - unlike the gallery ListBox, whose tiles
+             each carry their own Margin="10" (so its content never actually reaches the true right
+             edge even though the control itself spans the full 8 columns), a DataGrid's cells/
+             gridlines fill its assigned area edge-to-edge with no such per-item inset. Spanning the
+             full width here left gridlines flush against the panel's right edge, with no matching
+             margin to the one on the left (RowHeaderWidth gives the left side a similar-looking
+             inset "for free", which is why only the right edge read as wrong) - stopping one column
+             short reclaims the same 12px right margin every other row in this panel already has. -->
+        <DataGrid x:Name="dgSeasonsDetails"
+                  Grid.ColumnSpan="7"
+                  Grid.Row="10"
+                  Style="{StaticResource AppLightDataGridStyle}"
+                  CellStyle="{StaticResource AppLightDataGridCellStyle}"
+                  RowHeaderStyle="{StaticResource AppLightDataGridRowHeaderStyle}"
+                  ColumnHeaderStyle="{StaticResource AppLightDataGridColumnHeaderStyle}"
+                  behaviors:DataGridColumnChooserBehavior.EnableColumnChooser="True"
+                  behaviors:DataGridColumnChooserBehavior.PersistenceKey="Seasons"
+                  behaviors:DataGridColumnChooserBehavior.EnableColumnWidthLock="True"
+                  IsSynchronizedWithCurrentItem="True"
+                  ItemsSource="{Binding SeasonCollection}"
+                  Visibility="Collapsed">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name"
+                                     Binding="{Binding Name}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Episode Count"
+                                     Binding="{Binding EpisodeCountLabel}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Folder"
+                                     Binding="{Binding FolderPath}"
+                                     Width="Auto" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

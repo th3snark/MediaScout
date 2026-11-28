@@ -1,0 +1,32 @@
+<Project>
+
+  <!-- Solution-wide assembly metadata, shared by every project via the SDK's automatic
+       Directory.Build.props import. A project can override any of these in its own
+       PropertyGroup (evaluated after this file, so it wins) - see MediaScoutUtils.csproj's
+       Product override. The app's own <Version> stays out of here deliberately - see
+       MediaScout/MediaScout.csproj. -->
+  <PropertyGroup>
+    <Company>E2e4</Company>
+    <Product>MediaScout</Product>
+    <Copyright>Copyright © E2e4 2026</Copyright>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <Nullable>enable</Nullable>
+
+    <!-- Nullable warnings are build errors so the solution's clean nullability can't quietly regress; every other
+         warning stays a warning (EnforceCodeStyleInBuild below, plus the CI format gate, cover style). -->
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
+
+    <!-- Makes the .editorconfig warning-severity IDE rules (IDE0005/51/52/59/004, etc.) real
+         `dotnet build` warnings instead of VS-only live Error List suggestions. IDE0005 (unused
+         usings) still won't fire in a CLI build without GenerateDocumentationFile=true, which is
+         deliberately NOT set here - it would also turn on CS1591 "missing XML doc comment" across
+         every public member solution-wide, which isn't worth it for an internal app. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Silence the resulting advisory (one per project) that just restates the tradeoff above -
+         it's not a real code issue, and IDE0005 keeps working fine as a live VS suggestion either
+         way; it just won't also fail the CLI build. -->
+    <NoWarn>$(NoWarn);EnableGenerateDocumentationFile</NoWarn>
+  </PropertyGroup>
+
+</Project>

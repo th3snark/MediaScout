@@ -1,0 +1,125 @@
+# EditorConfig is awesome: https://EditorConfig.org
+# This is the root config for the MediaScout.slnx solution - it applies to every project.
+
+root = true
+
+[*]
+indent_style = space
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+charset = utf-8
+
+[*.cs]
+indent_size = 4
+charset = utf-8-bom
+
+# New line preferences (Allman braces - matches the codebase's existing style)
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = true
+csharp_new_line_before_members_in_anonymous_types = true
+csharp_new_line_between_query_expression_clauses = true
+
+# Indentation
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_indent_labels = one_less_than_current
+
+# Namespace declarations - matches the codebase's current 100% block-scoped style.
+# (File-scoped namespaces would be a nice modernization, but converting ~185 files
+# mechanically crashes dotnet-format's MSBuildWorkspace fixer here, and doing it by
+# hand across that many files isn't worth the breakage risk for a style-only change.)
+csharp_style_namespace_declarations = block_scoped:silent
+
+# var preferences - match the codebase's existing preference for explicit types
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = false:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# Expression-bodied members - only where the codebase already tends to use them
+csharp_style_expression_bodied_methods = false:silent
+csharp_style_expression_bodied_constructors = false:silent
+csharp_style_expression_bodied_operators = false:silent
+csharp_style_expression_bodied_properties = true:silent
+csharp_style_expression_bodied_indexers = true:silent
+csharp_style_expression_bodied_accessors = true:silent
+
+# `this.` qualification - not required (matches existing sparing use)
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# Initialization and modernization preferences
+dotnet_style_object_initializer = true:suggestion
+dotnet_style_collection_initializer = true:suggestion
+dotnet_style_prefer_auto_properties = true:suggestion
+dotnet_style_coalesce_expression = true:suggestion
+dotnet_style_null_propagation = true:suggestion
+dotnet_style_prefer_conditional_expression_over_assignment = true:silent
+dotnet_style_prefer_conditional_expression_over_return = true:silent
+csharp_style_pattern_matching_over_is_with_cast_check = true:suggestion
+csharp_style_pattern_matching_over_as_with_null_check = true:suggestion
+
+# Noise reduction - these catch real issues, not just style, so they're warnings
+dotnet_diagnostic.IDE0005.severity = warning   # unnecessary using directive
+dotnet_diagnostic.IDE0051.severity = warning   # unused private member
+dotnet_diagnostic.IDE0052.severity = warning   # unread private member
+dotnet_diagnostic.IDE0059.severity = warning   # unnecessary assignment
+dotnet_diagnostic.IDE0004.severity = warning   # redundant cast
+dotnet_diagnostic.IDE0090.severity = warning   # 'new' expression can be simplified
+dotnet_diagnostic.IDE0017.severity = warning   # object initialization can be simplified
+dotnet_diagnostic.IDE0028.severity = warning   # collection initialization can be simplified
+
+# Naming conventions - formalizes what the codebase already mostly does
+dotnet_naming_style.pascal_case_style.capitalization = pascal_case
+
+dotnet_naming_style.private_field_style.capitalization = camel_case
+dotnet_naming_style.private_field_style.required_prefix = _
+
+dotnet_naming_style.interface_style.capitalization = pascal_case
+dotnet_naming_style.interface_style.required_prefix = I
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_symbols.interfaces.applicable_accessibilities = *
+
+dotnet_naming_symbols.members.applicable_kinds = class, struct, enum, property, method, event, delegate
+dotnet_naming_symbols.members.applicable_accessibilities = *
+
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = private_field_style
+dotnet_naming_rule.private_fields_underscore.severity = suggestion
+
+dotnet_naming_rule.interfaces_prefix.symbols = interfaces
+dotnet_naming_rule.interfaces_prefix.style = interface_style
+dotnet_naming_rule.interfaces_prefix.severity = suggestion
+
+dotnet_naming_rule.members_pascal_case.symbols = members
+dotnet_naming_rule.members_pascal_case.style = pascal_case_style
+dotnet_naming_rule.members_pascal_case.severity = suggestion
+
+[*.{xml,config,csproj,slnx}]
+indent_size = 2
+
+# indent_style/indent_size are EditorConfig's core, cross-language properties, so they're the
+# only part of "tabs->spaces, one-attribute-per-line, 4-space indent" that .editorconfig can
+# actually express for XAML. "One attribute per line" has no EditorConfig key at all - it's
+# exclusively a Visual Studio GUI setting (Tools > Options > Text Editor > XAML > Formatting >
+# Attribute Spacing > Position each attribute on a separate line), stored per-machine with no
+# project-file equivalent (confirmed against Microsoft's own EditorConfig-language-support and
+# XAML-Formatting-options docs). Even indent_style/indent_size aren't guaranteed to be honored by
+# VS's XAML editor the way they are for .cs/.vb (Microsoft's docs list XML as the one language
+# EditorConfig's core properties explicitly don't cover) - this section is best-effort. Share the
+# "one attribute per line" preference via a checked-in .vssettings export instead (Tools > Import
+# and Export Settings > Export selected environment settings), not via this file.
+[*.xaml]
+indent_size = 4
+
+[*.json]
+indent_size = 2

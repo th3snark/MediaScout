@@ -1,0 +1,49 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System.Windows;assembly=PresentationFramework"
+                    xmlns:xcad="https://github.com/Dirkster99/AvalonDock">
+
+    <!-- Dirkster.AvalonDock 5.0.1 (as 4.74.1 did before it) ships only one compiled style (themes/generic.baml, confirmed via
+         reflection - no swappable theme classes/dictionaries like the Xceed forks have). It styles its
+         chrome (tab strips, pane headers, splitters) via these framework SystemColors-derived brush
+         keys, which default to Windows' light SystemColors, plus its own Model.Root.Manager.Background/
+         Foreground keys. Overriding them here repoints AvalonDock's chrome at this app's dark palette
+         instead. Literal colors (not StaticResource references to AppTheme.xaml) because dictionaries
+         merged as siblings into Application.Resources don't resolve each other's keys within their own
+         markup - keep these in sync with AppTheme.xaml's AppDarkPanelBrush/AppWindowBackgroundBrush/
+         AppAccentBrush/AppForegroundBrush if that palette ever changes. Must merge after AppTheme.xaml
+         (see MediaScoutApp.xaml) so these win over anything WPF-UI's dictionaries may also set for the
+         same SystemColors keys. Re-checked on 5.0.1 (11-Nov-2026): commenting these out visibly changes
+         the chrome (e.g. the dark splitter beside the movie list disappears), so they are still needed. -->
+    <SolidColorBrush x:Key="{x:Static sys:SystemColors.ControlBrushKey}"
+                     Color="#FF303030" />
+    <SolidColorBrush x:Key="{x:Static sys:SystemColors.ControlDarkBrushKey}"
+                     Color="Gray" />
+    <SolidColorBrush x:Key="{x:Static sys:SystemColors.GradientInactiveCaptionBrushKey}"
+                     Color="#FF303030" />
+    <SolidColorBrush x:Key="{x:Static sys:SystemColors.GrayTextBrushKey}"
+                     Color="Gray" />
+    <SolidColorBrush x:Key="{x:Static sys:SystemColors.HighlightBrushKey}"
+                     Color="Orange" />
+    <SolidColorBrush x:Key="{x:Static sys:SystemColors.HighlightTextBrushKey}"
+                     Color="White" />
+    <SolidColorBrush x:Key="Model.Root.Manager.Background"
+                     Color="Gray" />
+    <SolidColorBrush x:Key="Model.Root.Manager.Foreground"
+                     Color="White" />
+
+    <!-- Checked against AvalonDock 5.0.1 (11-Nov-2026), in the real app and in a probe: plain MenuItems
+         painted their labels normally both inside a docked pane and as a sibling of the DockingManager
+         in the same window, and a pixel-level probe (render the MenuItem, count glyph pixels) found no
+         difference between inside, outside and sibling. So the "AvalonDock blanks MenuItem labels"
+         quirk this app was once built around (seen on 4.74.1 in Aug 2026) no longer reproduces. The
+         probe could not reproduce it on 4.74.1 either, so its exact trigger is unknown - if labels ever
+         go blank again, suspect that quirk first. Bars that are Buttons today (MainWindow.xaml's
+         mnuCancelBar, the inline command rows) work fine and are left as they are. -->
+    <!-- AvalonDock 5.x's stock document-tab header renders LayoutContent.IconSource itself (verified
+         live: the Movies and TV Shows tab icons show with no override). The full
+         LayoutDocumentTabItem ControlTemplate this file used to carry - a copy of 4.74.1's stock
+         template plus one Image - has been removed, since it also pinned the tabs to that old
+         template. -->
+
+</ResourceDictionary>

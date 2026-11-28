@@ -1,0 +1,86 @@
+<UserControl x:Class="MediaScout.Controls.GalleryViewModeSwitcher"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:converters="clr-namespace:MediaScout.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="24"
+             d:DesignWidth="150">
+    <!-- Windows-Explorer-style Large Icons / Small Icons / Details view switcher, reused identically
+         by MovieFilePanel/TVShowSeasonsPanel/TVShowEpisodesPanel's gallery areas. Three RadioButtons
+         sharing one GroupName give native mutual exclusion with no code-behind toggling logic - each
+         panel's instance binds SelectedMode to MainWindow's own GalleryViewMode DependencyProperty
+         (RelativeSource AncestorType=Window), so all three stay in sync automatically since it's one
+         shared, persisted, app-wide preference (see MainWindow.xaml.cs ApplyGalleryViewMode).
+
+         Text labels rather than glyph icons deliberately - ui:SymbolIcon's rendered color doesn't
+         respond to Foreground/TextElement.Foreground when bound (confirmed live elsewhere in this
+         app - see AppTranscriptSeverityIconBaseStyle's comment in AppTheme.xaml), and guessing at a
+         Segoe Fluent Icons codepoint for "large/small/details" risks an unverifiable blank glyph;
+         plain text is guaranteed to render and matches Explorer's own View menu wording anyway. -->
+    <UserControl.Resources>
+        <converters:EnumToBooleanConverter x:Key="enumToBooleanConverter" />
+        <Style x:Key="AppGalleryViewModeRadioButtonStyle"
+               TargetType="RadioButton">
+            <Setter Property="GroupName"
+                    Value="GalleryViewMode" />
+            <Setter Property="Cursor"
+                    Value="Hand" />
+            <Setter Property="FontSize"
+                    Value="11" />
+            <Setter Property="Padding"
+                    Value="8,3" />
+            <Setter Property="Foreground"
+                    Value="{StaticResource AppBlackBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="StateBorder"
+                                Background="Transparent"
+                                BorderBrush="{StaticResource AppBevelBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="StateBorder"
+                                        Property="Background"
+                                        Value="{StaticResource AppIconButtonHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked"
+                                     Value="True">
+                                <Setter TargetName="StateBorder"
+                                        Property="Background"
+                                        Value="{StaticResource AppAccentBrush}" />
+                                <Setter Property="Foreground"
+                                        Value="{StaticResource AppForegroundBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Orientation="Horizontal"
+                VerticalAlignment="Center">
+        <RadioButton Content="Large"
+                     ToolTip="Large Icons"
+                     Style="{StaticResource AppGalleryViewModeRadioButtonStyle}"
+                     IsChecked="{Binding SelectedMode, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource enumToBooleanConverter}, ConverterParameter=LargeIcons}" />
+        <RadioButton Content="Small"
+                     ToolTip="Small Icons"
+                     Margin="2,0,0,0"
+                     Style="{StaticResource AppGalleryViewModeRadioButtonStyle}"
+                     IsChecked="{Binding SelectedMode, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource enumToBooleanConverter}, ConverterParameter=SmallIcons}" />
+        <RadioButton Content="Details"
+                     ToolTip="Details"
+                     Margin="2,0,0,0"
+                     Style="{StaticResource AppGalleryViewModeRadioButtonStyle}"
+                     IsChecked="{Binding SelectedMode, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource enumToBooleanConverter}, ConverterParameter=Details}" />
+    </StackPanel>
+</UserControl>

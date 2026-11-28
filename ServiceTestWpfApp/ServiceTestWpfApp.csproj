@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
+		<TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+		<UseWPF>true</UseWPF>
+		<UserSecretsId>14808032-52d3-4c62-b5da-baf67c28ba17</UserSecretsId>
+		<Description>WPF test harness for exercising the MediaScout MetadataService layer via dependency injection.</Description>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Update="appsettings.json">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>false</ExcludeFromSingleFile>
+		</None>
+		<Content Include="appsettings.*.json">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<DependentUpon>appsettings.json</DependentUpon>
+			<ExcludeFromSingleFile>false</ExcludeFromSingleFile>
+		</Content>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Remove="Images\NullImage.jpg" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.Mvvm" />
+		<PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" />
+		<PackageReference Include="Microsoft.Extensions.Http" />
+		<PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+		<PackageReference Include="Microsoft.Extensions.Logging" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\MediaScout.MetadataService.Common\MediaScout.MetadataService.Common.csproj" />
+	  <ProjectReference Include="..\MediaScout.MetadataService.TMDB\MediaScout.MetadataService.TMDB.csproj" />
+	  <ProjectReference Include="..\MediaScout.MetadataService.TVDB\MediaScout.MetadataService.TVDB.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Resource Include="Images\NullImage.jpg" />
+	</ItemGroup>
+
+</Project>

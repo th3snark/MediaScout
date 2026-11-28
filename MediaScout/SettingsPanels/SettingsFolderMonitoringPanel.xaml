@@ -1,0 +1,93 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsFolderMonitoringPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <GroupBox Header="Movies"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <CheckBox x:Name="chkMovieFSWatcher"
+                              Content="_Enable Folder Monitoring"
+                              IsEnabled="{Binding CanMonitorMovieFolder}"
+                              ToolTip="If enabled, all movies(directories/files) inside the folder&#10;are automatically processed, which can be manually merged to&#10;one of the locations in Movie Folders"
+                              IsChecked="{Binding MovieFSWatcher}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Watched Fol_der"
+                               Target="{Binding ElementName=txtMovieDropBox}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtMovieDropBox"
+                                 Grid.Column="1"
+                                 Margin="0,0,4,0"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Folder watched for new/unsorted movie files to automatically process"
+                                 Text="{Binding MovieDropBoxLocation, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                        <Button x:Name="btnBrowserMovieDropBox"
+                                Grid.Column="2"
+                                Content="..."
+                                VerticalAlignment="Top"
+                                ToolTip="Browse for the Movies monitored folder"
+                                AutomationProperties.Name="Browse for the Movies monitored folder"
+                                Command="{Binding BrowseMovieDropBoxCommand}"
+                                Style="{StaticResource AppBrowseButtonStyle}" />
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="TV Shows"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <CheckBox x:Name="chkTVFSWatcher"
+                              Content="Enable Folder Monit_oring"
+                              IsEnabled="{Binding CanMonitorTVFolder}"
+                              ToolTip="If enabled, all episodes inside the folder are automatically&#10;processed, which can be manually merged to one of the&#10;locations in TV Folders"
+                              IsChecked="{Binding TVFSWatcher}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Watched Fo_lder"
+                               Target="{Binding ElementName=txtTVDropBox}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtTVDropBox"
+                                 Grid.Column="1"
+                                 Margin="0,0,4,0"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Folder watched for new/unsorted episode files to automatically process"
+                                 Text="{Binding TVDropBoxLocation, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                        <Button x:Name="btnBrowserTVDropBox"
+                                Grid.Column="2"
+                                Content="..."
+                                VerticalAlignment="Top"
+                                ToolTip="Browse for the TV Shows monitored folder"
+                                AutomationProperties.Name="Browse for the TV Shows monitored folder"
+                                Command="{Binding BrowseTVDropBoxCommand}"
+                                Style="{StaticResource AppBrowseButtonStyle}" />
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

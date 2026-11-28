@@ -1,0 +1,76 @@
+---
+layout: base.njk
+title: Privacy
+permalink: /privacy/
+---
+<section class="page-header">
+  <h1>Privacy</h1>
+  <p>MediaScout runs on your computer. It has no accounts, no analytics and no telemetry, and nothing about your library is sent to E2e4. This page lists exactly what does leave your machine, and what the app keeps on it.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2>What MediaScout sends, and to whom</h2>
+  <p>Everything below is sent over HTTPS, and only when you use the feature that needs it. The services see your IP address, as any website would.</p>
+
+  <table>
+    <thead>
+      <tr><th>When</th><th>Where</th><th>What is sent</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Looking up and fetching movie metadata</td>
+        <td>TMDB<br><code>api.themoviedb.org</code>, <code>image.tmdb.org</code></td>
+        <td>The title and year you search for, or a movie ID, plus your TMDB token. Artwork is downloaded from <code>image.tmdb.org</code>.</td>
+      </tr>
+      <tr>
+        <td>Looking up and fetching TV metadata</td>
+        <td>TheTVDB<br><code>api4.thetvdb.com</code>, <code>artworks.thetvdb.com</code></td>
+        <td>The show name you search for, or a show ID, plus your TVDB key and pin. Artwork is downloaded from <code>artworks.thetvdb.com</code>. Cast and crew ratings are looked up on TMDB using the show's cross-reference.</td>
+      </tr>
+      <tr>
+        <td>Finding and downloading subtitles (only if you turn subtitles on)</td>
+        <td>OpenSubtitles<br><code>api.opensubtitles.com</code>, <code>opensubtitles.com</code></td>
+        <td>The title, IDs, season and episode numbers, the languages you chose, and a short fingerprint of the video file (a hash worked out from its size and a small part of its contents, never the file name or the video itself), plus your OpenSubtitles username and password (to sign you in) and the application key MediaScout uses. The subtitle itself is downloaded from <code>opensubtitles.com</code>.</td>
+      </tr>
+      <tr>
+        <td>Checking for updates</td>
+        <td>E2e4<br><code>downloads.mediascout.e2e4.co.uk</code></td>
+        <td>An ordinary request for the update list, so the server sees your IP address. This happens once when MediaScout starts and can be switched off under <strong>Tools &gt; Settings &gt; General &gt; Automatically Check for Updates on Startup</strong>, or run on demand from the Help menu. An update is only offered; nothing is installed without you agreeing.</td>
+      </tr>
+      <tr>
+        <td>The first time MediaScout needs ffmpeg, to read a video's details or to make a poster from a video file</td>
+        <td>GitHub<br><code>github.com</code></td>
+        <td>A one-off download of the ffmpeg tool. Nothing about you or your library is sent.</td>
+      </tr>
+      <tr>
+        <td>You open <strong>Help &gt; Metadata Services</strong></td>
+        <td><code>developer.themoviedb.org</code>, <code>raw.githubusercontent.com</code></td>
+        <td>A request for the published API version, to compare with the one MediaScout was built for. Nothing about you is sent.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Links you click, such as "Open on TMDb" or the feedback page, open in your normal browser and are then covered by that site's own privacy policy.</p>
+
+  <h2>What MediaScout does not do</h2>
+  <ul>
+    <li>No telemetry, usage statistics, crash reports or advertising identifiers.</li>
+    <li>No account with E2e4, and no sign-in to MediaScout.</li>
+    <li>It never uploads your file names, folder names, file lists or your media.</li>
+  </ul>
+
+  <h2>What MediaScout keeps on your computer</h2>
+  <ul>
+    <li><strong>Settings and presets</strong> are in your user profile (<code>%LOCALAPPDATA%\E2e4</code>, with a backup copy under <code>%APPDATA%\MediaScout\Settings</code> so they survive an update).</li>
+    <li><strong>Your API keys</strong> are stored in those settings files as plain text, not encrypted. Your OpenSubtitles password is stored encrypted for your Windows account, but your username is not. Anyone who can read your user profile can read them, so do not attach a <code>user.config</code> file to a bug report or post it anywhere.</li>
+    <li><strong>Logs</strong> are in <code>%APPDATA%\MediaScout\Logs</code>. They record what MediaScout did, including the file and folder paths it worked on; if your library is under your user folder, that includes your Windows user name. Look through a log before sharing it.</li>
+    <li><strong>A cache of metadata</strong> from TMDB and TheTVDB is kept in <code>%APPDATA%\MediaScout\Cache</code> for 14 days by default, so repeat lookups are quicker. You can clear it from Settings.</li>
+    <li><strong>Metadata files and artwork</strong> are written next to your media, in the formats you choose.</li>
+  </ul>
+
+  <h2>This website</h2>
+  <p>This site does not use cookies, analytics or third-party scripts. Like any web host, Cloudflare, which serves it, processes the technical details of each request (such as your IP address) to deliver the pages and keep the service secure.</p>
+
+  <h2>Questions</h2>
+  <p>Ask on the <a href="https://github.com/th3snark/MediaScout/issues" target="_blank" rel="noopener">issue tracker</a>. This page describes MediaScout as of {{ appInfo.version }}; if a later version changes what it sends, this page will change with it.</p>
+</section>

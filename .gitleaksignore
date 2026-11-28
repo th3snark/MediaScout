@@ -1,0 +1,26 @@
+# gitleaks false positives and scrubbed placeholders. Reviewed 16-Nov-2026.
+# Run: gitleaks git .  /  gitleaks dir .   (this file is read automatically from the repo root).
+# Every entry below is either a UI-automation control name (txtTVDropBox, txtMovieDropBox) that looks like a
+# Dropbox token, or a REDACTED-* placeholder left where an API key was removed from history. No real secret is listed.
+
+# Control names mistaken for a Dropbox token (working tree)
+MediaScout.UiTests/Settings/FolderMonitoringTests.cs:dropbox-api-token:26
+MediaScout.UiTests/Settings/FolderMonitoringTests.cs:dropbox-api-token:39
+
+# Control names mistaken for a Dropbox token (history)
+8f3da7d92564f5f7c497858f9eff5f8761b2d7a0:MediaScout.UiTests/FolderMonitoringTests.cs:dropbox-api-token:26
+8f3da7d92564f5f7c497858f9eff5f8761b2d7a0:MediaScout.UiTests/FolderMonitoringTests.cs:dropbox-api-token:39
+
+# REDACTED-* placeholders from the history scrub (history)
+7672c7aa9f47ee57e887cae71485e88b372be5a5:MediaScoutGUI/appsettings.json:generic-api-key:4
+7672c7aa9f47ee57e887cae71485e88b372be5a5:MediaScoutGUI/appsettings.json:generic-api-key:8
+0bb929dd3b0e28882a79f6016e9bb9c945f5502d:MediaScout.Providers.TMDB/TheMovieDBProvider.cs:generic-api-key:21
+0bb929dd3b0e28882a79f6016e9bb9c945f5502d:MediaScout/Providers/TheMovieDBProvider.cs:generic-api-key:17
+d90f50c81ccf9897f05a0b8473c0bc4a4bee58eb:ServiceTestWpfApp/appsettings.json:generic-api-key:10
+286b988465b6257d36bc7fd6091102375e62428a:ServiceTestWpfApp/appsettings.json:generic-api-key:10
+286b988465b6257d36bc7fd6091102375e62428a:ServiceTestWpfApp/appsettings.json:generic-api-key:17
+286b988465b6257d36bc7fd6091102375e62428a:ServiceTestWpfApp/appsettings.json:generic-api-key:24
+82bf039084f614a1bf5a111235db372d3befbd68:ServiceTestWpfApp/appsettings.json:generic-api-key:16
+82bf039084f614a1bf5a111235db372d3befbd68:ServiceTestWpfApp/appsettings.json:generic-api-key:23
+ebe067a835743eab96332c04428c062a6d778d10:MediaScout.MediaMetadataService.TMDB/v3/TMDBMediaMetadataService.cs:generic-api-key:43
+6004aac6fd87f0ec0418bb905af0a4352bca5c82:MediaScout/Providers/TheMovieDBProvider.cs:generic-api-key:17

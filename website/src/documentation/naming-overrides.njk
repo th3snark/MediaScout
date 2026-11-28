@@ -1,0 +1,52 @@
+---
+layout: base.njk
+title: Per-Title Naming Overrides
+permalink: /documentation/naming-overrides/
+---
+<section class="page-header">
+  <h1>Per-Title Naming Overrides</h1>
+  <p>MediaScout names folders and files using the formats under <strong>Tools &gt; Settings</strong>. Most titles suit one set of formats, but some come back from TMDB or TheTVDB in an awkward shape. A naming override gives one TV show or movie its own formats while every other title keeps using your Settings, so <strong>Process All</strong> still gives tidy, consistent names across the whole library.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="set">Setting an override</h2>
+  <ol>
+    <li>Fetch or Process the show or movie first, so it is matched to a series or movie. Overrides belong to that match.</li>
+    <li>Right-click it and choose <strong>Naming Overrides...</strong>.</li>
+    <li>Type a format into any box you want to change. Leave a box blank to keep using the Settings format.</li>
+    <li>Watch the example line under each box: it shows the name your format produces for this title, with the Settings result in brackets for comparison.</li>
+    <li>Click <strong>Save</strong>. The next Process (or Process All) uses the new formats. Folders and files that are already named stay as they are until then.</li>
+  </ol>
+  <figure class="doc-shot">
+    <img src="/assets/docs/naming-overrides.png" alt="The Naming Overrides dialog for The Bridge, with a Season Format of Season {1} and an example name under each box" width="684" height="539" loading="lazy">
+    <figcaption>Naming Overrides for &ldquo;The Bridge&rdquo;: only the Season Format is overridden, and each example shows the global result in brackets. The placeholders are listed at the bottom.</figcaption>
+  </figure>
+  <p>Titles that have overrides show a small badge in the show and movie lists.</p>
+
+  <h2 id="formats">What you can override</h2>
+  <p>TV shows: the show folder, season folders, the Specials folder and episode files. Movies: the movie folder and the movie file. The placeholders are the same as in Settings (<code>{0}</code>, <code>{1}</code>, and so on) and are listed at the bottom of the dialog.</p>
+  <p>Specials have their own format. A Season Format override never renames the Specials folder, and a Specials Format override never renames the season folders.</p>
+
+  <h2 id="repeated-years">Repeated years</h2>
+  <p>If a name would contain the same bracketed year twice, MediaScout drops the second one. A show that TheTVDB titles <em>The Bridge (2011)</em> becomes <em>The Bridge (2011)</em> rather than <em>The Bridge (2011) (2011)</em> even with <code>{0} ({1})</code>, and a season numbered by year becomes <em>Season 2023</em> rather than <em>Season 2023 (2023)</em>. This applies to every title, with no override needed.</p>
+
+  <h2 id="literal-text">Using your own title</h2>
+  <p>A format can contain plain text. If a provider's title for a show is wrong, put the title you want straight into the folder and file formats, for example <code>Agents of SHIELD ({1})</code> for the folder and <code>Agents of SHIELD - {1}x{3} - {2}</code> for episode files.</p>
+
+  <h2 id="seasons-list">Keeping season folders visible</h2>
+  <p>MediaScout finds season folders again after a reload by the <strong>Season</strong> keyword followed by the season number (the keywords are under Settings &gt; TV Shows), and the Specials folder by a Specials keyword or the shape of the Special Format in Settings. A Season Format override such as just <code>{1}</code> renames the folders correctly, but they would not be listed in the Seasons list after a reload. The dialog warns you in red when a format would do this. Keep the word <em>Season</em> and the number in the format, for example <code>Season {1}</code>.</p>
+
+  <h2 id="match">If the title is matched to something else</h2>
+  <p>Overrides are saved for the series or movie they were set on. If you later re-match the folder to a different series or movie, the overrides are ignored (the transcript says so once) and your Settings formats are used. The list badge turns into a warning. Nothing is deleted: re-match back to the original and they apply again, or open the dialog to save them for the new match.</p>
+
+  <h2 id="clearing">Clearing overrides</h2>
+  <ul>
+    <li><strong>One title:</strong> right-click it and choose <strong>Clear Naming Overrides</strong>, or click <strong>Clear Overrides</strong> in its Naming Overrides dialog.</li>
+    <li><strong>Several titles:</strong> select them, right-click, and choose the same item.</li>
+    <li><strong>The whole list:</strong> <strong>Tools &gt; Clear All TV Show Naming Overrides...</strong> or <strong>Clear All Movie Naming Overrides...</strong>.</li>
+  </ul>
+  <p>Every clear asks first and sends the override files to the Recycle Bin, so a mistake can be undone. Saving the dialog with every box blank also removes the title&rsquo;s overrides file, to the Recycle Bin. Clearing does not rename anything already on disk; the next Process uses your Settings formats.</p>
+
+  <h2 id="file">Where the overrides are stored</h2>
+  <p>In a small file called <code>mediascout.overrides.json</code> inside the show or movie folder. It travels with the folder if you move it, and Strip leaves it alone. If two folders are merged and both have one, the destination's file is kept and the other is saved next to it with a <code>.previous</code> ending.</p>
+</section>

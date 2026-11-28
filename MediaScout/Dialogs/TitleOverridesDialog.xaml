@@ -1,0 +1,181 @@
+﻿<Window x:Class="MediaScout.TitleOverridesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        Title="{x:Static h:DialogNames.NamingOverridesTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.NamingOverridesId}"
+        SizeToContent="Height"
+        Width="560"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource AppWindowBackgroundBrush}"
+        ResizeMode="NoResize">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="txtIntro"
+                   Text="{Binding Intro}"
+                   Grid.Row="0"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,8" />
+
+        <TextBlock x:Name="txtInactiveNotice"
+                   Grid.Row="1"
+                   Foreground="Red"
+                   TextWrapping="Wrap"
+                   Text="{Binding InactiveNotice}"
+                   Visibility="{Binding HasInactiveNotice, Converter={StaticResource boolToVisConverter}}"
+                   Margin="0,0,0,8" />
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Vertical"
+                    Style="{StaticResource AppSettingsRowPanelStyle}">
+            <Grid x:Name="rowTVFolder"
+                  Style="{StaticResource AppSettingsRowStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Label Content="_Folder Format"
+                       Target="{Binding ElementName=txtFolderFormat}"
+                       Style="{StaticResource AppRowLabelStyle}" />
+                <TextBox x:Name="txtFolderFormat"
+                         Text="{Binding FolderFormat, UpdateSourceTrigger=PropertyChanged}"
+                         Grid.Column="1"
+                         Style="{StaticResource AppTextBoxStyle}" />
+            </Grid>
+
+            <Label x:Name="lblFolderPreview"
+                   Margin="130,0,0,2"
+                   Style="{StaticResource AppRowExampleLabelStyle}">
+                <!-- A Label does not wrap its text, so a long result (an episode file name with the global one beside it) ran off
+                     the right edge of the dialog; wrap it instead. -->
+                <TextBlock Text="{Binding FolderPreview}"
+                           TextWrapping="Wrap" />
+            </Label>
+
+            <Grid x:Name="rowSeason"
+                  Style="{StaticResource AppSettingsRowStyle}"
+                  Visibility="{Binding IsTv, Converter={StaticResource boolToVisConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Label Content="_Season Format"
+                       Target="{Binding ElementName=txtSeasonFormat}"
+                       Style="{StaticResource AppRowLabelStyle}" />
+                <TextBox x:Name="txtSeasonFormat"
+                         Text="{Binding SeasonFormat, UpdateSourceTrigger=PropertyChanged}"
+                         Grid.Column="1"
+                         Style="{StaticResource AppTextBoxStyle}" />
+            </Grid>
+
+            <Label x:Name="lblSeasonPreview"
+                   Margin="130,0,0,2"
+                   Style="{StaticResource AppRowExampleLabelStyle}" Visibility="{Binding IsTv, Converter={StaticResource boolToVisConverter}}">
+                <!-- A Label does not wrap its text, so a long result (an episode file name with the global one beside it) ran off
+                     the right edge of the dialog; wrap it instead. -->
+                <TextBlock Text="{Binding SeasonPreview}"
+                           TextWrapping="Wrap" />
+            </Label>
+
+            <TextBlock x:Name="txtSeasonWarning"
+                       Foreground="Red"
+                       TextWrapping="Wrap"
+                       Text="{Binding SeasonWarning}"
+                       Visibility="{Binding HasSeasonWarning, Converter={StaticResource boolToVisConverter}}"
+                       Margin="0,0,0,4" />
+
+            <Grid x:Name="rowSpecial"
+                  Style="{StaticResource AppSettingsRowStyle}"
+                  Visibility="{Binding IsTv, Converter={StaticResource boolToVisConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Label Content="S_pecials Format"
+                       Target="{Binding ElementName=txtSpecialFormat}"
+                       Style="{StaticResource AppRowLabelStyle}" />
+                <TextBox x:Name="txtSpecialFormat"
+                         Text="{Binding SpecialFormat, UpdateSourceTrigger=PropertyChanged}"
+                         Grid.Column="1"
+                         Style="{StaticResource AppTextBoxStyle}" />
+            </Grid>
+
+            <Label x:Name="lblSpecialPreview"
+                   Margin="130,0,0,2"
+                   Style="{StaticResource AppRowExampleLabelStyle}" Visibility="{Binding IsTv, Converter={StaticResource boolToVisConverter}}">
+                <!-- A Label does not wrap its text, so a long result (an episode file name with the global one beside it) ran off
+                     the right edge of the dialog; wrap it instead. -->
+                <TextBlock Text="{Binding SpecialPreview}"
+                           TextWrapping="Wrap" />
+            </Label>
+
+            <TextBlock x:Name="txtSpecialWarning"
+                       Foreground="Red"
+                       TextWrapping="Wrap"
+                       Text="{Binding SpecialWarning}"
+                       Visibility="{Binding HasSpecialWarning, Converter={StaticResource boolToVisConverter}}"
+                       Margin="0,0,0,4" />
+
+            <Grid Style="{StaticResource AppSettingsRowStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Label Content="F_ile Format"
+                       Target="{Binding ElementName=txtFileFormat}"
+                       Style="{StaticResource AppRowLabelStyle}" />
+                <TextBox x:Name="txtFileFormat"
+                         Text="{Binding FileFormat, UpdateSourceTrigger=PropertyChanged}"
+                         Grid.Column="1"
+                         Style="{StaticResource AppTextBoxStyle}" />
+            </Grid>
+
+            <Label x:Name="lblFilePreview"
+                   Margin="130,0,0,2"
+                   Style="{StaticResource AppRowExampleLabelStyle}">
+                <!-- A Label does not wrap its text, so a long result (an episode file name with the global one beside it) ran off
+                     the right edge of the dialog; wrap it instead. -->
+                <TextBlock Text="{Binding FilePreview}"
+                           TextWrapping="Wrap" />
+            </Label>
+
+            <TextBlock x:Name="txtPreviewNote"
+                       Style="{StaticResource AppDialogNoteTextStyle}"
+                       Text="{Binding PreviewNote}"
+                       Visibility="{Binding HasPreviewNote, Converter={StaticResource boolToVisConverter}}"
+                       Margin="0,6,0,0" />
+
+            <TextBlock x:Name="txtTokenHelp"
+                       Text="{Binding TokenHelp}"
+                       TextWrapping="Wrap"
+                       Margin="0,6,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3"
+                    Style="{StaticResource AppDialogFooterStyle}">
+            <Button x:Name="btnClear"
+                    Content="Clear Overrides"
+                    Command="{Binding ClearCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+            <Button x:Name="btnSave"
+                    Content="Save"
+                    Margin="8,0,0,0"
+                    IsDefault="True"
+                    Command="{Binding SaveCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+            <Button x:Name="btnCancel"
+                    Content="Cancel"
+                    Margin="8,0,0,0"
+                    IsCancel="True"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</Window>

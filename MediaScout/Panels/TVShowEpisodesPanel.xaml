@@ -1,0 +1,413 @@
+<UserControl x:Class="MediaScout.Panels.TVShowEpisodesPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:Controls="clr-namespace:MediaScout.Controls"
+             xmlns:behaviors="clr-namespace:MediaScout.Behaviors"
+             mc:Ignorable="d"
+             d:DesignHeight="600"
+             d:DesignWidth="604">
+    <!-- Same pattern as TVShowListPanel.xaml - see its header comment. ItemTemplate is left unset on
+         lstEpisodes (EpisodesTemplate stays in MainWindow.xaml's Window.Resources, pushed in by
+         MainWindow.xaml.cs's WireUpPanels() via FindResource after construction), and
+         SelectionChanged= is likewise omitted in favor of a plain C# += subscription. The Save
+         button is bound to ViewModel.SaveEpisodeCommand (propagated from TVShowListPanel - see its
+         ViewModel DP); BackButton stays MainWindow-wired since its handler also drives focus
+         management (FocusSeasonTile), not just navigation. -->
+    <Grid x:Name="gridEpisodes">
+        <!-- Flat single Grid, deliberately NOT nested - an earlier version wrapped the details
+             content (breadcrumb/name/airdate/back/description/artwork/chips/buttons) in its own
+             sub-Grid placed in an Auto outer row, so the poster row could be star-sized and absorb
+             whatever the outer Auto row computed. That broke live twice: an Auto row hands its child a
+             Measure pass with *infinite* available height, and the poster's ImageUserControl
+             (Stretch="Uniform", no DecodeWidth, no explicit size anywhere in
+             ImageUserControl.xaml/.xaml.cs) responded to that by sizing to its native decoded
+             resolution, blowing the whole block up past the window - no Min/MaxHeight fixed it
+             reliably while nested under that infinite pass.
+             The poster row and the gallery row are both direct star-sized siblings of this one flat
+             Grid instead: with no Auto row anywhere above them in the ancestor chain, this Grid's own
+             available height is always finite (inherited straight from the real window), so the two
+             star rows just divide it proportionally - completely standard, unambiguous Grid math, the
+             same mechanism the master/detail column splitter already uses successfully elsewhere in
+             this app. MinHeight on each is a floor, not a magic default - 100 keeps the poster from
+             being dragged away to nothing, 130 guarantees at least one full row of 170x100 tiles
+             (plus their own Margin="10") stays visible before the gallery's own ScrollViewer takes
+             over (see AppImageGalleryListStyle). The 2*/3* split is fixed at these weights - no
+             GridSplitter anymore (removed once the Large/Small/Details view switcher made manual
+             resizing unnecessary), so this ratio is the permanent default, not just a starting point. -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!-- txtEpisodeName: Auto, not a fixed 28px, so a title too long to fit on one line wraps
+                 and the row grows to show all of it instead of clipping it at the box's right edge
+                 (TextBox neither wraps nor scrolls into view by default) - same "Auto row is safe
+                 here, this isn't the Stretch="Uniform" Image gotcha" reasoning as
+                 txtEpisodeDescription's row below. MinHeight="28" keeps the original single-line
+                 height as a floor. -->
+            <RowDefinition Height="Auto"
+                           MinHeight="28" />
+            <RowDefinition Height="10" />
+            <!-- txtEpisodeDescription: Auto, not a fixed pixel height, so the row grows to fit
+                 however much text the description actually needs (same convention as
+                 MovieDetailPanel.xaml/TVShowDetailPanel.xaml's own description row) instead of
+                 clipping/scrolling it within a fixed box. Safe as an Auto row despite this panel's
+                 "no Auto row above the star rows" rule further up (see this Grid's own header
+                 comment) - that rule is about an Auto row's *infinite* measure pass breaking an
+                 unconstrained Stretch="Uniform" Image, not a wrapping TextBox, which always reports a
+                 finite desired height for however much wrapped text it holds. -->
+            <RowDefinition Height="Auto"
+                           MinHeight="28" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="2*"
+                           MinHeight="100" />
+            <!-- Small gap between the bottom of the artwork and the gallery view below - without it,
+                 the images butt directly against the chips row with no breathing room. 14, not 8 - an
+                 image that fills its row exactly (no internal centering margin of its own, e.g. the
+                 poster in its Auto column, bound by the row's height) still has
+                 AppBevelledImageBorderStyle's DropShadowEffect bleeding a few px below its layout
+                 bounds (effects paint outside the Arrange rect, they don't reserve extra space for
+                 it), which ate most of a smaller gap here and made it look like it hadn't been
+                 applied at all - confirmed live on the Seasons panel's own poster/backdrop/banner. -->
+            <RowDefinition Height="14" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
+            <!-- Buttons row: was pointed at the "20" spacer row below instead of a real Auto row -
+                 a pre-existing bug (present in the original file, before this whole fix), invisible
+                 until now only because this area used to be clipped away entirely. Restored to its
+                 own Auto row, with the actual spacer moved below it. -->
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="20" />
+            <RowDefinition Height="3*"
+                           MinHeight="130" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="77*" />
+            <ColumnDefinition Width="79" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="71*" />
+            <ColumnDefinition Width="70*" />
+            <ColumnDefinition Width="150*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="131*" />
+            <ColumnDefinition Width="12" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Back button shares row 0 with the breadcrumb via a small nested Grid (same "extra column
+             lives in its own local Grid" pattern as the poster Grid below) rather than keeping its
+             own slot in row 3 - the extra column needed to sit it beside the breadcrumb text is
+             entirely local to this cell, so it doesn't touch any other row's Grid.Column/ColumnSpan.
+             txtEpisodeDescription below reclaims the row 3 column (1) the back button used to sit
+             in, now that it moved up here - it spans the full row width (column1-8) like every other
+             full-width row in this panel, rather than starting one column later. -->
+        <Grid Grid.Row="0"
+              Grid.Column="1"
+              Grid.ColumnSpan="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="btnEpisodesBack"
+                    Grid.Column="0"
+                    IsCancel="True"
+                    Style="{StaticResource AppBackButtonStyle}" />
+            <TextBlock Grid.Column="1"
+                       Style="{StaticResource AppBreadcrumbHeadingStyle}">
+                <Run Text="{Binding TVShow.FolderName}" />
+                <Run Text=" (" /><Run Text="{Binding BreadcrumbText, Mode=OneWay}" /><Run Text=")" />
+            </TextBlock>
+        </Grid>
+
+        <!-- Non-editable "Episode n: " prefix ahead of the editable title textbox (see
+             Episode.DisplayNumberLabel's comment) - kept out of txtEpisodeName's own Text so typing
+             a title can't also overwrite/corrupt the prefix, which isn't part of EpisodeName itself.
+             TitleTextBlockStyle is TitleTextStyle's purpose-built TextBlock sibling (see its own
+             comment in AppTheme.xaml) for exactly this "non-editable text next to an editable title
+             textbox" case.
+             Title and the Aired/Save controls now share ONE nested Grid spanning the full row
+             (columns 1-8) instead of two separate Grid.Row="1" elements split at column 5 - that
+             split capped the title's width at column 4's boundary regardless of how much of columns
+             5-8 the right-anchored Aired/Save StackPanel actually used, leaving a dead gap and
+             wrapping the title far earlier than necessary (confirmed live: "The North Remembers"
+             wrapped after "The North" with most of the row still blank). Auto/*/Auto/Auto/Auto
+             columns let the title's "*" column claim exactly whatever space the Aired label/
+             DatePicker/Save button don't need, with no gap and no overlap either way. -->
+        <Grid Grid.Row="1"
+              Grid.Column="1"
+              Grid.ColumnSpan="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0"
+                       Text="{Binding EpisodeCollection/DisplayNumberLabel, Mode=OneWay}"
+                       Style="{StaticResource TitleTextBlockStyle}"
+                       Visibility="{Binding EpisodeCollection/DisplayNumberLabel, Converter={StaticResource nullOrEmptyToVisConverter}}" />
+            <TextBox x:Name="txtEpisodeName"
+                     Grid.Column="1"
+                     Text="{Binding Mode=TwoWay, Path=EpisodeCollection/EpisodeName, UpdateSourceTrigger=PropertyChanged}"
+                     IsReadOnly="False"
+                     TextWrapping="Wrap"
+                     Style="{StaticResource TitleTextStyle}"
+                     IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+            <TextBlock x:Name="lblAirDate"
+                       Grid.Column="2"
+                       Text="Aired: "
+                       Style="{StaticResource AppFieldLabelStyle}" />
+            <DatePicker x:Name="dtAirDate"
+                        Grid.Column="3"
+                        Text="{Binding Mode=TwoWay, Path=EpisodeCollection/AirDate, UpdateSourceTrigger=PropertyChanged}"
+                        Style="{StaticResource AppDatePickerStyle}"
+                        IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+            <Button x:Name="btnSaveEpisode"
+                    Grid.Column="4"
+                    Content="_Save"
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Center"
+                    Command="{Binding ViewModel.SaveEpisodeCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                    Style="{StaticResource AppButtonStyle}">
+                <Button.IsEnabled>
+                    <MultiBinding Converter="{StaticResource boolAndConverter}">
+                        <Binding Path="EpisodeCollection/MetadataChanged" />
+                        <Binding Path="ViewModel.CanEditMetadata"
+                                 RelativeSource="{RelativeSource AncestorType={x:Type UserControl}}" />
+                    </MultiBinding>
+                </Button.IsEnabled>
+            </Button>
+        </Grid>
+
+        <TextBox x:Name="txtEpisodeDescription"
+                 Grid.Row="3"
+                 Grid.Column="1"
+                 Grid.ColumnSpan="8"
+                 Text="{Binding Mode=TwoWay, Path=EpisodeCollection/Description, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0"
+                 Width="Auto"
+                 Style="{StaticResource DescriptionTextStyle}"
+                 FontSize="{Binding AppFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                 IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+
+        <Grid x:Name="gridEpisodeView"
+              Grid.Row="5"
+              Grid.Column="1"
+              Grid.ColumnSpan="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Controls:ImageUserControl x:Name="imgEpisodePoster"
+                                       Grid.Column="1"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                   PlaceholderText="No Poster"
+                                   Stretch="Uniform" />
+        </Grid>
+        <!-- Unlabeled technical-info chips (Resolution/Video/Aspect/Audio/Runtime/Size), probed from
+             the episode's video file itself (see VideoTechInfoHelper). Unlike the movie side's chips
+             (movie-level, same values regardless of which file is selected), episodes are genuinely
+             1:1 with their own file, so these bind through EpisodeCollection's current-item the same
+             way the Aired-date row above does - selecting a different episode in the gallery updates
+             the chips. A ToolTip on each chip explains what it is instead of a visible text label,
+             and each chip is individually collapsed via nullOrEmptyToVisConverter when its own value
+             is missing (e.g. a silent episode leaves AudioCodec/AudioChannels null) - applied from the
+             start here, unlike the movie panel where this was a fix added after the fact. The trailing
+             Size chip gets extra left margin to set it visually apart from the stream-level tech chips
+             before it, since it's file-level (size on disk) rather than probed from the streams. -->
+        <StackPanel Grid.Row="8"
+                    Grid.Column="1"
+                    Grid.ColumnSpan="8"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,8"
+                    Visibility="{Binding EpisodeCollection/Resolution, Converter={StaticResource nullOrEmptyToVisConverter}}">
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="Video Resolution"
+                    Visibility="{Binding EpisodeCollection/Resolution, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding EpisodeCollection/Resolution}" />
+            </Border>
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="Video Codec"
+                    Visibility="{Binding EpisodeCollection/VideoCodec, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding EpisodeCollection/VideoCodec}" />
+            </Border>
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="Aspect Ratio"
+                    Visibility="{Binding EpisodeCollection/AspectRatio, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding EpisodeCollection/AspectRatio}" />
+            </Border>
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="Audio Codec"
+                    Visibility="{Binding EpisodeCollection/AudioCodec, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding EpisodeCollection/AudioCodec}" />
+            </Border>
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="Audio Channels"
+                    Visibility="{Binding EpisodeCollection/AudioChannels, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding EpisodeCollection/AudioChannels}" />
+            </Border>
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="{Binding EpisodeCollection/SubtitlesTooltip}"
+                    Visibility="{Binding EpisodeCollection/Subtitles, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding EpisodeCollection/Subtitles}" />
+            </Border>
+            <!-- Distinct from the embedded-track "Subtitles" chip above - downloaded/hand-placed
+                 external subtitle sidecar files, not ffprobe-detected tracks muxed into the video. -->
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="{Binding EpisodeCollection/ExternalSubtitlesTooltip}"
+                    Visibility="{Binding EpisodeCollection/ExternalSubtitles, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding EpisodeCollection/ExternalSubtitles, StringFormat='⬇ {0}'}" />
+            </Border>
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    ToolTip="Runtime"
+                    Visibility="{Binding EpisodeCollection/Duration, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding EpisodeCollection/Duration}" />
+            </Border>
+            <Border Style="{StaticResource AppTechInfoChipStyle}"
+                    Margin="12,0,6,0"
+                    ToolTip="{Binding EpisodeCollection/FileSizeTooltip}"
+                    Visibility="{Binding EpisodeCollection/FileSize, Converter={StaticResource nullOrEmptyToVisConverter}}">
+                <TextBlock Text="{Binding EpisodeCollection/FileSize}" />
+            </Border>
+        </StackPanel>
+        <StackPanel x:Name="mnuEpisodesMain"
+                    Grid.Row="9"
+                    Grid.Column="1"
+                    Grid.ColumnSpan="8"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <Button x:Name="btnProcessAllEpisodes"
+                    Content="_Process All Episodes"
+                    Style="{StaticResource AppButtonStyle}"
+                    Margin="0,0,4,0" />
+            <Button x:Name="btnStripAllEpisodes"
+                    Content="St_rip All Episodes"
+                    Style="{StaticResource AppButtonStyle}" />
+        </StackPanel>
+        <!-- Shares Row 9 with mnuEpisodesMain above (that StackPanel stays HorizontalAlignment=
+             Center; this is anchored Right) - a Windows-Explorer-style Large Icons/Small Icons/
+             Details switch. SelectedMode is bound TwoWay to MainWindow's own GalleryViewMode DP
+             (RelativeSource AncestorType=Window), the same one all three galleries' switcher
+             instances share - see MainWindow.xaml.cs's ApplyGalleryViewMode. -->
+        <Controls:GalleryViewModeSwitcher Grid.Row="9"
+                                           Grid.Column="1"
+                                           Grid.ColumnSpan="8"
+                                           HorizontalAlignment="Right"
+                                           SelectedMode="{Binding GalleryViewMode, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}" />
+
+        <ListBox x:Name="lstEpisodes"
+                 Grid.Row="11"
+                 Grid.ColumnSpan="10"
+                 Background="{StaticResource TColor}"
+                 BorderThickness="0"
+                 IsSynchronizedWithCurrentItem="True"
+                 ItemsSource="{Binding Path=EpisodeCollection}"
+                 Opacity="1"
+                 Style="{StaticResource AppImageGalleryListStyle}"
+                 VerticalContentAlignment="Top"
+                 SelectionMode="Extended" />
+        <!-- Details view: a plain DataGrid (ambient WPF-UI Fluent styling, no column-chooser/
+             persistence machinery - see ProcessAllMoviesDialog.xaml's dgMovies for the same simple
+             precedent) sharing the gallery's row/columns with lstEpisodes above, Visibility toggled oppositely by
+             MainWindow.xaml.cs's ApplyGalleryViewMode. Episode is the one gallery model with full
+             per-item tech info already (Season.RefreshEpisodeAggregates() - called when the season
+             was selected, before the user ever reaches this view - already Load()s every episode in
+             EpisodeCollection, so these columns are already populated for every row, not just
+             whichever episode happens to be selected). Name is already just the raw file name (see
+             Season.cs's LoadEpisodes: `new Episode(fileInfo.FullName, fileInfo.Name, this)`), so
+             Folder (via filePathToFolderConverter on FilePath) is the only extra column needed for
+             file-location info - no separate "file name" derivation required. Every column is
+             Width="Auto" (fit to content) rather than star-sized, so there's no dead space stretched
+             between them.
+             RowStyle is pushed in from MainWindow.xaml.cs's WireUpPanels() (dgEpisodesDetailsRowStyle,
+             defined in MainWindow.xaml next to EpisodesMenu) rather than set here, for the same
+             Window.Resources-scoping reason ItemTemplate/ContextMenu are - it gives each row the same
+             right-click menu as an individual episode tile.
+             IsSynchronizedWithCurrentItem="True" against
+             the same ItemsSource as lstEpisodes keeps single-selection in sync between the two views
+             via the shared CollectionView's current item, without a second SelectionChanged handler.
+             ColumnSpan is 9, not 10 like lstEpisodes above - unlike the gallery ListBox, whose tiles
+             each carry their own Margin="10" (so its content never actually reaches the true right
+             edge even though the control itself spans the full 10 columns), a DataGrid's cells/
+             gridlines fill its assigned area edge-to-edge with no such per-item inset. Spanning the
+             full width here left gridlines flush against the panel's right edge, with no matching
+             margin to the one on the left (RowHeaderWidth gives the left side a similar-looking
+             inset "for free", which is why only the right edge read as wrong) - stopping one column
+             short reclaims the same 12px right margin every other row in this panel already has. -->
+        <DataGrid x:Name="dgEpisodesDetails"
+                  Grid.Row="11"
+                  Grid.ColumnSpan="9"
+                  Style="{StaticResource AppLightDataGridStyle}"
+                  CellStyle="{StaticResource AppLightDataGridCellStyle}"
+                  RowHeaderStyle="{StaticResource AppLightDataGridRowHeaderStyle}"
+                  ColumnHeaderStyle="{StaticResource AppLightDataGridColumnHeaderStyle}"
+                  behaviors:DataGridColumnChooserBehavior.EnableColumnChooser="True"
+                  behaviors:DataGridColumnChooserBehavior.PersistenceKey="Episodes"
+                  behaviors:DataGridColumnChooserBehavior.EnableColumnWidthLock="True"
+                  IsSynchronizedWithCurrentItem="True"
+                  ItemsSource="{Binding Path=EpisodeCollection}"
+                  LoadingRow="dgEpisodesDetails_LoadingRow"
+                  Visibility="Collapsed">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="File Name"
+                                     Binding="{Binding Name}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Folder"
+                                     Binding="{Binding FilePath, Converter={StaticResource filePathToFolderConverter}}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Resolution"
+                                     Binding="{Binding Resolution}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Video Codec"
+                                     Binding="{Binding VideoCodec}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Aspect Ratio"
+                                     Binding="{Binding AspectRatio}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Audio Codec"
+                                     Binding="{Binding AudioCodec}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Audio Channels"
+                                     Binding="{Binding AudioChannels}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Subtitles"
+                                     Binding="{Binding Subtitles}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="External Subtitles"
+                                     Binding="{Binding ExternalSubtitles}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="Duration"
+                                     Binding="{Binding Duration}"
+                                     Width="Auto" />
+                <DataGridTextColumn Header="File Size"
+                                     Binding="{Binding FileSize}"
+                                     Width="Auto" />
+                <!-- Diagnostic aid, not everyday info - the calculated OpenSubtitles "moviehash" for
+                     this episode's file (see Episode.SubtitleHash), hidden by default so it doesn't
+                     clutter the grid for users who never need it. Row realization (not column
+                     visibility) drives the actual computation - see dgEpisodesDetails_LoadingRow - so
+                     toggling this on can take a moment to populate for rows not yet scrolled into
+                     view. Same column name/tooltip wording as the movie side (MovieFilePanel.xaml)
+                     and the "Change Subtitle..." picker's own "Subtitle Hash" column
+                     (SubtitleSelectionDialog.xaml) - a user comparing them should recognize all three
+                     as the same kind of value. -->
+                <DataGridTextColumn Header="Subtitle Hash"
+                                     Binding="{Binding SubtitleHash}"
+                                     Width="Auto"
+                                     Visibility="Collapsed">
+                    <DataGridTextColumn.HeaderStyle>
+                        <Style TargetType="DataGridColumnHeader"
+                               BasedOn="{StaticResource AppLightDataGridColumnHeaderStyle}">
+                            <Setter Property="ToolTip"
+                                    Value="The calculated OpenSubtitles moviehash for this episode's video file - used to find a frame-accurate subtitle match (see the Change Subtitle dialog's own Subtitle Hash column)." />
+                        </Style>
+                    </DataGridTextColumn.HeaderStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

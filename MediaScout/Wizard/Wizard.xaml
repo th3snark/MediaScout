@@ -1,0 +1,18 @@
+<NavigationWindow x:Class="MediaScout.Wizard.Wizard"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:h="clr-namespace:MediaScout.Helpers"
+                  Title="{x:Static h:DialogNames.FirstRunTitle}"
+                  AutomationProperties.AutomationId="{x:Static h:DialogNames.FirstRunId}"
+                  Height="540"
+                  MinHeight="540"
+                  Width="520"
+                  MinWidth="520"
+                  Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+                  WindowStartupLocation="CenterScreen"
+                  Background="{StaticResource AppWindowBackgroundBrush}"
+                  Source="Folders.xaml"
+                  ShowsNavigationUI="False"
+                  ResizeMode="NoResize">
+
+</NavigationWindow>

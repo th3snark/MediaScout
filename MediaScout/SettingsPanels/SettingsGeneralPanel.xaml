@@ -1,0 +1,260 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsGeneralPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <XmlDataProvider x:Key="LanguagesDS"
+                         XmlDataProvider.Source="/MediaScout;component/Resources/Asset/languages.xml" />
+
+        <DataTemplate x:Key="nameTemplate">
+            <TextBlock Text="{Binding Mode=OneWay,XPath=.}" />
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <GroupBox Header="Language"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Language"
+                               Target="{Binding ElementName=lstLanguages}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <ComboBox x:Name="lstLanguages"
+                                  Grid.Column="1"
+                                  HorizontalAlignment="Left"
+                                  ItemTemplate="{StaticResource nameTemplate}"
+                                  ItemsSource="{Binding Mode=Default,Source={StaticResource LanguagesDS},XPath=/Languages/Language/name}"
+                                  SelectedIndex="{Binding Language}"
+                                  ToolTip="Preferred language for titles, overviews, and other metadata&#10;retrieved from TMDB/TVDB"
+                                  Style="{StaticResource AppComboBoxStyle}" />
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Video Filetypes"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Video Filetypes"
+                               Target="{Binding ElementName=txtAllowedFiletypes}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtAllowedFiletypes"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 Text="{Binding AllowedFileTypes, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Video file extensions MediaScout will recognize and process&#10;(separate with a semicolon)"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                    <ContentControl Style="{StaticResource AppSettingsHelpHostStyle}">
+                        <StackPanel>
+                            <TextBlock Text="(separate with a semicolon)"
+                                       Style="{StaticResource AppHelpTextStyle}" />
+                            <Button x:Name="btnAddCommonFiletypes"
+                                    Content="_Add Common Types"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,6,0,0"
+                                    ToolTip="Adds the video types players commonly play that the list&#10;lacks (.m4v, .mov, .ts, .m2ts, .webm and others),&#10;keeping the ones already there"
+                                    Command="{Binding AddCommonFileTypesCommand}"
+                                    Style="{StaticResource AppDialogButtonStyle}" />
+                        </StackPanel>
+                    </ContentControl>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Filename Sanitization"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Valid _Filename Replace Char"
+                               Target="{Binding ElementName=txtFilenameReplaceChar}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal">
+                            <TextBox x:Name="txtFilenameReplaceChar"
+                                     Width="50"
+                                     MaxLength="1"
+                                     VerticalAlignment="Center"
+                                     Text="{Binding FileNameReplaceChar, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Character used to replace groups of characters that aren't&#10;valid in a Windows file/folder name when renaming"
+                                     Style="{StaticResource AppTextBoxStyle}" />
+                            <Label x:Name="lblFilenameReplaceCharName"
+                                   Content="{Binding FileNameReplaceCharName}"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Startup"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Start Tab"
+                               Target="{Binding ElementName=cboStartTab}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <ComboBox x:Name="cboStartTab"
+                                  Grid.Column="1"
+                                  HorizontalAlignment="Left"
+                                  SelectedValuePath="Tag"
+                                  SelectedValue="{Binding StartTab}"
+                                  ToolTip="Which tab is shown when MediaScout starts.&#10;A /Tab: command-line argument or a jump-list entry&#10;overrides this for that launch."
+                                  Style="{StaticResource AppComboBoxStyle}">
+                            <ComboBoxItem Content="Movies"
+                                          Tag="Movies" />
+                            <ComboBoxItem Content="TV Shows"
+                                          Tag="TVSeries" />
+                        </ComboBox>
+                    </Grid>
+                    <CheckBox x:Name="chkStartMaximised"
+                              Content="Start _Maximised"
+                              ToolTip="Opens the MediaScout window maximised each time it starts.&#10;If unchecked, it opens at its normal size.&#10;The /Maximized command-line switch does the same for a single launch."
+                              IsChecked="{Binding StartMaximised}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Display"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Font Si_ze"
+                               Target="{Binding ElementName=cboAppFontSize}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <ComboBox x:Name="cboAppFontSize"
+                                  Grid.Column="1"
+                                  HorizontalAlignment="Left"
+                                  SelectedValuePath="Tag"
+                                  SelectedValue="{Binding AppFontSize}"
+                                  ToolTip="Text size used throughout MediaScout&#10;(Transcript, descriptions, labels).&#10;Also sets the size of poster tiles and Cast/Crew rows&#10;in the Movies and TV Shows grids."
+                                  Style="{StaticResource AppComboBoxStyle}">
+                            <ComboBoxItem Content="Small">
+                                              <ComboBoxItem.Tag>
+                                                  <sys:Double>12</sys:Double>
+                                              </ComboBoxItem.Tag>
+                                          </ComboBoxItem>
+                            <ComboBoxItem Content="Medium">
+                                              <ComboBoxItem.Tag>
+                                                  <sys:Double>14</sys:Double>
+                                              </ComboBoxItem.Tag>
+                                          </ComboBoxItem>
+                            <ComboBoxItem Content="Large">
+                                              <ComboBoxItem.Tag>
+                                                  <sys:Double>16</sys:Double>
+                                              </ComboBoxItem.Tag>
+                                          </ComboBoxItem>
+                            <ComboBoxItem Content="Extra Large">
+                                              <ComboBoxItem.Tag>
+                                                  <sys:Double>18</sys:Double>
+                                              </ComboBoxItem.Tag>
+                                          </ComboBoxItem>
+                            <ComboBoxItem Content="XX Large">
+                                              <ComboBoxItem.Tag>
+                                                  <sys:Double>20</sys:Double>
+                                              </ComboBoxItem.Tag>
+                                          </ComboBoxItem>
+                            <ComboBoxItem Content="Huge">
+                                              <ComboBoxItem.Tag>
+                                                  <sys:Double>24</sys:Double>
+                                              </ComboBoxItem.Tag>
+                                          </ComboBoxItem>
+                            <ComboBoxItem Content="Maximum">
+                                              <ComboBoxItem.Tag>
+                                                  <sys:Double>28</sys:Double>
+                                              </ComboBoxItem.Tag>
+                                          </ComboBoxItem>
+                        </ComboBox>
+                    </Grid>
+                    <CheckBox x:Name="chkShowSessionBadges"
+                              Content="Show Session _Badges"
+                              ToolTip="Shows small badges beside each movie and TV show for what&#10;has been done to it this session: Processed, Fetched, Stripped,&#10;Artwork changed, Subtitles changed. Work on a season, episode&#10;or file counts towards its show or movie."
+                              IsChecked="{Binding ShowSessionBadges}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkKeepSessionBadges"
+                              Content="_Remember Badges Between Sessions"
+                              ToolTip="Keeps the badges when MediaScout closes and shows them&#10;again next time. If unchecked, they are cleared on exit.&#10;Only applies while Show Session Badges is checked."
+                              IsEnabled="{Binding CanKeepSessionBadges}"
+                              IsChecked="{Binding KeepSessionBadges}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Behavior"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <CheckBox x:Name="chkOverwrite"
+                              Content="_Overwrite Files"
+                              ToolTip="Overwrite files and folders while renaming when one&#10;with the same name already exists.&#10;If unchecked, you are asked to confirm each time.&#10;Video files are never overwritten or deleted: both are kept,&#10;and the newcomer gets a numbered name."
+                              IsChecked="{Binding OverWriteFiles}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkSilentMode"
+                              Content="S_ilent Mode"
+                              ToolTip="Turns off the prompts that can interrupt a run.&#10;Also ticks Overwrite Files and Auto Select Movie Title,&#10;and unticks Enter Search Term For Lookup.&#10;Not recommended."
+                              IsChecked="{Binding SilentMode}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Updates"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <CheckBox x:Name="chkCheckForUpdatesOnStartup"
+                              Content="Automatically Check for Updates on Startu_p"
+                              ToolTip="Silently checks for a new version each time MediaScout starts.&#10;You are only prompted if one is found."
+                              IsChecked="{Binding CheckForUpdatesOnStartup}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+            <Button x:Name="btnReset"
+                    Content="_Reset All Settings"
+                    HorizontalAlignment="Right"
+                    Margin="0,10,0,0"
+                    ToolTip="Restores every MediaScout setting to its default,&#10;including folder lists and API keys.&#10;Saved presets are not affected."
+                    Command="{Binding ResetCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

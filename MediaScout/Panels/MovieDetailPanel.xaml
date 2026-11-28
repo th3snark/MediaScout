@@ -1,0 +1,251 @@
+<UserControl x:Class="MediaScout.Panels.MovieDetailPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:Controls="clr-namespace:MediaScout.Controls"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             mc:Ignorable="d"
+             d:DesignHeight="600"
+             d:DesignWidth="604">
+    <!-- Same pattern as MovieListPanel.xaml - see its header comment. ItemTemplate/ContextMenu are
+         left unset here (dtGenre, dtStudio, dtActors, MovieBackdropMenu, MoviePosterMenu all stay in
+         MainWindow.xaml's Window.Resources, pushed in by MainWindow.xaml.cs's WireUpPanels() via
+         FindResource after construction). The Save button is the one control here bound to a
+         command (ViewModel.SaveMovieCommand, propagated from MovieListPanel - see its ViewModel DP)
+         rather than left for MainWindow to wire up, since saving is self-contained model
+         persistence with no dependency on MainWindow's shared operations engine. -->
+    <Grid x:Name="gridMovieDetail">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="273*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="51*" />
+            <ColumnDefinition Width="106*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="131*" />
+            <ColumnDefinition Width="12" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="22" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="71*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="23*" />
+            <RowDefinition Height="162*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="226*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="lblMovieNotProcessed"
+                   Grid.RowSpan="8"
+                   Grid.ColumnSpan="8"
+                   Text="Movie Not Processed"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Foreground="{StaticResource AppForegroundBrush}"
+                   Background="{StaticResource AppDarkPanelBrush}"
+                   Padding="12,6"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Visibility="{Binding HasMetadata, Converter={StaticResource inverseBoolToVisConverter}}" />
+
+        <Grid x:Name="gridMovieDetails"
+              Grid.RowSpan="8"
+              Grid.ColumnSpan="8"
+              Visibility="{Binding HasMetadata, Converter={StaticResource boolToVisConverter}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="273*"
+                                  MinWidth="50" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="51*"
+                                  MinWidth="40" />
+                <ColumnDefinition Width="106*"
+                                  MinWidth="40" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="131*"
+                                  MinWidth="50" />
+                <ColumnDefinition Width="12" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="28" />
+                <RowDefinition Height="10" />
+                <!-- txtMovieDescription's row: Auto, not star-sized, so it grows to fit however much
+                     text the description actually needs instead of clipping/scrolling it within a
+                     fixed proportion of the panel - the artwork/tabs rows below share out whatever
+                     height is left over after this one takes what it needs. Safe as an Auto row here
+                     since a wrapping TextBox always reports a finite desired height, unlike the
+                     Stretch="Uniform" Images in the artwork row further down (which is exactly why
+                     those stay star-sized, not Auto - see MovieFilePanel.xaml's identical warning). -->
+                <RowDefinition Height="Auto"
+                               MinHeight="50" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="40*"
+                               MinHeight="28" />
+                <RowDefinition Height="162*"
+                               MinHeight="40" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="226*"
+                               MinHeight="80" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal"
+                        Grid.Column="1"
+                        Grid.ColumnSpan="4">
+                <TextBox x:Name="txtMovieTitle"
+                         Style="{StaticResource TitleTextStyle}"
+                         Text="{Binding Mode=TwoWay, Path=Name, UpdateSourceTrigger=PropertyChanged}"
+                         IsReadOnly="False"
+                         IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="("
+                               Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBox x:Name="txtMovieYear"
+                             Style="{StaticResource TitleTextStyle}"
+                             Text="{Binding Mode=TwoWay, Path=Year, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                    <TextBlock Text=")"
+                               Style="{StaticResource TitleTextBlockStyle}" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal"
+                        Grid.Column="3"
+                        Grid.ColumnSpan="4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                <TextBlock x:Name="lblMovieRating"
+                           Text="Rating: "
+                           Style="{StaticResource AppFieldLabelStyle}" />
+                <ui:RatingControl x:Name="rtgMovieRating"
+                                  Style="{StaticResource AppRatingStyle}"
+                                  Value="{Binding Mode=TwoWay, Path=Rating, Converter={StaticResource conv}}"
+                                  ToolTip="{Binding Rating}"
+                                  IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <Button x:Name="btnSaveMovie"
+                        Content="_Save"
+                        Height="Auto"
+                        Command="{Binding ViewModel.SaveMovieCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                        VerticalAlignment="Center"
+                        Margin="12,0,0,0"
+                        Style="{StaticResource AppButtonStyle}">
+                    <Button.IsEnabled>
+                        <MultiBinding Converter="{StaticResource boolAndConverter}">
+                            <Binding Path="MetadataChanged" />
+                            <Binding Path="ViewModel.CanEditMetadata"
+                                     RelativeSource="{RelativeSource AncestorType={x:Type UserControl}}" />
+                        </MultiBinding>
+                    </Button.IsEnabled>
+                </Button>
+            </StackPanel>
+
+            <TextBox x:Name="txtMovieDescription"
+                     Grid.Row="2"
+                     Grid.Column="1"
+                     Grid.ColumnSpan="6"
+                     Style="{StaticResource DescriptionTextStyle}"
+                     FontSize="{Binding AppFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Text="{Binding Mode=TwoWay, Path=Description, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+
+            <Grid Grid.Row="4"
+                  Grid.RowSpan="2"
+                  Grid.Column="1"
+                  Grid.ColumnSpan="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Controls:ImageUserControl x:Name="imgMovieBackdrop"
+                                           Grid.Column="1"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Center"
+                                           PlaceholderText="No Backdrop"
+                                           Stretch="Uniform" />
+                <Controls:ImageUserControl x:Name="imgMoviePoster"
+                                           Grid.Column="3"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Center"
+                                           PlaceholderText="No Poster"
+                                           Stretch="Uniform" />
+            </Grid>
+
+            <TabControl x:Name="tcMovieCategories"
+                        Grid.Row="7"
+                        Grid.Column="1"
+                        Background="{x:Null}"
+                        Height="Auto"
+                        HorizontalAlignment="Stretch"
+                        Margin="0"
+                        TabStripPlacement="Bottom"
+                        VerticalAlignment="Stretch"
+                        Width="Auto">
+                <TabItem x:Name="tbMovieGenre"
+                         Header="Genre"
+                         Style="{StaticResource AppTabItemStyle}">
+                    <ListBox x:Name="lstMovieGenre"
+                             Style="{StaticResource VerticalItemsList}"
+                             Foreground="{StaticResource AppForegroundBrush}"
+                             Background="{StaticResource TBackground}"
+                             BorderThickness="0"
+                             HorizontalContentAlignment="Stretch"
+                             IsSynchronizedWithCurrentItem="False"
+                             ItemsSource="{Binding GenreCollection}" />
+                </TabItem>
+                <TabItem x:Name="tbMovieStudio"
+                         Header="Studio"
+                         Style="{StaticResource AppTabItemStyle}">
+                    <ListBox x:Name="lstMovieStudio"
+                             Style="{StaticResource VerticalItemsList}"
+                             Foreground="{StaticResource AppForegroundBrush}"
+                             Background="{StaticResource TBackground}"
+                             BorderThickness="0"
+                             HorizontalContentAlignment="Stretch"
+                             IsSynchronizedWithCurrentItem="False"
+                             ItemsSource="{Binding StudioCollection}" />
+                </TabItem>
+            </TabControl>
+
+            <TabControl x:Name="tcMoviePersons"
+                        Grid.Row="7"
+                        Grid.Column="3"
+                        Grid.ColumnSpan="4"
+                        Background="{x:Null}"
+                        Height="Auto"
+                        HorizontalAlignment="Stretch"
+                        Margin="1,0,0,0"
+                        TabStripPlacement="Bottom"
+                        VerticalAlignment="Stretch"
+                        Width="Auto">
+                <TabItem x:Name="tbMovieActors"
+                         Header="Cast"
+                         Style="{StaticResource AppTabItemStyle}">
+                    <ListBox x:Name="lstMovieActors"
+                             Background="{StaticResource TBackground}"
+                             BorderThickness="0"
+                             Focusable="False"
+                             HorizontalContentAlignment="Stretch"
+                             IsSynchronizedWithCurrentItem="True"
+                             ItemContainerStyle="{StaticResource NonSelectableListBoxItemStyle}"
+                             ItemsSource="{Binding ActorCollection}" />
+                </TabItem>
+                <TabItem x:Name="tbMovieCrew"
+                         Header="Crew"
+                         Style="{StaticResource AppTabItemStyle}">
+                    <ListBox x:Name="lstMovieCrew"
+                             Background="{StaticResource TBackground}"
+                             BorderThickness="0"
+                             Focusable="False"
+                             HorizontalContentAlignment="Stretch"
+                             IsSynchronizedWithCurrentItem="True"
+                             ItemContainerStyle="{StaticResource NonSelectableListBoxItemStyle}"
+                             ItemsSource="{Binding CrewCollection}" />
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</UserControl>

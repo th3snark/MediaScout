@@ -1,0 +1,91 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        x:Class="MediaScout.SubtitleManagementDialog"
+        x:Name="Window"
+        Title="{x:Static h:DialogNames.ManageSubtitlesTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.ManageSubtitlesId}"
+        Width="620"
+        Height="400"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource AppWindowBackgroundBrush}">
+
+    <Grid x:Name="LayoutRoot"
+          Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+              Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0"
+                   Content="Subtitles for"
+                   Style="{StaticResource AppDialogHeadingStyle}" />
+            <Label Grid.Column="1"
+                   Content="{Binding ItemName}"
+                   Name="lbItemName"
+                   Style="{StaticResource AppDialogHeadingStyle}">
+                <Label.ContentTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </Label.ContentTemplate>
+            </Label>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <DataGrid x:Name="dgSubtitles"
+                      Style="{StaticResource AppDialogDataGridStyle}"
+                      IsTextSearchEnabled="True"
+                      ItemsSource="{Binding Rows}"
+                      SelectedItem="{Binding SelectedRow}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="File Name"
+                                        Width="*"
+                                        Binding="{Binding FileName}" />
+                    <DataGridTextColumn Header="Size"
+                                        Width="80"
+                                        Binding="{Binding SizeDisplay}" />
+                    <DataGridTextColumn Header="Modified"
+                                        Width="140"
+                                        Binding="{Binding ModifiedDisplay}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="No external subtitles found"
+                       Name="lbEmpty"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource boolToVisConverter}}"
+                       Style="{StaticResource AppEmptyHintTextStyle}" />
+        </Grid>
+
+        <StackPanel Grid.Row="2"
+                    Style="{StaticResource AppDialogFooterStyle}">
+            <Button Content="_Delete"
+                    Name="btnDelete"
+                    ToolTip="Sends this file to the Recycle Bin (it asks first). Re-run Process afterward to have MediaScout download it again, if automatic subtitle download is enabled for its language"
+                    Command="{Binding DeleteCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+            <Button Content="Delete A_ll"
+                    Name="btnDeleteAll"
+                    ToolTip="Sends every subtitle file listed above to the Recycle Bin (it asks first)"
+                    Command="{Binding DeleteAllCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+            <Button Content="_Close"
+                    Name="btnClose"
+                    IsDefault="True"
+                    IsCancel="True"
+                    Command="{Binding CloseCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,163 @@
+name: Publish Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+# By default the job token only needs to read. The R2 upload uses its own secrets, not
+# this token. Only the github-release job, which never sees the R2 secrets, may write.
+permissions:
+  contents: read
+
+env:
+  R2_BUCKET: mediascout-releases
+  RELEASES_DIR: Deployments/Velopack/Releases
+
+jobs:
+  # Gates the release: build/format/test the solution before anything is packaged or
+  # published. package-and-publish depends on this via `needs:` below, so a failure here
+  # stops the run before R2 is ever touched.
+  quality-gate:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Restore
+        run: dotnet restore MediaScout.slnx
+
+      - name: Build
+        run: dotnet build MediaScout.slnx --no-restore
+
+      - name: Verify code style
+        run: dotnet format MediaScout.slnx --verify-no-changes --no-restore
+
+      - name: Run offline test suite
+        run: dotnet test --solution MediaScout.slnx --no-restore --filter-not-namespace "*SmokeTests*"
+
+  package-and-publish:
+    needs: quality-gate
+    runs-on: windows-latest
+    # The R2 secrets are only handed to a release tag or to master. A manual run from any
+    # other branch still builds and tests (quality-gate) but cannot publish.
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master'
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: "11.0.x"
+
+      # Pull down every release published so far so `vpk pack` can see the
+      # full version history: it needs the prior full package on disk to
+      # compute a correct delta, and re-emits releases.win.json/assets.win.json
+      # covering every version present in this folder, not just this run's.
+      - name: Download existing release history from R2
+        shell: pwsh
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          New-Item -ItemType Directory -Force -Path "${{ env.RELEASES_DIR }}" | Out-Null
+          aws s3 sync "s3://${{ env.R2_BUCKET }}" "${{ env.RELEASES_DIR }}" `
+            --endpoint-url "https://${{ secrets.CF_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+
+      # Makes a re-run safe. If an earlier attempt at this version got as far as
+      # uploading its feed (and then failed, say on a transient R2 error), R2 already
+      # lists it, and `vpk pack` refuses to pack a version the feed already has. Drop
+      # this version's own packages and feed entries from the LOCAL copy only; the pack
+      # step rebuilds them and the upload step overwrites what R2 holds. Earlier
+      # versions are never touched. A no-op on a first attempt.
+      - name: Discard an earlier attempt at this version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content "Deployments/Velopack/MediaScout.Deployment.Velopack.csproj")).Project.PropertyGroup.PackVersion | Where-Object { $_ } | Select-Object -First 1
+          $dir = "${{ env.RELEASES_DIR }}"
+          Get-ChildItem $dir -Filter "MediaScout-$version-*.nupkg" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "Removing $($_.Name)"; Remove-Item $_.FullName }
+          $json = Join-Path $dir "releases.win.json"
+          if (Test-Path $json) {
+            $feed = Get-Content $json -Raw | ConvertFrom-Json
+            $feed.Assets = @($feed.Assets | Where-Object { $_.Version -ne $version })
+            $feed | ConvertTo-Json -Depth 10 | Set-Content $json -Encoding utf8
+          }
+          $legacy = Join-Path $dir "RELEASES"
+          if (Test-Path $legacy) {
+            Set-Content $legacy -Encoding utf8 -Value @(Get-Content $legacy | Where-Object { $_ -notmatch "MediaScout-$([regex]::Escape($version))-" })
+          }
+
+      # The OpenSubtitles application key (their terms: one key per application) is compiled into the release from this secret;
+      # it is not in the repository. A build without it still works, with external subtitles shown as unavailable.
+      - name: Pack Velopack release
+        env:
+          MEDIASCOUT_OPENSUBTITLES_KEY: ${{ secrets.MEDIASCOUT_OPENSUBTITLES_KEY }}
+        run: dotnet build "Deployments/Velopack/MediaScout.Deployment.Velopack.csproj" -c Release
+
+      # Publishes SHA-256 checksums for the two files people download by hand, so the download
+      # page can show the right values (the feed only lists the update packages' hashes).
+      - name: Write checksums for the installer and portable zip
+        shell: pwsh
+        run: |
+          $dir = "${{ env.RELEASES_DIR }}"
+          $lines = foreach ($name in "MediaScout-win-Setup.exe", "MediaScout-win-Portable.zip") {
+            $hash = (Get-FileHash (Join-Path $dir $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $name"
+          }
+          Set-Content (Join-Path $dir "checksums.sha256") -Value $lines -Encoding ascii
+          Get-Content (Join-Path $dir "checksums.sha256")
+
+      # Additive only (no --delete): every historical full/delta nupkg must
+      # stay available forever so older installs can delta-update forward.
+      # Only releases.win.json/assets.win.json are expected to change in place.
+      - name: Upload merged release history to R2
+        shell: pwsh
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          aws s3 sync "${{ env.RELEASES_DIR }}" "s3://${{ env.R2_BUCKET }}" `
+            --endpoint-url "https://${{ secrets.CF_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+
+  # A GitHub Release per tag: that version's release notes plus links to the files on R2.
+  # No files are attached (R2 stays the one place downloads and updates come from); GitHub
+  # adds the source archives itself. This is the only job that may write to the repository,
+  # and it gets no R2 secrets. Runs after the feed is published, so a failure here leaves
+  # the release itself intact; a re-run edits the existing release instead of failing.
+  github-release:
+    needs: package-and-publish
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Create or update the GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = $env:TAG.TrimStart("v")
+          ./.github/scripts/Write-ReleaseNotes.ps1 -Version $version -OutFile notes.md
+          gh release view $env:TAG --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $env:TAG --repo "${{ github.repository }}" --title "MediaScout $version" --notes-file notes.md
+          } else {
+            gh release create $env:TAG --repo "${{ github.repository }}" --title "MediaScout $version" --notes-file notes.md --verify-tag
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

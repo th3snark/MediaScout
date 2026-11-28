@@ -1,0 +1,45 @@
+﻿<Window x:Class="MediaScout.TitleSelectionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        Title="{x:Static h:DialogNames.SelectMovieTitleTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.SelectMovieTitleId}"
+        SizeToContent="Height"
+        Width="340"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource AppWindowBackgroundBrush}">
+    <Grid Name="gridlayout"
+          Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="This movie is known by more than one title. Choose the one to use:"
+                   Foreground="{StaticResource AppForegroundBrush}"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,8" />
+        <ComboBox Name="cboTitles"
+                  Grid.Row="1"
+                  ItemsSource="{Binding Titles}"
+                  SelectedItem="{Binding SelectedTitle}"
+                  ToolTip="Choose which title variant to use for this movie"
+                  FontWeight="Bold"
+                  HorizontalAlignment="Stretch"
+                  Style="{StaticResource AppComboBoxStyle}" />
+        <StackPanel Grid.Row="2"
+                    Style="{StaticResource AppDialogFooterStyle}">
+            <Button Content="OK"
+                    Name="btnOk"
+                    IsDefault="True"
+                    Command="{Binding OkCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+            <Button Content="Cancel"
+                    Name="btnCancel"
+                    IsCancel="True"
+                    Command="{Binding CancelCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Scripted stand-ins for the metadata services, loaded into the real MediaScout.exe by the UI tests (see
+       MediaScout.UiTests and MediaScout/Helpers/UiTestHooks.cs). Never shipped: only the test project references it. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MediaScout\MediaScout.csproj" />
+  </ItemGroup>
+
+</Project>

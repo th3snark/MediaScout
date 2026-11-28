@@ -1,0 +1,19 @@
+<UserControl x:Class="MediaScout.Wizard.WizardBanner"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="440"
+             d:DesignWidth="100">
+
+    <!-- The wizard's left-hand banner, shared by its three pages. The artwork is an orange strip that fades out to the right, so it
+         sits on white (it would show as a pale halo on the app's grey), vertically centred, with the pages' content beside it. -->
+    <Border Width="100"
+            Background="White">
+        <Image Source="/MediaScout;component/Resources/Raster/media-scout-watermark.png"
+               Stretch="None"
+               HorizontalAlignment="Left"
+               VerticalAlignment="Center" />
+    </Border>
+</UserControl>

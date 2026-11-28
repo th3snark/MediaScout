@@ -1,0 +1,135 @@
+﻿<Window x:Class="MediaScout.ChangePersonImageDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        Title="{x:Static h:DialogNames.ChangePersonImageTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.ChangePersonImageId}"
+        Width="835"
+        Height="660"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:Controls="clr-namespace:MediaScout.Controls"
+        mc:Ignorable="d"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        Loaded="Window_Loaded"
+        Closed="Window_Closed"
+        WindowStartupLocation="CenterOwner"
+        IsEnabled="True"
+        Background="{StaticResource AppWindowBackgroundBrush}">
+
+    <Window.Resources>
+        <ContextMenu x:Key="cmLocalPostersMain">
+            <MenuItem Header="Add"
+                      Click="btnAddPoster_Click" />
+            <MenuItem Header="Delete All"
+                      Click="btnDeleteAllPosters_Click" />
+        </ContextMenu>
+
+        <ContextMenu x:Key="cmLocalPosters">
+            <MenuItem Header="Delete"
+                      Click="btnDeletePoster_Click" />
+        </ContextMenu>
+
+        <DataTemplate x:Key="dtPosters">
+            <StackPanel Height="220"
+                        Width="140"
+                        Margin="10"
+                        ContextMenu="{StaticResource cmLocalPosters}">
+                <Controls:ImageUserControl SourcePath="{Binding Path=PosterUri}"
+                                           DecodeWidth="256"
+                                           ShowFrame="False"
+                                           Margin="10"
+                                           Height="150"
+                                           Width="105"
+                                           Stretch="Uniform"
+                                           VerticalAlignment="Top" />
+                <TextBlock Text="{Binding Path=Resolution}"
+                           Foreground="{StaticResource AppForegroundBrush}"
+                           Margin="10,0"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+                <TextBlock  Margin="10"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom">
+                    <Hyperlink RequestNavigate="HandleLinkClick"
+                               NavigateUri="{Binding Path=PosterUri}">  
+                        <TextBlock Text="{Binding Path=FileName}"
+                                   TextTrimming="CharacterEllipsis" />  
+                    </Hyperlink>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="LayoutRoot"
+          Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Two galleries with nothing saying what each is: the top one is what can be downloaded, the bottom one what is already
+             in the folder, so each gets a heading. -->
+        <Label Content="Available online"
+               Style="{StaticResource AppDialogHeadingStyle}" />
+        <Label Name="lblNoPosters"
+               Grid.Row="1"
+               Content="{Binding RemoteStatus}"
+               Visibility="{Binding IsRemoteStatusVisible, Converter={StaticResource boolToVisConverter}}"
+               Margin="40,0"
+               Style="{StaticResource AppLoadingLabelStyle}" />
+        <ListBox Name="lstPosters"
+                 Grid.Row="1"
+                 ItemTemplate="{StaticResource dtPosters}"
+                 ItemsSource="{Binding RemoteImages}"
+                 SelectedItem="{Binding SelectedRemote}"
+                 MouseDoubleClick="Gallery_MouseDoubleClick"
+                 Style="{StaticResource AppImageGalleryListStyle}"
+                 TabIndex="0" />
+
+        <Label Content="On disk"
+               Grid.Row="2"
+               Style="{StaticResource AppDialogHeadingStyle}" />
+        <Label Name="lblNoLocals"
+               Grid.Row="3"
+               Content="{Binding LocalStatus}"
+               Visibility="{Binding IsLocalStatusVisible, Converter={StaticResource boolToVisConverter}}"
+               Margin="40,0"
+               Style="{StaticResource AppLoadingLabelStyle}" />
+        <ListBox Name="lstLocalPosters"
+                 Grid.Row="3"
+                 ItemTemplate="{StaticResource dtPosters}"
+                 ItemsSource="{Binding LocalImages}"
+                 SelectedItem="{Binding SelectedLocal}"
+                 ContextMenu="{StaticResource cmLocalPostersMain}"
+                 Style="{StaticResource AppImageGalleryListStyle}"
+                 TabIndex="1" />
+
+        <!-- The same footer as every other dialog: right-aligned, standard buttons, the default one left of Cancel. -->
+        <StackPanel Grid.Row="4"
+                    Style="{StaticResource AppDialogFooterStyle}">
+            <Button Name="btnDownloadAll"
+                    Command="{Binding DownloadAllCommand}"
+                    IsEnabled="{Binding CanDownloadAll}"
+                    ToolTip="Download every image shown above into the local images list below"
+                    TabIndex="3"
+                    Style="{StaticResource AppDialogButtonStyle}">_Download All</Button>
+            <Button Name="btnSelectPoster"
+                    Command="{Binding ChooseCommand}"
+                    IsDefault="True"
+                    ToolTip="{Binding ChooseToolTip}"
+                    Content="_Select Image"
+                    TabIndex="2"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+            <Button Name="btnCancel"
+                    Command="{Binding CancelCommand}"
+                    IsCancel="True"
+                    ToolTip="Close without changing the current image"
+                    TabIndex="4"
+                    Style="{StaticResource AppDialogButtonStyle}">_Cancel</Button>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,10 @@
+# Security headers for the static site (Workers static assets read this file from the site root).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# The two logo SVGs carry an inline <style>, which the page policy would block when the SVG is served on its own.
+/assets/*
+  ! Content-Security-Policy

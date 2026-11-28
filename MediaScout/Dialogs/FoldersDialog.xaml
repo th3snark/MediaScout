@@ -1,0 +1,90 @@
+﻿<Window x:Class="MediaScout.FoldersDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MediaScout - Set Folders"
+        Height="266"
+        Width="409"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource AppWindowBackgroundBrush}">
+
+    <Grid Name="GridLayout"
+          Height="Auto">
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <ListBox Name="lstFolders"
+                 Margin="4"
+                 ToolTip="Root folders that will be scanned and used as rename/move destinations"
+                 SelectedItem="{Binding SelectedFolder}"
+                 ItemsSource="{Binding Folders}"
+                 Style="{StaticResource AppListBoxStyle}"
+                 TabIndex="0" />
+
+        <TextBlock Margin="24"
+                   Text="No folders yet. Use Add to choose one.">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock"
+                       BasedOn="{StaticResource AppEmptyHintTextStyle}">
+                    <Setter Property="Visibility"
+                            Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Items.Count, ElementName=lstFolders}"
+                                     Value="0">
+                            <Setter Property="Visibility"
+                                    Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <StackPanel Orientation="Vertical"
+                    Grid.Column="1"
+                    Margin="0,4,8,0">
+
+            <Button Name="btnAdd"
+                    Content="_Add"
+                    Margin="0,0,0,8"
+                    ToolTip="Browse for a folder to add to the list"
+                    Command="{Binding AddCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}"
+                    TabIndex="1" />
+
+            <Button Name="btnDelete"
+                    Content="_Delete"
+                    TabIndex="2"
+                    ToolTip="Remove the selected folder from the list"
+                    Visibility="{Binding HasSelection, Converter={StaticResource boolToVisConverter}}"
+                    Command="{Binding DeleteCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Margin="0,0,8,8"
+                    Style="{StaticResource AppDialogFooterStyle}">
+
+            <Button Name="btnOk"
+                    Content="OK"
+                    IsDefault="True"
+                    Command="{Binding OkCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}"
+                    TabIndex="3" />
+
+            <Button Name="btnCancel"
+                    Content="Cancel"
+                    IsCancel="True"
+                    Command="{Binding CancelCommand}"
+                    Style="{StaticResource AppDialogButtonStyle}"
+                    TabIndex="4" />
+        </StackPanel>
+    </Grid>
+</Window>

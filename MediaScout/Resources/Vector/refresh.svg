@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <radialGradient id="grad" cx="32%" cy="28%" r="80%">
+      <stop offset="0%" stop-color="#F8B780"/>
+      <stop offset="100%" stop-color="#FF8417"/>
+    </radialGradient>
+    <radialGradient id="glyphGrad" cx="32%" cy="28%" r="80%">
+      <stop offset="0%" stop-color="#FEA453"/>
+      <stop offset="100%" stop-color="#8B3D14"/>
+    </radialGradient>
+  </defs>
+  <circle cx="48" cy="48" r="48" fill="url(#grad)"/>
+  <rect x="35" y="21" width="26" height="21" fill="url(#glyphGrad)"/>
+  <polygon points="20,42 76,42 48,77" fill="url(#glyphGrad)"/>
+</svg>

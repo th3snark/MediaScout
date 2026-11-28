@@ -1,0 +1,150 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsCachePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <GroupBox Header="Cache"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Cache Location"
+                               Target="{Binding ElementName=txtCacheLocation}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtCacheLocation"
+                                 Grid.Column="1"
+                                 Text="{Binding CacheLocation, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 IsReadOnlyCaretVisible="True"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Folder where cached TMDB/TVDB metadata responses are stored"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Statistics"
+                               VerticalAlignment="Top"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Vertical">
+                            <TextBlock x:Name="txtMovieCacheStats"
+                                       Text="{Binding MovieCacheStats}"
+                                       Style="{StaticResource AppSettingsStatusTextStyle}" />
+                            <TextBlock x:Name="txtTVCacheStats"
+                                       Text="{Binding TVCacheStats}"
+                                       Style="{StaticResource AppSettingsStatusTextStyle}"
+                                       Margin="0,2,0,0" />
+                            <TextBlock x:Name="txtTotalCacheStats"
+                                       Text="{Binding TotalCacheStats}"
+                                       Style="{StaticResource AppSettingsStatusTextStyle}"
+                                       FontWeight="Bold"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="btnEmptyCache"
+                                Content="C_lear"
+                                Margin="0,0,8,0"
+                                ToolTip="Delete all cached metadata files; the next scout run will&#10;re-fetch from TMDB/TVDB"
+                                Command="{Binding EmptyCacheCommand}"
+                                Style="{StaticResource AppClearOpenButtonStyle}" />
+                        <Button x:Name="btnOpenCache"
+                                Content="_Open"
+                                ToolTip="Open the cache folder in File Explorer"
+                                Command="{Binding OpenCacheCommand}"
+                                Style="{StaticResource AppClearOpenButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="People Images (Emby/Jellyfin)"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Images By Name Location"
+                               Target="{Binding ElementName=txtImagesByName}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtImagesByName"
+                                 Grid.Column="1"
+                                 Text="{Binding ImagesByNameLocation, Mode=OneWay}"
+                                 Margin="0,0,4,0"
+                                 IsReadOnly="True"
+                                 IsReadOnlyCaretVisible="True"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Folder Emby/Jellyfin's 'Images By Name' actor&#10;images are saved to; use the browse button to change it"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                        <Button x:Name="btnBrowseImagesByName"
+                                Grid.Column="2"
+                                Content="..."
+                                VerticalAlignment="Top"
+                                ToolTip="Browse for the Images By Name folder"
+                                AutomationProperties.Name="Browse for the Images By Name folder"
+                                Command="{Binding BrowseImagesByNameCommand}"
+                                Style="{StaticResource AppBrowseButtonStyle}" />
+                    </Grid>
+
+                    <CheckBox x:Name="chkImagesByNameEnabled"
+                              Content="_Enable People Image Downloads"
+                              ToolTip="Download cast/crew images into the Images By Name folder; also&#10;requires the per-media Save Actors Images option and&#10;Emby/Jellyfin metadata to be enabled"
+                              IsChecked="{Binding ImagesByNameEnabled}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Statistics"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBlock x:Name="txtImagesByNameStats"
+                                   Text="{Binding ImagesByNameStats}"
+                                   Grid.Column="1"
+                                   Style="{StaticResource AppSettingsStatusTextStyle}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="btnClearImagesByName"
+                                Content="Clea_r"
+                                Margin="0,0,8,0"
+                                ToolTip="Delete all downloaded people images from the Images By Name folder"
+                                Command="{Binding ClearImagesByNameCommand}"
+                                Style="{StaticResource AppClearOpenButtonStyle}" />
+                        <Button x:Name="btnOpenImagesByName"
+                                Content="Ope_n"
+                                ToolTip="Open the Images By Name folder in File Explorer"
+                                Command="{Binding OpenImagesByNameCommand}"
+                                Style="{StaticResource AppClearOpenButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

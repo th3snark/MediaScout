@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: MediaScout website
+    url: https://mediascout.e2e4.co.uk/
+    about: General questions, downloads, and release notes for MediaScout.
+  - name: Report a security problem privately
+    url: https://github.com/th3snark/MediaScout/security/advisories/new
+    about: Please do not open a public issue for a security problem. See SECURITY.md.

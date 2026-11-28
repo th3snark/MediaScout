@@ -1,0 +1,57 @@
+---
+layout: base.njk
+title: Subtitles
+permalink: /documentation/subtitles/
+---
+<section class="page-header">
+  <h1>Subtitles</h1>
+  <p>MediaScout can download subtitles from OpenSubtitles for your movies and TV episodes, either automatically when it processes them or one at a time when you choose. It saves each subtitle as a separate file named so that Kodi, Plex, Emby and Jellyfin find it on their own. It also keeps the subtitle files you already have with their video when it renames or moves it.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="before">Before you start</h2>
+  <ol>
+    <li>Sign in to OpenSubtitles under <strong>Tools &gt; Settings &gt; Service Authentication</strong>, then restart MediaScout. A free account is enough. See <a href="/documentation/api-keys/#opensubtitles">Getting API Keys</a>.</li>
+    <li>Fetch or Process the title first. Subtitles are looked up by the title&rsquo;s TMDB, TheTVDB or IMDb ID, so an unmatched title can&rsquo;t be searched.</li>
+  </ol>
+
+  <h2 id="settings">The Subtitles settings</h2>
+  <figure class="doc-shot">
+    <img src="/assets/docs/settings-subtitles.png" alt="The Subtitles tab of the Settings dialog" width="1184" height="992" loading="lazy">
+    <figcaption>Tools &gt; Settings &gt; Subtitles.</figcaption>
+  </figure>
+  <table>
+    <thead>
+      <tr><th>Setting</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Recognized Extensions</td><td>The subtitle file types (for example <code>.srt;.sub;.idx</code>) that are renamed and moved along with their video file.</td></tr>
+      <tr><td>Download Movie Subtitles / Download TV Subtitles</td><td>Download subtitles automatically when a movie or episode is processed. Both are off on a new install.</td></tr>
+      <tr><td>Languages</td><td>The languages to download, as two-letter codes separated by commas, for example <code>en,fr</code>. Hover over the box for the ten most common; <a href="/documentation/subtitle-languages/">Subtitle Language Codes</a> lists them all. A code MediaScout doesn&rsquo;t know is flagged under the box.</td></tr>
+      <tr><td>Also Download Forced Subtitles</td><td>For each language, also download a <em>forced</em> subtitle if there is one: just the foreign-language lines in a film otherwise in your language.</td></tr>
+      <tr><td>Also Download SDH Subtitles</td><td>For each language, also download a subtitle for the deaf and hard of hearing (SDH) if there is one.</td></tr>
+      <tr><td>Auto Select Best Match</td><td>Lets automatic downloads pick the best result for each language. With it off, Process downloads nothing and you choose subtitles yourself with <strong>Change Subtitle</strong>.</td></tr>
+      <tr><td>Exclude Machine/AI-Translated Results</td><td>Skips results OpenSubtitles marks as machine- or AI-translated when choosing automatically, and moves them down the list when you choose.</td></tr>
+      <tr><td>Save Location</td><td><strong>Next to Video File</strong> (recommended) works with every player. <strong>Custom Folder</strong> puts every subtitle in one folder; only Kodi can use it, and only when that same folder is set as Kodi&rsquo;s own <em>Settings &gt; Player &gt; Language &gt; Custom subtitle folder</em>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="automatic">Automatic downloads</h2>
+  <p>With <strong>Download Movie Subtitles</strong> or <strong>Download TV Subtitles</strong> ticked, every Process (including Process All) searches OpenSubtitles for each video and downloads one subtitle per language, plus a forced and an SDH one if you asked for those. The best result is one that OpenSubtitles knows matches your exact video file, so it stays in sync; after that come results from trusted uploaders, in high definition, and with a matching frame rate. A run never stops to ask about subtitles.</p>
+  <p>A subtitle that is already there is never downloaded again or overwritten, so a subtitle you placed yourself is safe and repeat runs don&rsquo;t use up your daily downloads. A free OpenSubtitles account allows about 20 downloads a day; the transcript says when a search or download fails.</p>
+
+  <h2 id="choose">Choosing a subtitle yourself</h2>
+  <p>Open a movie&rsquo;s files (double-click the movie) or a season&rsquo;s episodes, right-click a video file and choose <strong>Change Subtitle...</strong>. MediaScout searches in your Languages and lists what it finds: the language and type (full, forced or SDH), whether it matches your exact file, whether it is HD, from a trusted uploader or machine-translated, its release name, uploader and download count. Choose one and click <strong>Select</strong> to download it.</p>
+  <p>To replace a subtitle you already have in the same language and type, delete it first with <strong>Manage Subtitles</strong>; MediaScout won&rsquo;t overwrite it.</p>
+
+  <h2 id="manage">Managing the subtitles you have</h2>
+  <p>Right-click a video file and choose <strong>Manage Subtitles...</strong> to see the external subtitle files that belong to it, wherever they came from.</p>
+  <figure class="doc-shot">
+    <img src="/assets/docs/manage-subtitles.png" alt="The Manage Subtitles dialog listing two subtitle files for one movie file, with Delete, Delete All and Close buttons" width="759" height="492" loading="lazy">
+  </figure>
+  <p><strong>Delete</strong> removes the selected file and <strong>Delete All</strong> every file listed; both ask first and send the files to the Recycle Bin. The video is never touched. If automatic downloads are on for that language, the next Process downloads a fresh one.</p>
+
+  <h2 id="names">How subtitle files are named</h2>
+  <p>A subtitle takes its video&rsquo;s name plus the language, and <code>forced</code> or <code>sdh</code> when it is one of those: <code>Heat (1995).en.srt</code>, <code>Heat (1995).fr.forced.srt</code>, <code>Heat (1995).en.sdh.srt</code>. That is the naming Kodi, Plex, Emby and Jellyfin all look for. When MediaScout renames or moves a video, its subtitle files go with it and are renamed to match.</p>
+  <p>In a Custom Folder every title shares one folder, so two different videos could want the same subtitle name. MediaScout notices and refuses the second download rather than overwrite the first title&rsquo;s subtitle.</p>
+</section>

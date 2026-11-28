@@ -1,0 +1,259 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsServiceAuthenticationPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:MediaScout.Controls"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <!-- The result of a Test: grey while it runs (or before one has), green when it passed, red when it failed. Tag carries the bool?. -->
+        <Style x:Key="TestResultTextStyle"
+               TargetType="TextBlock"
+               BasedOn="{StaticResource AppSettingsStatusTextStyle}">
+            <Setter Property="Foreground"
+                    Value="Gray" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}"
+                             Value="True">
+                    <Setter Property="Foreground"
+                            Value="{DynamicResource AppSuccessBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}"
+                             Value="False">
+                    <Setter Property="Foreground"
+                            Value="{DynamicResource AppErrorBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <TextBlock Text="MediaScout needs credentials for the metadata providers below to look up movie and TV show info. Each is free to sign up for; only heavy usage triggers a paid tier. After saving a key, restart MediaScout for it to take effect."
+                       Style="{StaticResource AppSettingsIntroTextStyle}" />
+
+            <CheckBox x:Name="chkShowAllKeys"
+                      ToolTip="Shows the API keys and PIN on this page as plain text.&#10;Untick to hide them again."
+                      Content="S_how Keys"
+                      Margin="6,0,6,8"
+                      IsChecked="{Binding ShowAllKeys}"
+                      Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+            <!-- ===== TMDB ===== -->
+            <GroupBox Header="TMDB (The Movie Database)"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <TextBlock Text="Used for movie &amp; TV metadata and artwork. Free for personal use."
+                               TextWrapping="Wrap" />
+                    <TextBlock Margin="0,2,0,4">
+                        <Hyperlink Command="{Binding OpenTMDBGuideCommand}">Setup guide &#8599;</Hyperlink>
+                    </TextBlock>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="API Read Access Toke_n"
+                               Target="{Binding ElementName=secretTMDBAuthToken}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <controls:RevealableSecretUserControl x:Name="secretTMDBAuthToken"
+                                                               Grid.Column="1"
+                                                               Value="{Binding TMDBAuthToken}"
+                                                               IsRevealed="{Binding ShowAllKeys}"
+                                                               ToolTip="TMDB's API Read Access Token (v4 auth) from Account Settings&#10;&gt; API - not the legacy 'API Key (v3 auth)'" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,4,0,0">
+                        <Button x:Name="btnTestTMDB"
+                                ToolTip="Tests the TMDB token entered above and shows&#10;the result beside this button."
+                                Content="_Test"
+                                Width="80"
+                                Command="{Binding TestTMDBCommand}"
+                                Style="{StaticResource AppClearOpenButtonStyle}" />
+                        <TextBlock x:Name="txtTMDBTestResult"
+                                   Text="{Binding TMDBTestResult}"
+                                   Tag="{Binding TMDBTestSucceeded}"
+                                   Style="{StaticResource TestResultTextStyle}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0" />
+                    </StackPanel>
+
+                </StackPanel>
+            </GroupBox>
+
+            <!-- ===== TVDB ===== -->
+            <GroupBox Header="TVDB (TheTVDB)"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <TextBlock Text="Used for TV episode/season metadata and artwork. Free for personal use."
+                               TextWrapping="Wrap" />
+                    <TextBlock Margin="0,2,0,4">
+                        <Hyperlink Command="{Binding OpenTVDBGuideCommand}">Setup guide &#8599;</Hyperlink>
+                    </TextBlock>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_API Key"
+                               Target="{Binding ElementName=secretTVDBApiKey}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <controls:RevealableSecretUserControl x:Name="secretTVDBApiKey"
+                                                               Grid.Column="1"
+                                                               Value="{Binding TVDBApiKey}"
+                                                               IsRevealed="{Binding ShowAllKeys}"
+                                                               ToolTip="Your TheTVDB (v4) API key.&#10;See the Setup guide link above for where to get one." />
+                    </Grid>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Pin"
+                               Target="{Binding ElementName=secretTVDBPin}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <controls:RevealableSecretUserControl x:Name="secretTVDBPin"
+                                                               Grid.Column="1"
+                                                               Value="{Binding TVDBPin}"
+                                                               IsRevealed="{Binding ShowAllKeys}"
+                                                               ToolTip="The PIN that goes with your TVDB API key, if it has one." />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,4,0,0">
+                        <Button x:Name="btnTestTVDB"
+                                ToolTip="Tests the TVDB API key and PIN entered above and shows&#10;the result beside this button."
+                                Content="T_est"
+                                Width="80"
+                                Command="{Binding TestTVDBCommand}"
+                                Style="{StaticResource AppClearOpenButtonStyle}" />
+                        <TextBlock x:Name="txtTVDBTestResult"
+                                   Text="{Binding TVDBTestResult}"
+                                   Tag="{Binding TVDBTestSucceeded}"
+                                   Style="{StaticResource TestResultTextStyle}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0" />
+                    </StackPanel>
+
+                </StackPanel>
+            </GroupBox>
+
+            <!-- ===== OpenSubtitles ===== -->
+            <GroupBox Header="OpenSubtitles"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <TextBlock Text="Used for subtitle lookup. Sign in with your own OpenSubtitles account (a free one is enough); downloads then count against your own daily allowance. Without signing in, only a few downloads a day work."
+                               TextWrapping="Wrap" />
+                    <TextBlock Margin="0,2,0,4">
+                        <Hyperlink Command="{Binding OpenOpenSubtitlesSignUpCommand}">Create a free account &#8599;</Hyperlink>
+                        <Run Text="  " />
+                        <Hyperlink Command="{Binding OpenOpenSubtitlesGuideCommand}">Setup guide &#8599;</Hyperlink>
+                    </TextBlock>
+                    <TextBlock x:Name="txtOpenSubtitlesUnavailable"
+                               Text="This build has no OpenSubtitles application key, so external subtitles are not available. Releases from mediascout.e2e4.co.uk include it."
+                               TextWrapping="Wrap"
+                               Foreground="{StaticResource AppAccentBrush}"
+                               Margin="0,0,0,4">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsOpenSubtitlesAvailable}"
+                                                 Value="False">
+                                        <Setter Property="Visibility"
+                                                Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Username"
+                               Target="{Binding ElementName=txtOpenSubtitlesUsername}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtOpenSubtitlesUsername"
+                                 Grid.Column="1"
+                                 ToolTip="Your own OpenSubtitles.com username (or email address)."
+                                 Text="{Binding OpenSubtitlesUsername, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Pass_word"
+                               Target="{Binding ElementName=secretOpenSubtitlesPassword}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <controls:RevealableSecretUserControl x:Name="secretOpenSubtitlesPassword"
+                                                               Grid.Column="1"
+                                                               Value="{Binding OpenSubtitlesPassword}"
+                                                               IsRevealed="{Binding ShowAllKeys}"
+                                                               ToolTip="Your OpenSubtitles.com password. It is stored encrypted&#10;for your Windows account and is only sent to OpenSubtitles." />
+                    </Grid>
+
+                    <TextBlock Margin="0,4,0,0">
+                        <Run Text="Subtitles provided by " />
+                        <Hyperlink Command="{Binding OpenOpenSubtitlesSiteCommand}">OpenSubtitles.com</Hyperlink>
+                    </TextBlock>
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,4,0,0">
+                        <Button x:Name="btnTestOpenSubtitles"
+                                ToolTip="Signs in to OpenSubtitles with the username and password entered above&#10;and shows the result beside this button."
+                                Content="Te_st"
+                                Width="80"
+                                Command="{Binding TestOpenSubtitlesCommand}"
+                                Style="{StaticResource AppClearOpenButtonStyle}" />
+                        <TextBlock x:Name="txtOpenSubtitlesTestResult"
+                                   Text="{Binding OpenSubtitlesTestResult}"
+                                   Tag="{Binding OpenSubtitlesTestSucceeded}"
+                                   Style="{StaticResource TestResultTextStyle}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0" />
+                    </StackPanel>
+
+                </StackPanel>
+            </GroupBox>
+
+            <Border Margin="6,6,6,3"
+                    Padding="6"
+                    Background="{StaticResource AppDarkPanelBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Restart MediaScout to apply changes to your keys."
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0" />
+                    <Button x:Name="btnRestartAuth"
+                            ToolTip="Restarts MediaScout so new or changed keys take effect.&#10;Available once a key has been changed."
+                            Content="_Restart Now"
+                            Command="{Binding RestartNowCommand}"
+                            Style="{StaticResource AppButtonStyle}" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

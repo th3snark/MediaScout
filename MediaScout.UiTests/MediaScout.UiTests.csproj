@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Drives the real MediaScout.exe through Windows UI Automation (FlaUI). It is a manual, on-demand check: it needs an
+       unlocked interactive desktop and MEDIASCOUT_UI_TESTS=1, and skips otherwise (so a plain `dotnet test` of the solution
+       stays green). The app runs from a scratch copy against a scratch data root (MEDIASCOUT_TEST_ROOT), so it never reads or
+       writes the user's real settings, and the library it opens is a temp folder. Run:
+       $env:MEDIASCOUT_UI_TESTS = "1"; dotnet test MediaScout.UiTests -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FlaUI.UIA3" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <!-- Build the app first (its exe is what the tests start) without referencing its assembly. -->
+    <ProjectReference Include="..\MediaScout\MediaScout.csproj" ReferenceOutputAssembly="false" />
+    <!-- Scripted fake metadata services, loaded into the launched app (see MediaScout/Helpers/UiTestHooks.cs); the tests also
+         use its script model, so this one is referenced normally and its dll lands in the test output. -->
+    <ProjectReference Include="..\MediaScout.TestServices\MediaScout.TestServices.csproj" />
+  </ItemGroup>
+
+</Project>

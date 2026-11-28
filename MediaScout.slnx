@@ -1,0 +1,48 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Services/">
+    <Project Path="MediaScout.MetadataService.Common/MediaScout.MetadataService.Common.csproj" />
+    <Project Path="MediaScout.MetadataService.OpenSubtitles.SmokeTests/MediaScout.MetadataService.OpenSubtitles.SmokeTests.csproj" />
+    <Project Path="MediaScout.MetadataService.OpenSubtitles.Tests/MediaScout.MetadataService.OpenSubtitles.Tests.csproj" />
+    <Project Path="MediaScout.MetadataService.OpenSubtitles/MediaScout.MetadataService.OpenSubtitles.csproj" />
+    <Project Path="MediaScout.MetadataService.TMDB.SmokeTests/MediaScout.MetadataService.TMDB.SmokeTests.csproj" />
+    <Project Path="MediaScout.MetadataService.TMDB.Tests/MediaScout.MetadataService.TMDB.Tests.csproj" />
+    <Project Path="MediaScout.MetadataService.TMDB/MediaScout.MetadataService.TMDB.csproj" />
+    <Project Path="MediaScout.MetadataService.TVDB.SmokeTests/MediaScout.MetadataService.TVDB.SmokeTests.csproj" />
+    <Project Path="MediaScout.MetadataService.TVDB.Tests/MediaScout.MetadataService.TVDB.Tests.csproj" />
+    <Project Path="MediaScout.MetadataService.TVDB/MediaScout.MetadataService.TVDB.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="CLAUDE.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="FULL_HISTORY.md" />
+    <File Path="ORIGINS.md" />
+    <File Path="README.md" />
+    <File Path="RELEASE_NOTES.md" />
+  </Folder>
+  <Folder Name="/Deployments/">
+    <Project Path="Deployments/Velopack/MediaScout.Deployment.Velopack.csproj">
+      <Build Solution="Debug|Any CPU" Project="false" />
+      <Build Solution="Debug|x64" Project="false" />
+      <Build Solution="Debug|x86" Project="false" />
+    </Project>
+  </Folder>
+  <Folder Name="/Utils/">
+    <Project Path="MediaScoutUtils/MediaScoutUtils.csproj">
+      <Platform Solution="*|x86" Project="x86" />
+      <Platform Solution="Release|Any CPU" Project="x86" />
+      <Build Solution="Release|Any CPU" Project="false" />
+    </Project>
+    <Project Path="ServiceTestWpfApp/ServiceTestWpfApp.csproj" />
+  </Folder>
+  <Project Path="MediaScout/MediaScout.csproj">
+    <Platform Solution="*|x86" Project="x86" />
+  </Project>
+  <Project Path="MediaScout.Tests/MediaScout.Tests.csproj" />
+  <Project Path="MediaScout.TestServices/MediaScout.TestServices.csproj" />
+  <Project Path="MediaScout.UiTests/MediaScout.UiTests.csproj" />
+</Solution>

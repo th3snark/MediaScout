@@ -1,0 +1,83 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsTranscriptPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <GroupBox Header="Docking"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Dock Mode"
+                               Target="{Binding ElementName=cboTranscriptDockMode}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <ComboBox x:Name="cboTranscriptDockMode"
+                                  Grid.Column="1"
+                                  HorizontalAlignment="Left"
+                                  SelectedValuePath="Tag"
+                                  SelectedValue="{Binding TranscriptDockMode}"
+                                  ToolTip="Where the Transcript panel is placed each time MediaScout starts"
+                                  Style="{StaticResource AppComboBoxStyle}">
+                            <ComboBoxItem Content="Dock Left"
+                                          Tag="Left" />
+                            <ComboBoxItem Content="Dock Top"
+                                          Tag="Top" />
+                            <ComboBoxItem Content="Dock Right"
+                                          Tag="Right" />
+                            <ComboBoxItem Content="Dock Bottom"
+                                          Tag="Bottom" />
+                            <ComboBoxItem Content="Floating"
+                                          Tag="Floating" />
+                            <ComboBoxItem Content="Tabbed"
+                                          Tag="Tabbed" />
+                            <ComboBoxItem Content="Hidden"
+                                          Tag="Hidden" />
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Export"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Export _Format"
+                               Target="{Binding ElementName=cboTranscriptExportFormat}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <ComboBox x:Name="cboTranscriptExportFormat"
+                                  Grid.Column="1"
+                                  HorizontalAlignment="Left"
+                                  SelectedValuePath="Tag"
+                                  SelectedValue="{Binding TranscriptExportFormat}"
+                                  ToolTip="The format used by Copy, Copy Row, and Save when exporting the Transcript"
+                                  Style="{StaticResource AppComboBoxStyle}">
+                            <ComboBoxItem Content="Tab Delimited"
+                                          Tag="TabDelimited" />
+                            <ComboBoxItem Content="JSON"
+                                          Tag="Json" />
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,164 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        x:Class="MediaScout.SelectResultDialog"
+        x:Name="Window"
+        Title="{Binding WindowTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.SearchResultsId}"
+        Width="478"
+        Height="477"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:Controls="clr-namespace:MediaScout.Controls"
+        mc:Ignorable="d"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource AppWindowBackgroundBrush}">
+
+    <Window.Resources>
+        <!-- Shared by both movie and TV show results - both MovieXML and TVShowXML expose
+             Title/Year/PosterThumb/Overview, so one template keeps the two result kinds visually
+             identical instead of risking layout/sizing drift between two hand-maintained copies. -->
+        <ContextMenu x:Key="cmSearchResult">
+            <MenuItem Click="miOpenOnline_Click" />
+        </ContextMenu>
+
+        <DataTemplate x:Key="searchResultTemplate">
+            <Grid ContextMenu="{StaticResource cmSearchResult}"
+                  PreviewMouseRightButtonDown="SearchResultRow_PreviewMouseRightButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="112" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <!-- The poster keeps an even 6px margin on every side (so it no longer touches the row's edge or the text),
+                     and the text column starts 6px after that. -->
+                <Controls:ImageUserControl Grid.Column="0"
+                                           Margin="6"
+                                           ShowFrame="False"
+                                           Stretch="Uniform"
+                                           SourcePath="{Binding Path=PosterThumb}"
+                                           DecodeWidth="256" />
+                <StackPanel Grid.Column="1"
+                            Margin="6,6,6,6">
+                    <TextBlock FontSize="14"
+                               FontWeight="Bold">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource titleWithYearConverter}">
+                                <Binding Path="Title" />
+                                <Binding Path="Year" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <TextBlock Text="{Binding Path=Overview}"
+                               TextWrapping="Wrap"
+                               TextTrimming="WordEllipsis" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="LayoutRoot"
+          Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: "Search Results for" label + search-term value badge -->
+        <Grid Grid.Row="0"
+              Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0"
+                   Content="Search Results for"
+                   Name="lblSearchResultsFor"
+                   Style="{StaticResource AppDialogHeadingStyle}" />
+            <Label Grid.Column="1"
+                   Content="{Binding SearchObjectName}"
+                   FontSize="16"
+                   Name="lbTitle"
+                   Margin="8,0,0,0"
+                   Padding="5,2"
+                   Style="{StaticResource AppOverlayLabelStyle}">
+                <Label.ContentTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </Label.ContentTemplate>
+            </Label>
+        </Grid>
+
+        <!-- Content: results list, with the "Loading..." badge layered on top while loading -->
+        <Grid Grid.Row="1">
+            <ListBox x:Name="lstMovies"
+                     ItemsSource="{Binding Results}"
+                     SelectedItem="{Binding SelectedResult}"
+                     Loaded="lstMovies_Loaded"
+                     ItemTemplate="{StaticResource searchResultTemplate}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     IsTextSearchEnabled="True"
+                     IsEnabled="{Binding IsReady}"
+                     MouseDoubleClick="lstMovies_MouseDoubleClick"
+                     Style="{StaticResource AppListBoxStyle}" />
+            <Label Content="Loading ..."
+                   FontSize="35"
+                   HorizontalAlignment="Stretch"
+                   VerticalAlignment="Center"
+                   Margin="40,0"
+                   Name="lbLoading"
+                   Visibility="{Binding IsLoading, Converter={StaticResource boolToVisConverter}}"
+                   Padding="5"
+                   VerticalContentAlignment="Center"
+                   HorizontalContentAlignment="Center"
+                   Style="{StaticResource AppOverlayLabelStyle}" />
+        </Grid>
+
+        <!-- Footer: Select pinned left, Cancel pinned right, Search Again/Skip centered between
+             them - a 3-zone split rather than one evenly-spaced-Auto-column row, so the two outer
+             gaps stay equal regardless of whether btnSkip (collapsed by default, see
+             SelectResultDialog.xaml.cs) is visible - collapsing/showing it only changes the width of
+             the centered group, not the position of the two gaps around it. Buttons are no longer
+             given a fixed Width/Height so they size to their own text via AppButtonStyle's Padding -
+             the old fixed 79x22 box is what clipped "Search Again". -->
+        <Grid Grid.Row="2"
+              Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    Content="_Select"
+                    Name="btnSelect"
+                    Command="{Binding SelectCommand}"
+                    IsDefault="True"
+                    Style="{StaticResource AppButtonStyle}" />
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center">
+                <Button Name="btnSearchAgain"
+                        Content="Search _Again"
+                        Command="{Binding SearchAgainCommand}"
+                        Style="{StaticResource AppButtonStyle}" />
+                <Button Name="btnSkip"
+                        Content="S_kip"
+                        Margin="8,0,0,0"
+                        Visibility="{Binding CanSkip, Converter={StaticResource boolToVisConverter}}"
+                        Command="{Binding SkipCommand}"
+                        Style="{StaticResource AppButtonStyle}" />
+            </StackPanel>
+            <Button Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    Content="_Cancel"
+                    Name="btnCancel"
+                    Command="{Binding CancelCommand}"
+                    IsCancel="True"
+                    Style="{StaticResource AppButtonStyle}" />
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,66 @@
+﻿<Window x:Class="MediaScout.UpdateDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        Title="{x:Static h:DialogNames.CheckForUpdatesTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.CheckForUpdatesId}"
+        SizeToContent="Height"
+        MinHeight="160"
+        Width="420"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource AppWindowBackgroundBrush}"
+        ResizeMode="NoResize"
+        Loaded="Window_Loaded">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Name="txtStatus"
+                   Text="{Binding Status}"
+                   TextWrapping="Wrap"
+                   Foreground="{StaticResource AppForegroundBrush}"
+                   VerticalAlignment="Center" />
+
+        <!-- One quiet line, only while an update is on offer. A link and nothing more: MediaScout is free either way. -->
+        <TextBlock Grid.Row="1"
+                   Name="txtSupport"
+                   Style="{StaticResource AppDialogNoteTextStyle}"
+                   Visibility="{Binding IsUpdateAvailable, Converter={StaticResource boolToVisConverter}}"
+                   Margin="0,12,0,12">
+            MediaScout is free whether or not you support it.
+            <Hyperlink RequestNavigate="HandleLinkClick"
+                       NavigateUri="https://buymeacoffee.com/th3snark">Support MediaScout</Hyperlink>
+        </TextBlock>
+
+        <ProgressBar Grid.Row="2"
+                     Name="progressBar"
+                     Height="16"
+                     Minimum="0"
+                     Maximum="100"
+                     Value="{Binding Progress, Mode=OneWay}"
+                     Visibility="{Binding ShowProgress, Converter={StaticResource boolToVisConverter}}"
+                     Margin="0,0,0,12" />
+
+        <StackPanel Grid.Row="3"
+                    Style="{StaticResource AppDialogFooterStyle}"
+                    Margin="0">
+            <Button Content="_Update Now"
+                    Name="btnUpdate"
+                    Command="{Binding InstallCommand}"
+                    Visibility="{Binding IsUpdateAvailable, Converter={StaticResource boolToVisConverter}}"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+            <Button Content="Close"
+                    Name="btnClose"
+                    Command="{Binding CloseCommand}"
+                    IsDefault="True"
+                    IsCancel="True"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</Window>

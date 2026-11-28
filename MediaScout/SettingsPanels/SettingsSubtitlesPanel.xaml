@@ -1,0 +1,199 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsSubtitlesPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <TextBlock Text="Settings for downloading external subtitles from OpenSubtitles. Your OpenSubtitles username and password are entered on the Service Authentication tab."
+                       Style="{StaticResource AppSettingsIntroTextStyle}" />
+            <TextBlock Style="{StaticResource AppHelpTextStyle}"
+                       Margin="6,0,6,6">
+                <Run Text="Subtitles provided by " />
+                <Hyperlink Command="{Binding OpenOpenSubtitlesSiteCommand}">OpenSubtitles.com</Hyperlink>
+            </TextBlock>
+
+            <GroupBox Header="Subtitle Filetypes"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Recognized Extensions"
+                               Target="{Binding ElementName=txtSubtitleFiletypes}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtSubtitleFiletypes"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 Text="{Binding AllowedSubtitles, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Subtitle file extensions that are moved/renamed alongside&#10;their matching video file (separate with a semicolon)"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                    <ContentControl Style="{StaticResource AppSettingsHelpHostStyle}">
+                        <TextBlock Text="(separate with a semicolon)"
+                                   Style="{StaticResource AppHelpTextStyle}" />
+                    </ContentControl>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Automatic Download"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <CheckBox x:Name="chkDownloadMovieSubtitles"
+                              Content="Download _Movie Subtitles"
+                              ToolTip="Automatically search OpenSubtitles and download subtitles for movies"
+                              IsChecked="{Binding DownloadMovieSubtitles}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkDownloadTVSubtitles"
+                              Content="Download _TV Subtitles"
+                              ToolTip="Automatically search OpenSubtitles and download subtitles for TV episodes"
+                              IsChecked="{Binding DownloadTVSubtitles}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}"
+                          Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Languages"
+                               Target="{Binding ElementName=txtSubtitleLanguages}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtSubtitleLanguages"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 Text="{Binding SubtitleLanguages, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                    <ContentControl Style="{StaticResource AppSettingsHelpHostStyle}">
+                        <StackPanel>
+                            <TextBlock Text="(ISO 639-1 codes, separate with a comma - e.g. en,fr,de; hover the field above for the 10 most common codes)"
+                                       Style="{StaticResource AppHelpTextStyle}" />
+                            <TextBlock Style="{StaticResource AppHelpTextStyle}">
+                                <Hyperlink Command="{Binding OpenLanguageCodesGuideCommand}">Full list of language codes &#8599;</Hyperlink>
+                            </TextBlock>
+                            <Label x:Name="lblSubtitleLanguagesValidation"
+                                   Content="{Binding SubtitleLanguagesValidation}"
+                                   Foreground="{StaticResource AppAccentBrush}"
+                                   Style="{StaticResource AppRowExampleLabelStyle}" />
+                        </StackPanel>
+                    </ContentControl>
+
+                    <CheckBox x:Name="chkDownloadForcedSubtitles"
+                              Content="Also Download _Forced Subtitles"
+                              ToolTip="For each configured language, also download a forced-only&#10;subtitle (foreign-language dialogue in an otherwise&#10;native-language track) if one is available"
+                              IsChecked="{Binding DownloadForcedSubtitles}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkDownloadSdhSubtitles"
+                              Content="Also Download _SDH Subtitles"
+                              ToolTip="For each configured language, also download a hearing-impaired&#10;(SDH) subtitle if one is available"
+                              IsChecked="{Binding DownloadSdhSubtitles}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkAutoSelectSubtitle"
+                              Content="_Auto Select Best Match"
+                              ToolTip="Automatically downloads the best-ranked result for each&#10;language; unchecked, automatic download is skipped and a&#10;subtitle must be chosen manually instead"
+                              IsChecked="{Binding AutoSelectSubtitle}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkSubtitleExcludeMachineTranslated"
+                              Content="_Exclude Machine/AI-Translated Results"
+                              ToolTip="Excludes results OpenSubtitles flags as machine- or&#10;AI-translated when auto-selecting or sorting the manual picker"
+                              IsChecked="{Binding SubtitleExcludeMachineTranslated}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Storage Location"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Save Locatio_n"
+                               Target="{Binding ElementName=cboSubtitleStorageLocation}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <ComboBox x:Name="cboSubtitleStorageLocation"
+                                  Grid.Column="1"
+                                  HorizontalAlignment="Left"
+                                  SelectedValuePath="Tag"
+                                  SelectedValue="{Binding SubtitleStorageLocation}"
+                                  ToolTip="Where downloaded subtitle sidecar files are written"
+                                  Style="{StaticResource AppComboBoxStyle}">
+                            <ComboBoxItem Content="Next to Video File (recommended)"
+                                          Tag="NextToVideo" />
+                            <ComboBoxItem Content="Custom Folder"
+                                          Tag="CustomFolder" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid x:Name="gridCustomSubtitleFolder"
+                          Visibility="{Binding IsCustomFolderSelected, Converter={StaticResource boolToVisConverter}}"
+                          Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Custom Folder"
+                               Target="{Binding ElementName=txtCustomSubtitleFolder}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtCustomSubtitleFolder"
+                                 Grid.Column="1"
+                                 Margin="0,0,4,0"
+                                 Text="{Binding CustomSubtitleFolder, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 IsReadOnlyCaretVisible="True"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Shared folder every downloaded subtitle is written to,&#10;matching Kodi's own 'Custom subtitle folder' player setting;&#10;use the browse button to change it"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                        <Button x:Name="btnBrowseCustomSubtitleFolder"
+                                Grid.Column="2"
+                                Content="..."
+                                VerticalAlignment="Top"
+                                ToolTip="Browse for the custom subtitle folder"
+                                AutomationProperties.Name="Browse for the custom subtitle folder"
+                                Command="{Binding BrowseCustomSubtitleFolderCommand}"
+                                Style="{StaticResource AppBrowseButtonStyle}" />
+                    </Grid>
+
+                    <StackPanel x:Name="stackCustomSubtitleFolderActions"
+                                Visibility="{Binding IsCustomFolderSelected, Converter={StaticResource boolToVisConverter}}"
+                                Orientation="Horizontal">
+                        <Button x:Name="btnOpenCustomSubtitleFolder"
+                                Content="_Open"
+                                ToolTip="Open the custom subtitle folder in File Explorer"
+                                Command="{Binding OpenCustomSubtitleFolderCommand}"
+                                Style="{StaticResource AppClearOpenButtonStyle}" />
+                    </StackPanel>
+
+                    <Border x:Name="borderCustomFolderWarning"
+                            Visibility="{Binding IsCustomFolderSelected, Converter={StaticResource boolToVisConverter}}"
+                            Margin="6,6,6,3"
+                            Padding="6"
+                            Background="{StaticResource AppDarkPanelBrush}">
+                        <TextBlock TextWrapping="Wrap">
+                            <Run Text="Next to Video File" FontWeight="Bold" /><Run Text=" works with Kodi, Plex, Emby, and Jellyfin out of the box. " />
+                            <Run Text="Custom Folder" FontWeight="Bold" /><Run Text=" only works with Kodi, and only when this same folder is also set as Kodi's own Settings &gt; Player &gt; Language &gt; Custom subtitle folder - Plex, Emby, and Jellyfin will never find subtitles placed there." />
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+            </GroupBox>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

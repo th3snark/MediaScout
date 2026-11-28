@@ -1,0 +1,163 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsMoviesPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:MediaScout.Controls"
+             mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <GroupBox Header="File &amp; Folder Naming"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_File Format"
+                               Target="{Binding ElementName=txtMovieFileRenameFormat}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtMovieFileRenameFormat"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Format string used to rename movie files when Rename Files is&#10;enabled; see the Variables below"
+                                 Text="{Binding MovieFileNameFormat, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                    <ContentControl Style="{StaticResource AppSettingsHelpHostStyle}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppHelpTextStyle}">
+                                <Run FontWeight="Bold"
+                                     Text="Variables: " />
+                                <Run Text="{}{0} = Movie Name, {1} = Production Year, {2} = Resolution, {3} = Video Codec, {4} = Aspect Ratio, {5} = Audio Codec, {6} = Audio Channels, {7} = TMDB ID tag {tmdb-603}, {8} = TMDB ID tag [tmdbid-603]" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource AppHelpTextStyle}"
+                                       Text="{}{2}-{6} require Fetch Technical Info (below) and are blank until a file has been processed at least once" />
+                            <Label x:Name="lblMovieFileRenameExample"
+                                   Content="{Binding MovieFileNameExample}"
+                                   Style="{StaticResource AppRowExampleLabelStyle}"
+                                   ToolTip="Preview of the File Format applied to a sample movie name and year" />
+                        </StackPanel>
+                    </ContentControl>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Fol_der Format"
+                               Target="{Binding ElementName=txtMovieFolderRenameFormat}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtMovieFolderRenameFormat"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Format string used to rename movie folders when Rename Files&#10;is enabled; uses the same variables as File Format"
+                                 Text="{Binding MovieFolderNameFormat, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                    <ContentControl Style="{StaticResource AppSettingsHelpHostStyle}">
+                        <Label x:Name="lblMovieFolderRenameExample"
+                               Content="{Binding MovieFolderNameExample}"
+                               Style="{StaticResource AppRowExampleLabelStyle}"
+                               ToolTip="Preview of the Folder Format applied to a sample movie name and year" />
+                    </ContentControl>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox x:Name="gbMovieProcessingOptions"
+                      Header="Processing Options"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <controls:ColumnFlowPanel Columns="3"
+                                    Margin="6,3,6,3">
+                    <CheckBox x:Name="chkMoviePosters"
+                                  Content="Fetch _Images"
+                                  ToolTip="Download the movie poster and backdrop and save them in the movie's folder"
+                                  IsChecked="{Binding GetMoviePosters}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkMovieFilePosters"
+                                  Content="Fetch File Images (for _Kodi)"
+                                  ToolTip="Also save a poster/backdrop image named after each video file,&#10;for players that read per-file thumbnails; requires Kodi&#10;metadata format"
+                                  IsChecked="{Binding GetMovieFilePosters}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkMoveMovieFiles"
+                                  Content="Move _Unsorted Files"
+                                  ToolTip="Move movie files found outside a recognized movie folder into&#10;a matching folder in the Movie Folders location, or in the&#10;genre folder they sit in"
+                                  IsChecked="{Binding MoveMovieFiles}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkRenameMovieFiles"
+                                  Content="_Rename Files"
+                                  ToolTip="Rename movie files and folders according to the File Format/Folder Format above"
+                                  IsChecked="{Binding RenameMovieFiles}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkSaveMovieActors"
+                                  Content="Save _Cast Images"
+                                  ToolTip="Download cast member headshots; also requires&#10;Emby/Jellyfin metadata and People Image Downloads&#10;(Cache tab) to be enabled"
+                                  IsChecked="{Binding SaveMovieActors}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkSaveMovieCrew"
+                                  Content="Save Cr_ew Images"
+                                  ToolTip="Download crew member headshots (director, writers, production&#10;crew, etc.) - movies can list dozens of crew members, so this&#10;can significantly slow processing; also requires&#10;Emby/Jellyfin metadata and People Image Downloads&#10;(Cache tab) to be enabled"
+                                  IsChecked="{Binding SaveMovieCrew}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkFetchTechnicalInfo"
+                                  Content="Fetch _Technical Info"
+                                  ToolTip="Read video/audio technical info (resolution, codec, aspect&#10;ratio, channels, runtime) directly from each file, for display&#10;on the Movie File panel and use in File/Folder Naming; uses&#10;ffmpeg, downloaded automatically on first use"
+                                  IsChecked="{Binding FetchTechnicalInfo}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkdownloadAllMovieImages"
+                                  Content="Download All Ima_ges"
+                                  ToolTip="Download every available poster and backdrop for this movie&#10;instead of just the best match"
+                                  IsChecked="{Binding DownloadAllMovieImages}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkdownloadAllMoviePosters"
+                                  Content="Download All _Posters"
+                                  ToolTip="Download every available poster for this movie instead of just the best match"
+                                  IsChecked="{Binding DownloadAllMoviePosters}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkdownloadAllMovieBackdrops"
+                                  Content="Download All _Backdrops"
+                                  ToolTip="Download every available backdrop for this movie instead of just the best match"
+                                  IsChecked="{Binding DownloadAllMovieBackdrops}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                </controls:ColumnFlowPanel>
+            </GroupBox>
+
+            <GroupBox Header="Movie Folders"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <ListBox x:Name="lstMovieFolders"
+                             ItemsSource="{Binding MovieFolders}"
+                             Height="56"
+                             Margin="0,0,0,4"
+                             ToolTip="Root folders MediaScout scans for movies and moves/renames files into"
+                             Style="{StaticResource AppListBoxStyle}" />
+                    <Button x:Name="btnSetMovieFolders"
+                            Content="Set Movie F_olders"
+                            HorizontalAlignment="Left"
+                            ToolTip="Add, remove, or reorder the Movie Folders locations"
+                            Command="{Binding SetMovieFoldersCommand}"
+                            Style="{StaticResource AppSetFoldersButtonStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

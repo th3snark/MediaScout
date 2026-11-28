@@ -1,0 +1,82 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsMetadataPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <GroupBox Header="Search"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Search Term Filters"
+                               Target="{Binding ElementName=txtSearchTermFilters}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtSearchTermFilters"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 Text="{Binding SearchTermFilters, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Regular expression; matches are stripped out of the&#10;folder/file name before it's used as a metadata search term"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Search Behavior"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <CheckBox x:Name="chkForceUpdate"
+                              Content="_Force Update"
+                              ToolTip="Rewrites metadata files even if they already exist.&#10;If unchecked, existing files are only updated when needed."
+                              IsChecked="{Binding ForceUpdate}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkAutoSelectMovieTitle"
+                              Content="Auto Select _Movie Title"
+                              ToolTip="Uses the title TMDB returns without asking.&#10;If unchecked, you choose from the alternative titles&#10;whenever TMDB lists more than one."
+                              IsChecked="{Binding AutoSelectMovieTitle}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkAutoSelectTVShowTitle"
+                              Content="Auto Select _TV Show Title"
+                              ToolTip="Uses the title TVDB returns without asking.&#10;If unchecked, you choose from the other names TVDB lists&#10;(aliases and translated titles) whenever a show has any."
+                              IsChecked="{Binding AutoSelectTVShowTitle}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkforceEnterSearchTerm"
+                              Content="_Enter Search Term For Lookup"
+                              ToolTip="Always shows the search dialog so you can type a search term.&#10;If unchecked, MediaScout looks the title up by its ID&#10;or by the folder/file name."
+                              IsChecked="{Binding ForceEnterSearchTerm}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Output Format"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <CheckBox x:Name="chkSaveXBMCMeta"
+                              Content="_Kodi"
+                              ToolTip="Write NFO metadata and per-file thumbnail images in the Kodi format"
+                              IsChecked="{Binding SaveXBMCMeta}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                    <CheckBox x:Name="chkSaveMMMeta"
+                              Content="Emby/_Jellyfin"
+                              ToolTip="Write NFO/XML metadata in the Emby/Jellyfin&#10;format, including People Images (Cache tab) when enabled"
+                              IsChecked="{Binding SaveMyMoviesMeta}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

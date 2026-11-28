@@ -1,0 +1,19 @@
+{
+  "name": "mediascout-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "MediaScout marketing and download site",
+  "scripts": {
+    "build": "eleventy",
+    "serve": "eleventy --serve"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.0.0",
+    "markdown-it": "^14.1.0",
+    "wrangler": "^4.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261116.1": true
+  }
+}

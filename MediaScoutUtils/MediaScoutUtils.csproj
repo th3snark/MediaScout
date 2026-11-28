@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net11.0-windows</TargetFramework>
+		<UseWindowsForms>true</UseWindowsForms>
+		<!-- Company/Copyright come from the repo root's Directory.Build.props; Product is
+		     deliberately overridden here since this is its own distinct little tool, not part of
+		     the shipping MediaScout app proper. -->
+		<Product>MediaScoutUtils</Product>
+		<Description>Generates and deletes dummy placeholder media files for testing MediaScout's folder scanning.</Description>
+		<!-- Own dedicated UserSecretsId (not shared with MediaScout's), matching this repo's
+		     one-ID-per-project convention - see MetadataQuery/MetadataQueryService.cs. -->
+		<UserSecretsId>72af995a-d82e-4674-93b9-664b3970ad69</UserSecretsId>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Remove="DummyMediaFile.avi" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Include="DummyMediaFile.avi" />
+	</ItemGroup>
+
+	<!-- Microsoft.Extensions.Http/Http.Resilience/Options/Logging.Abstractions come in transitively via
+	     the MetadataService.TMDB/.TVDB ProjectReferences below; only these two are needed directly. -->
+	<ItemGroup>
+	  <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
+	  <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+	  <PackageReference Include="Microsoft.Extensions.Logging" />
+	</ItemGroup>
+
+	<!-- Reuses MovieXML/TVShowXML/EpisodeXML/StreamDetailsXML (and their SaveXML methods) for the
+	     Movie/TV Show stub generators - see StubGenerators/. Does NOT read
+	     MediaScout.Properties.Settings.Default: that class is ApplicationSettingsBase-backed and keyed
+	     by the executing assembly's identity, so reading it from inside MediaScoutUtils.exe would
+	     resolve to a separate, empty settings store rather than the real MediaScout.exe user's config.
+	     The MetadataService.TMDB/.TVDB references are for MetadataQuery/MetadataQueryService.cs, which
+	     queries real season/episode counts (TV) and title/year (movies) to drive the stub generators -
+	     see that file for why it talks to ITMDBMetadataService/ITVDBMetadataService directly instead of
+	     reusing MediaScout's own MetadataSearchService. -->
+	<ItemGroup>
+	  <ProjectReference Include="..\MediaScout\MediaScout.csproj" />
+	  <ProjectReference Include="..\MediaScout.MetadataService.TMDB\MediaScout.MetadataService.TMDB.csproj" />
+	  <ProjectReference Include="..\MediaScout.MetadataService.TVDB\MediaScout.MetadataService.TVDB.csproj" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,67 @@
+<Page x:Class="MediaScout.Wizard.Folders"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:wizard="clr-namespace:MediaScout.Wizard"
+      mc:Ignorable="d"
+      d:DesignHeight="165"
+      d:DesignWidth="429"
+      Title="Select Folders">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <wizard:WizardBanner />
+
+        <Grid Grid.Column="1"
+              Margin="16,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Label Name="HeaderLabel"
+                   Content="Select Folders"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Top"
+                   Padding="0"
+                   FontWeight="Bold"
+                   FontSize="18"
+                   Foreground="{StaticResource AppForegroundBrush}" />
+
+            <StackPanel Orientation="Vertical"
+                        Grid.Row="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+
+                <Button Name="btnSetTVFolders"
+                        Content="Set _TV Folders"
+                        Width="220"
+                        Margin="4"
+                        Click="SetTVFoldersButton_Click"
+                        Style="{StaticResource AppDialogButtonStyle}" />
+
+                <Button Name="btnSetMovieFolders"
+                        Content="Set _Movie Folders"
+                        Width="220"
+                        Margin="4"
+                        Click="SetMovieFoldersButton_Click"
+                        Style="{StaticResource AppDialogButtonStyle}" />
+            </StackPanel>
+
+            <!-- Every page ends with the same footer, bottom right: Back (not on the first page) then Next / Finish. -->
+            <StackPanel Grid.Row="2"
+                        Style="{StaticResource AppDialogFooterStyle}">
+                <Button Name="NextButton"
+                        Content="_Next"
+                        Click="NextButton_Click"
+                        Style="{StaticResource AppDialogButtonStyle}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

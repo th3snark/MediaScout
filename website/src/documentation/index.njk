@@ -1,0 +1,83 @@
+---
+layout: base.njk
+title: Documentation
+permalink: /documentation/
+---
+<section class="page-header">
+  <h1>Documentation</h1>
+  <p>Everything you need to get MediaScout set up and working on your library: a quick start below, then a reference page for each area that needs more than a sentence.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="before-you-start">Before you start</h2>
+  <p>MediaScout renames and moves files and folders to match your naming settings, so a wrong setting or a wrong match, run over a whole library with Process All, can change a lot of names at once. It is built to keep that safe. It never overwrites or deletes a video file; a name clash gets a numbered name such as &ldquo;Movie #2&rdquo; instead. Merging folders never overwrites anything. Strip asks first, and it removes only metadata and artwork, never videos. Anything Strip, a re-match, the Remove and Delete buttons for artwork or the subtitle manager removes goes to the Recycle Bin, so you can restore it; network shares have no Recycle Bin, so artwork or metadata removed there can&rsquo;t be restored that way. File renames and moves are recorded in the transcript. There is no undo, so try a new setup on one title or a small copy first, check the example names in Settings, and keep a backup of anything you can&rsquo;t replace.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="quick-start">Quick start</h2>
+  <ol>
+    <li><strong>Install MediaScout</strong> from the <a href="/download/">Download</a> page. The installer updates itself, and your settings are kept across updates.</li>
+    <li><strong>Get an API key.</strong> Metadata comes from TMDB and TheTVDB, and subtitles from OpenSubtitles. TMDB and TheTVDB each need a free key; for subtitles you sign in with your own free OpenSubtitles account instead. Enter them under <strong>Tools &gt; Settings &gt; Service Authentication</strong> or in the first-run wizard. See <a href="/documentation/api-keys/">Getting API Keys</a>.</li>
+    <li><strong>Point MediaScout at your folders.</strong> Choose your Movies and TV Shows folders in Settings. MediaScout scans them and groups the video files into movies, shows, seasons and episodes.</li>
+    <li><strong>Process.</strong> Use <strong>Process</strong> on a title, or <strong>Process All</strong>, to look the titles up and write the metadata files and images next to your media. Right-click a title for Fetch, Strip, Reload and the naming and image options.
+      <figure class="doc-shot">
+        <img src="/assets/docs/main-window.png" alt="The MediaScout main window: the TV Shows list on the left with one show selected, its details on the right, and the Transcript underneath" width="1920" height="1020" loading="lazy">
+        <figcaption>The TV Shows tab after processing one show. The list on the left shows each title, with a badge for one that has naming overrides or a problem; the selected title&rsquo;s details are on the right, and the Transcript underneath records what each run did.</figcaption>
+      </figure>
+    </li>
+    <li><strong>Add it to your media player.</strong> MediaScout writes Kodi <code>.nfo</code> files, Emby/Jellyfin XML files or both next to your media, so your player picks them up without needing its own lookups. Both are off on a new install: tick the ones you want under <strong>Tools &gt; Settings &gt; Metadata</strong>, or open one of the built-in &ldquo;Metadata&rdquo; <a href="/documentation/presets/">presets</a>. Plex reads the <code>.nfo</code> files through its NFO agent: choose <em>Plex NFO Movie</em> or <em>Plex NFO Series</em> as the library&rsquo;s agent (Plex Media Server 1.43.1 or newer). The <a href="/how-it-works/">How It Works</a> page lists exactly which files are written. Most testing is done with Kodi; support for the other players is written against their published documentation and has been tested only lightly, so please <a href="https://github.com/th3snark/MediaScout/issues/new/choose" target="_blank" rel="noopener">report</a> anything that does not show up as it should.</li>
+  </ol>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="everyday">Everyday actions</h2>
+  <ul>
+    <li><strong>Process</strong>: look a title up and save its metadata, images and names. With several rows selected in a Details view, it acts on all of them. <strong>Process All</strong> always covers the whole library.</li>
+    <li><strong>Fetch</strong>: refresh the metadata for a title.</li>
+    <li><strong>Strip</strong>: remove the files MediaScout wrote for a title. It asks you to confirm first, with <em>No</em> as the default. See <a href="/documentation/strip-and-reload/">Strip and Reload</a>.</li>
+    <li><strong>Reload</strong>: re-read a title from disk after you have changed things outside MediaScout.</li>
+    <li><strong>Change Subtitle / Manage Subtitles</strong>: on a movie or episode file&rsquo;s right-click menu. See <a href="/documentation/subtitles/">Subtitles</a>.</li>
+    <li><strong>Change Poster / Backdrop / Banner / Image</strong>: pick different artwork from what is available online or from a file on disk.</li>
+    <li><strong>Transcript</strong>: the log panel (<strong>View &gt; Transcript</strong>) shows what each run did, including warnings.</li>
+    <li><strong>Presets</strong>: <strong>File &gt; Open</strong>, <strong>Save</strong> and <strong>Save As</strong> switch between saved sets of settings. See <a href="/documentation/presets/">Presets</a>.</li>
+  </ul>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="links-in-the-app">Help and links inside MediaScout</h2>
+  <p>Where each Help menu item and each link in MediaScout goes. The ones that open a web page open it in your browser.</p>
+  <table>
+    <thead>
+      <tr><th>In MediaScout</th><th>Opens</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Help &gt; About...</strong></td><td>The version, licence and copyright, with links to this website, the <a href="/license/">License</a> page and the support page.</td></tr>
+      <tr><td><strong>Help &gt; What&rsquo;s New...</strong></td><td>The <a href="/whats-new/">What&rsquo;s New</a> page: what changed in each version.</td></tr>
+      <tr><td><strong>Help &gt; Credits...</strong></td><td>The metadata services, libraries and tools MediaScout uses, with their licences and links (also on the <a href="/credits/">Credits</a> page).</td></tr>
+      <tr><td><strong>Help &gt; Metadata Services...</strong></td><td>Which TMDB, TheTVDB and OpenSubtitles API versions this copy of MediaScout was built against, and whether they are still current.</td></tr>
+      <tr><td><strong>Help &gt; Check for Updates...</strong></td><td>Checks for a newer version and installs it. The installer keeps your settings and presets.</td></tr>
+      <tr><td><strong>Help &gt; Report a Bug / Suggest a Feature...</strong></td><td>The <a href="https://github.com/th3snark/MediaScout/issues/new/choose" target="_blank" rel="noopener">feedback page</a> on GitHub.</td></tr>
+      <tr><td><strong>Help &gt; Support MediaScout...</strong></td><td>The Buy Me a Coffee page, for anyone who wants to leave a tip. It changes nothing in the app.</td></tr>
+      <tr><td><strong>Settings &gt; Service Authentication &gt; Setup guide</strong> (one under TMDB, TheTVDB and OpenSubtitles)</td><td>That service&rsquo;s section of <a href="/documentation/api-keys/">Getting API Keys</a>.</td></tr>
+      <tr><td><strong>Settings &gt; Service Authentication &gt; Create a free account</strong></td><td>The OpenSubtitles sign-up page.</td></tr>
+      <tr><td><strong>OpenSubtitles.com</strong> (Service Authentication and Subtitles tabs)</td><td>The OpenSubtitles website, which provides the subtitles.</td></tr>
+      <tr><td><strong>Settings &gt; Subtitles &gt; Full list of language codes</strong></td><td><a href="/documentation/subtitle-languages/">Subtitle Language Codes</a>.</td></tr>
+      <tr><td><strong>Change Poster / Backdrop / Banner / Image</strong> dialogs</td><td>Each picture&rsquo;s link opens the picture itself, full size.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="reference">Guides and reference pages</h2>
+  <ul>
+    <li><a href="/documentation/settings/">Settings Tour</a>: what each tab of Tools &gt; Settings does.</li>
+    <li><a href="/documentation/api-keys/">Getting API Keys</a>: where to get a TMDB, TheTVDB and OpenSubtitles key, and what each costs.</li>
+    <li><a href="/documentation/subtitles/">Subtitles</a>: downloading subtitles automatically or by hand, and managing the ones you have.</li>
+    <li><a href="/documentation/folder-monitoring/">Folder Monitoring</a>: have new videos in a drop-box folder processed automatically.</li>
+    <li><a href="/documentation/strip-and-reload/">Strip and Reload</a>: remove what MediaScout wrote for a title, and pick up changes made outside MediaScout.</li>
+    <li><a href="/documentation/presets/">Presets</a>: save sets of settings and switch between them, and what the built-in presets do.</li>
+    <li><a href="/documentation/naming-overrides/">Per-Title Naming Overrides</a>: give one show or movie its own folder and file formats.</li>
+    <li><a href="/documentation/subtitle-languages/">Subtitle Language Codes</a>: the two-letter codes for the Subtitles languages setting.</li>
+  </ul>
+  <p>Something missing or unclear? Use <strong>Help &gt; Report a Bug / Suggest a Feature</strong>, or the <a href="https://github.com/th3snark/MediaScout/issues/new/choose" target="_blank" rel="noopener">feedback page</a>.</p>
+</section>

@@ -1,0 +1,335 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsTVShowsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:MediaScout.Controls"
+             mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <GroupBox Header="File &amp; Folder Naming"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_File Format"
+                               Target="{Binding ElementName=txtTVRenameFormat}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtTVRenameFormat"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Format string used to rename episode files when Rename Files&#10;is enabled; see the Variables below"
+                                 Text="{Binding TVFileNameFormat, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                    <ContentControl Style="{StaticResource AppSettingsHelpHostStyle}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppHelpTextStyle}">
+                                <Run FontWeight="Bold"
+                                     Text="Variables: " />
+                                <Run Text="{}{0} = Series Name, {1} = Season Number, {2} = Episode Name, {3} = Episode Number, {4} = Resolution, {5} = Video Codec, {6} = Aspect Ratio, {7} = Audio Codec, {8} = Audio Channels, {9} = First Aired Year" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource AppHelpTextStyle}"
+                                       Text="{}{4}-{8} require Fetch Technical Info (below) and are blank until an episode has been processed at least once" />
+                            <Label x:Name="lblTVRenameExample"
+                                   Content="{Binding TVRenameExample}"
+                                   Style="{StaticResource AppRowExampleLabelStyle}"
+                                   ToolTip="Preview of the File Format applied to a sample episode" />
+                        </StackPanel>
+                    </ContentControl>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="50" />
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="50" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Season Num Zero Pad"
+                               Target="{Binding ElementName=txtSeasonNumZeroPadding}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtSeasonNumZeroPadding"
+                                 Grid.Column="1"
+                                 ToolTip="Minimum number of digits used for the season number in the&#10;File Format (e.g. 2 gives 01, 02...).&#10;Season and Special folders have their own setting under Season&#10;Format"
+                                 Text="{Binding SeasonNumZeroPadding, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                        <Label Content="_Episode Num Zero Pad"
+                               Grid.Column="3"
+                               Margin="0,0,10,0"
+                               Target="{Binding ElementName=txtEpisodeNumZeroPadding}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtEpisodeNumZeroPadding"
+                                 Grid.Column="4"
+                                 ToolTip="Minimum number of digits used for the episode number when&#10;renaming (e.g. 2 gives 01, 02...)"
+                                 Text="{Binding EpisodeNumZeroPadding, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Fol_der Format"
+                               Target="{Binding ElementName=txtTVFolderRenameFormat}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtTVFolderRenameFormat"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Format string used to rename the show's own folder when Rename&#10;Files is enabled; see the Variables below"
+                                 Text="{Binding TVFolderNameFormat, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                    <ContentControl Style="{StaticResource AppSettingsHelpHostStyle}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppHelpTextStyle}">
+                                <Run FontWeight="Bold"
+                                     Text="Variables: " />
+                                <Run Text="{}{0} = Series Name, {1} = First Aired Year, {2} = TheTVDB ID tag {tvdb-81189}, {3} = TheTVDB ID tag [tvdbid-81189]" />
+                            </TextBlock>
+                            <Label x:Name="lblTVFolderRenameExample"
+                                   Content="{Binding TVFolderRenameExample}"
+                                   Style="{StaticResource AppRowExampleLabelStyle}"
+                                   ToolTip="Preview of the Folder Format applied to a sample series name" />
+                        </StackPanel>
+                    </ContentControl>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Spec_ials Keyword"
+                               Target="{Binding ElementName=txtSpecialsFolderName}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtSpecialsFolderName"
+                                 Grid.Column="1"
+                                 Margin="0,0,10,0"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Pipe-separated (|) list of names used to recognize an existing&#10;specials folder on disk, case-insensitive, e.g.&#10;'Special|Specials'; use Special Format below to control how&#10;it's renamed"
+                                 Text="{Binding SpecialsFolderName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                        <Label Content="Season Ke_yword"
+                               Grid.Column="2"
+                               Margin="0,0,10,0"
+                               Target="{Binding ElementName=txtSeasonFolderName}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtSeasonFolderName"
+                                 Grid.Column="3"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Pipe-separated (|) list of names used to recognize an existing&#10;season folder on disk, case-insensitive, e.g.&#10;'Season|Seasons|Series'; use Season Format below to control&#10;how it's renamed"
+                                 Text="{Binding SeasonFolderName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="50" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Season Format"
+                               Target="{Binding ElementName=txtSeasonNameFormat}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtSeasonNameFormat"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Format string used to rename a season subfolder when Rename&#10;Files is enabled; see the Variables below.&#10;If this no longer overlaps with the Season Keyword above, an&#10;already-renamed folder may not be recognized on a later scan"
+                                 Text="{Binding SeasonNameFormat, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                        <Label Content="Season _Folder Zero Pad"
+                               Grid.Column="2"
+                               Margin="10,0"
+                               Target="{Binding ElementName=txtSeasonFolderNumZeroPadding}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtSeasonFolderNumZeroPadding"
+                                 Grid.Column="3"
+                                 ToolTip="Minimum number of digits used for the season number in the&#10;Season Format and Special Format (e.g. 2 gives 01, 02...).&#10;Independent of the Season Num Zero Pad used by the File Format"
+                                 Text="{Binding SeasonFolderNumZeroPadding, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                    <ContentControl Style="{StaticResource AppSettingsHelpHostStyle}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppHelpTextStyle}">
+                                <Run FontWeight="Bold"
+                                     Text="Variables: " />
+                                <Run Text="{}{0} = Series Name, {1} = Season Number, {2} = Start Year, {3} = End Year, {4} = Season Name" />
+                            </TextBlock>
+                            <Label x:Name="lblSeasonNameFormatExample"
+                                   Content="{Binding SeasonNameFormatExample}"
+                                   Style="{StaticResource AppRowExampleLabelStyle}"
+                                   ToolTip="Preview of the Season Format applied to a sample season" />
+                        </StackPanel>
+                    </ContentControl>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Special F_ormat"
+                               Target="{Binding ElementName=txtSpecialNameFormat}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <TextBox x:Name="txtSpecialNameFormat"
+                                 Grid.Column="1"
+                                 TextWrapping="Wrap"
+                                 ToolTip="Format string used to rename the specials subfolder when&#10;Rename Files is enabled; see the Variables below.&#10;If this no longer overlaps with the Specials Keyword above, an&#10;already-renamed folder may not be recognized on a later scan"
+                                 Text="{Binding SpecialNameFormat, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+                    <ContentControl Style="{StaticResource AppSettingsHelpHostStyle}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppHelpTextStyle}">
+                                <Run FontWeight="Bold"
+                                     Text="Variables: " />
+                                <Run Text="{}{0} = Series Name, {1} = Season Number, {2} = Start Year, {3} = End Year" />
+                            </TextBlock>
+                            <Label x:Name="lblSpecialNameFormatExample"
+                                   Content="{Binding SpecialNameFormatExample}"
+                                   Style="{StaticResource AppRowExampleLabelStyle}"
+                                   ToolTip="Preview of the Special Format applied to a sample specials folder" />
+                        </StackPanel>
+                    </ContentControl>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox x:Name="gbTVProcessingOptions"
+                      Header="Processing Options"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <controls:ColumnFlowPanel Columns="3"
+                                    Margin="6,3,6,3">
+                    <CheckBox x:Name="chkSeriesPosters"
+                                  Content="Fetch Series Images"
+                                  ToolTip="Download the series poster, backdrop, and banner and save them&#10;in the series folder"
+                                  IsChecked="{Binding GetSeriesPosters}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkSeasonPosters"
+                                  Content="Fet_ch Season Images"
+                                  ToolTip="Download the poster/backdrop for each season and save them in the season folder"
+                                  IsChecked="{Binding GetSeasonPosters}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkEpPosters"
+                                  Content="Fetc_h Episode Images"
+                                  ToolTip="Download a thumbnail image for each episode"
+                                  IsChecked="{Binding GetEpisodePosters}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkMoveTVFiles"
+                                  Content="_Move Unsorted Files"
+                                  ToolTip="Move episode files found outside a recognized season folder&#10;into the matching series/season folder under one of the TV&#10;Folders locations"
+                                  IsChecked="{Binding MoveTVFiles}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkRenameTVFiles"
+                                  Content="_Rename Files"
+                                  ToolTip="Rename episode files, the show folder, and season/specials&#10;subfolders according to the File Format/Folder Format/Season&#10;Format/Special Format above"
+                                  IsChecked="{Binding RenameTVFiles}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkSaveTVActors"
+                                  Content="Save _Actors Images"
+                                  ToolTip="Download cast member headshots; also requires&#10;Emby/Jellyfin metadata and People Image Downloads&#10;(Cache tab) to be enabled"
+                                  IsChecked="{Binding SaveTVActors}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkSaveTVCrew"
+                                  Content="Sa_ve Crew Images"
+                                  ToolTip="Download crew member headshots (director, writers, production&#10;crew, etc.) sourced from TMDB - a long-running show can list&#10;hundreds of crew members, so this can significantly slow&#10;processing; also requires Emby/Jellyfin metadata&#10;and People Image Downloads (Cache tab) to be enabled"
+                                  IsChecked="{Binding SaveTVCrew}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkFetchTVTechnicalInfo"
+                                  Content="Fetch Tech_nical Info"
+                                  ToolTip="Read video/audio technical info (resolution, codec, aspect&#10;ratio, channels, runtime) directly from each episode file, for&#10;display on the Episodes panel and use in File Naming; uses&#10;ffmpeg, downloaded automatically on first use"
+                                  IsChecked="{Binding FetchTVTechnicalInfo}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkdownloadAllTVImages"
+                                  Content="Download All Ima_ges"
+                                  ToolTip="Download every available series image instead of just the best match"
+                                  IsChecked="{Binding DownloadAllTVImages}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkdownloadAllTVBackdrops"
+                                  Content="Do_wnload All Backdrops"
+                                  ToolTip="Download every available series backdrop instead of just the best match"
+                                  IsChecked="{Binding DownloadAllTVBackdrops}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkdownloadAllTVPosters"
+                                  Content="Down_load All Posters"
+                                  ToolTip="Download every available series poster instead of just the best match"
+                                  IsChecked="{Binding DownloadAllTVPosters}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkdownloadAllTVBanners"
+                                  Content="Download All _Banners"
+                                  ToolTip="Download every available series banner instead of just the best match"
+                                  IsChecked="{Binding DownloadAllTVBanners}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkdownloadAllTVSeasonPosters"
+                                  Content="Download All Season _Posters"
+                                  ToolTip="Download every available poster for each season instead of just the best match"
+                                  IsChecked="{Binding DownloadAllTVSeasonPosters}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <CheckBox x:Name="chkdownloadAllTVSeasonBackdrops"
+                                  ToolTip="Download every available backdrop for each season instead of just the best match"
+                                  IsChecked="{Binding DownloadAllTVSeasonBackdrops}"
+                                  Style="{StaticResource AppSettingsCheckBoxStyle}">
+                            Download All Season Bac_kdrops
+                        </CheckBox>
+
+                    <CheckBox x:Name="chkdownloadAllTVSeasonBanners"
+                                  ToolTip="Download every available banner for each season instead of just the best match"
+                                  IsChecked="{Binding DownloadAllTVSeasonBanners}"
+                                  Style="{StaticResource AppSettingsCheckBoxStyle}">
+                            Download All Season _Banners
+                        </CheckBox>
+                </controls:ColumnFlowPanel>
+            </GroupBox>
+
+            <GroupBox Header="TV Folders"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <ListBox x:Name="lstTVFolders"
+                             ItemsSource="{Binding TVFolders}"
+                             Height="56"
+                             Margin="0,0,0,4"
+                             ToolTip="Root folders MediaScout scans for TV series and moves/renames files into"
+                             Style="{StaticResource AppListBoxStyle}" />
+                    <Button x:Name="btnSetTVFolders"
+                            Content="Set _TV Folders"
+                            HorizontalAlignment="Left"
+                            ToolTip="Add, remove, or reorder the TV Folders locations"
+                            Command="{Binding SetTVFoldersCommand}"
+                            Style="{StaticResource AppSetFoldersButtonStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

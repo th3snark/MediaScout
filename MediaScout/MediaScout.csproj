@@ -1,0 +1,158 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>MediaScout</AssemblyName>
+    <RootNamespace>MediaScout</RootNamespace>
+    <ProjectGuid>{1908AB02-C107-4973-B793-1B446B925956}</ProjectGuid>
+    <ApplicationIcon>Resources\Icon\media-scout-icon.ico</ApplicationIcon>
+    <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
+    <StartupObject>MediaScout.SingleInstanceManager</StartupObject>
+    <UserSecretsId>6759c459-5168-4ea6-8ca6-55cb643ac29c</UserSecretsId>
+
+    <!-- The app's own version - independent of the MetadataService libraries' own <Version>
+         values, and of Directory.Build.props' solution-wide Company/Product/Copyright. Drives
+         AssemblyVersion/FileVersion/InformationalVersion together. Also keyed into the
+         %LOCALAPPDATA%\MediaScout\...\<AssemblyVersion>\user.config settings-folder path
+         (see Helpers/SettingsBackupHelper.cs) - bump deliberately, not reflexively. -->
+    <Version>3.2.7.0</Version>
+    <AssemblyTitle>MediaScout</AssemblyTitle>
+    <Description>Metadata Fetcher for Kodi and Emby/Jellyfin</Description>
+  </PropertyGroup>
+
+  <!-- MediaScoutApp.xaml is the Application-rooted XAML file, but since it isn't literally named
+       App.xaml, the SDK's implicit item globbing compiles it as a plain Page instead of
+       ApplicationDefinition. That leaves the VS XAML designer with no way to discover its
+       Application.Resources merged dictionaries (AppTheme.xaml, AvalonDockTheme.xaml, WPF-UI
+       theme/controls), so design-time StaticResource lookups into those dictionaries fail
+       (XDG-0001) across every Dialog/Control XAML in the project. Forcing ApplicationDefinition
+       here fixes that; StartupObject above still directs the real entry point to
+       SingleInstanceManager.Main, so the Main() this generates goes unused at runtime. -->
+  <!-- The one OpenSubtitles application key (their terms: one key per application, never one per user). It is not in the
+       repository: a release build passes it in the MEDIASCOUT_OPENSUBTITLES_KEY environment variable (or
+       -p:OpenSubtitlesApplicationKey=...) and it is compiled into the assembly as metadata. A build without it still works,
+       and the app then shows external subtitles as unavailable. Developers can use their own key through user-secrets
+       (Services:OpenSubtitlesServiceSettings:ApiKey). -->
+  <PropertyGroup>
+    <OpenSubtitlesApplicationKey Condition="'$(OpenSubtitlesApplicationKey)' == ''">$(MEDIASCOUT_OPENSUBTITLES_KEY)</OpenSubtitlesApplicationKey>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(OpenSubtitlesApplicationKey)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>OpenSubtitlesApplicationKey</_Parameter1>
+      <_Parameter2>$(OpenSubtitlesApplicationKey)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <Target Name="CheckOpenSubtitlesApplicationKey" BeforeTargets="CoreCompile">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(OpenSubtitlesApplicationKey)', '^[A-Za-z0-9]*$'))"
+           Text="The OpenSubtitles application key may contain only letters and digits." />
+  </Target>
+
+  <ItemGroup>
+    <Page Remove="MediaScoutApp.xaml" />
+    <ApplicationDefinition Include="MediaScoutApp.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Dirkster.AvalonDock" />
+    <PackageReference Include="FFMpegCore" />
+    <PackageReference Include="WPF-UI" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MediaScout.MetadataService.Common\MediaScout.MetadataService.Common.csproj" />
+    <ProjectReference Include="..\MediaScout.MetadataService.OpenSubtitles\MediaScout.MetadataService.OpenSubtitles.csproj" />
+    <ProjectReference Include="..\MediaScout.MetadataService.TMDB\MediaScout.MetadataService.TMDB.csproj" />
+    <ProjectReference Include="..\MediaScout.MetadataService.TVDB\MediaScout.MetadataService.TVDB.csproj" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Resource Include="Resources\Raster\actor-default.png" />
+    <Resource Include="Resources\Raster\cancel.png" />
+    <Resource Include="Resources\Raster\pause.png" />
+    <Resource Include="Resources\Raster\play.png" />
+    <Resource Include="Resources\Raster\poster.png" />
+    <Resource Include="Resources\Icon\media-scout-icon.ico" />
+    <Resource Include="Resources\Raster\media-scout-icon.png" />
+    <Resource Include="Resources\Raster\media-scout-splash.png" />
+    <Resource Include="Resources\Raster\media-scout-watermark.png" />
+    <Resource Include="Resources\Asset\languages.xml" />
+    <Resource Include="Resources\Raster\tmdb-logo.png" />
+    <Resource Include="Resources\Raster\tvdb-logo.png" />
+
+    <!-- Also embedded as Resource (not just Content below) so pack URIs in XAML can reference
+         them directly - used for the Movies/TV Shows tab icons and the Pause/Cancel/Cancel All
+         button icons in MainWindow.xaml, in addition to the on-disk copies JumpTask needs. -->
+    <Resource Include="Resources\Icon\movies.ico" />
+    <Resource Include="Resources\Icon\tv-show.ico" />
+    <Resource Include="Resources\Icon\cancel.ico" />
+    <Resource Include="Resources\Icon\cancel-all.ico" />
+    <Resource Include="Resources\Icon\pause.ico" />
+    <Resource Include="Resources\Icon\resume.ico" />
+
+    <!-- refresh.ico - used for TaskbarItemInfo.Overlay (imgoverlay, MainWindow.xaml.cs), no
+         on-disk-path consumer, so Resource-only (unlike the six above, which JumpTask also needs
+         as Content). -->
+    <Resource Include="Resources\Icon\refresh.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Resources\Icon\movies.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Icon\tv-show.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Icon\cancel.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Icon\cancel-all.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Icon\pause.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Icon\resume.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Resources\Vector\**\*.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+</Project>

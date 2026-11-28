@@ -1,0 +1,263 @@
+﻿<Window x:Class="MediaScout.ProcessAllMoviesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        xmlns:controls="clr-namespace:MediaScout.Controls"
+        Title="{x:Static h:DialogNames.ProcessAllMoviesTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.ProcessAllMoviesId}"
+        Height="454"
+        Width="900"
+        MinHeight="300"
+        MinWidth="780"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        Loaded="Window_Loaded"
+        Closed="Window_Closed"
+        Background="{StaticResource AppWindowBackgroundBrush}"
+        WindowStartupLocation="CenterOwner">
+
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo>
+            <TaskbarItemInfo.ThumbButtonInfos>
+                <ThumbButtonInfoCollection>
+                    <ThumbButtonInfo x:Name="PauseThumbButtonInfo"
+                                     Description="Pause"
+                                     ImageSource="/MediaScout;component/Resources/Raster/pause.png"
+                                     DismissWhenClicked="True"
+                                     Click="PauseThumbButtonInfo_Click"
+                                     Visibility="{Binding ElementName=btnStop, Path=Visibility}" />
+                    <ThumbButtonInfo x:Name="CancelThumbButtonInfo"
+                                     Description="Cancel"
+                                     ImageSource="/MediaScout;component/Resources/Raster/cancel.png"
+                                     Click="CancelThumbButtonInfo_Click"
+                                     Visibility="{Binding ElementName=btnStop, Path=Visibility}" />
+                </ThumbButtonInfoCollection>
+            </TaskbarItemInfo.ThumbButtonInfos>
+        </TaskbarItemInfo>
+    </Window.TaskbarItemInfo>
+    <Window.Resources>
+        <BitmapImage x:Key="PauseImage"
+                     UriSource="/MediaScout;component/Resources/Raster/pause.png" />
+        <BitmapImage x:Key="PlayImage"
+                     UriSource="/MediaScout;component/Resources/Raster/play.png" />
+
+        <!-- The closed Results box shows one trimmed line (title and year), so it stays one row tall; the dropdown list
+             adds each choice's overview underneath. -->
+        <DataTemplate x:Key="dtSearchResultSelected">
+            <TextBlock FontWeight="Bold"
+                       Margin="5,2"
+                       TextTrimming="CharacterEllipsis">
+                <TextBlock.Text>
+                    <MultiBinding Converter="{StaticResource titleWithYearConverter}">
+                        <Binding Path="Title" />
+                        <Binding Path="Year" />
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+        </DataTemplate>
+
+        <!-- Same poster / title (year) / overview layout as SelectResultDialog's results, a little smaller. The text column
+             has a MaxWidth because a popup does not otherwise limit how wide wrapped text can grow. -->
+        <DataTemplate x:Key="dtSearchResultItem">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="92" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <controls:ImageUserControl Grid.Column="0"
+                                           Margin="6"
+                                           Height="120"
+                                           ShowFrame="False"
+                                           Stretch="Uniform"
+                                           VerticalAlignment="Top"
+                                           SourcePath="{Binding Path=PosterThumb}"
+                                           DecodeWidth="256" />
+                <StackPanel Grid.Column="1"
+                            MaxWidth="360"
+                            Margin="6">
+                    <TextBlock FontWeight="Bold">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource titleWithYearConverter}">
+                                <Binding Path="Title" />
+                                <Binding Path="Year" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <TextBlock Text="{Binding Path=Overview}"
+                               TextWrapping="Wrap"
+                               TextTrimming="WordEllipsis"
+                               MaxHeight="100" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <h:SelectionBoxTemplateSelector x:Key="dtSearchResults"
+                                        SelectionBoxTemplate="{StaticResource dtSearchResultSelected}"
+                                        ItemTemplate="{StaticResource dtSearchResultItem}" />
+    </Window.Resources>
+
+    <!-- The grid fills the window; the loading overlay is centred over it and the Process button sits in a footer row of
+         its own (the old layout spread both over star-sized rows and columns, so they moved and clipped as the window changed). -->
+    <Grid Name="GridLayout"
+          Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DataGrid Name="dgMovies"
+                  Style="{StaticResource AppDialogDataGridStyle}"
+                  HorizontalContentAlignment="Stretch"
+                  ItemsSource="{Binding DisplayList}"
+                  IsEnabled="{Binding ResultsEnabled}"
+                  AreRowDetailsFrozen="True"
+                  IsTextSearchEnabled="True">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Movie"
+                                        Width="190"
+                                        CanUserSort="True"
+                                        SortMemberPath="Movie.Name">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <controls:SearchTextBox Text="{Binding Path=Movie.Name}"
+                                                    Tag="{Binding}"
+                                                    GotFocus="SearchTextBox_GotFocus"
+                                                    LostFocus="SearchTextBox_LostFocus"
+                                                    Search="SearchTextBox_Search"
+                                                    SearchMode="Delayed"
+                                                    VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Results"
+                                        Width="1.3*"
+                                        MinWidth="170"
+                                        CanUserSort="True"
+                                        SortMemberPath="SearchResults.Count">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemTemplateSelector="{StaticResource dtSearchResults}"
+                                      MaxDropDownHeight="480"
+                                      ItemsSource="{Binding SearchResults}"
+                                      Tag="{Binding}"
+                                      IsSynchronizedWithCurrentItem="True"
+                                      HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch"
+                                      SelectionChanged="ComboBox_SelectionChanged"
+                                      Style="{StaticResource AppComboBoxStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Title"
+                                        Width="*"
+                                        MinWidth="150"
+                                        CanUserSort="True"
+                                        SortMemberPath="SelectedMovieXML.Title">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding Titles}"
+                                      Tag="{Binding}"
+                                      Text="{Binding Mode=TwoWay, Path=SelectedMovieXML.Title, UpdateSourceTrigger=PropertyChanged}"
+                                      LostFocus="ComboBox_LostFocus"
+                                      IsEditable="True"
+                                      IsSynchronizedWithCurrentItem="True"
+                                      HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch"
+                                      SelectedIndex="0"
+                                      VerticalAlignment="Center"
+                                      Style="{StaticResource AppComboBoxStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Year"
+                                        Width="80"
+                                        CanUserSort="True"
+                                        SortMemberPath="SelectedMovieXML.Year">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Mode=TwoWay, Path=SelectedMovieXML.Year, UpdateSourceTrigger=PropertyChanged}"
+                                     Tag="{Binding}"
+                                     TextChanged="TextBox_TextChanged"
+                                     VerticalAlignment="Center"
+                                     Style="{StaticResource AppTextBoxStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Skip"
+                                        Width="60"
+                                        CanUserSort="True"
+                                        SortMemberPath="Skip">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding Mode=TwoWay, Path=Skip}"
+                                      IsEnabled="{Binding HasSearch}"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Center"
+                                      ToolTip="Exclude this movie when Process is clicked"
+                                      Style="{StaticResource AppCheckBoxStyle}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Needs Attention"
+                                        Width="140"
+                                        CanUserSort="True"
+                                        SortMemberPath="NeedsAttention">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=NeedsAttention}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="1"
+                    Visibility="{Binding CanProcess, Converter={StaticResource boolToVisConverter}}"
+                    Style="{StaticResource AppDialogFooterStyle}">
+            <Button Content="_Process"
+                    Name="btnProcess"
+                    Visibility="{Binding CanProcess, Converter={StaticResource boolToVisConverter}}"
+                    IsDefault="True"
+                    Command="{Binding ProcessCommand}"
+                    ToolTip="Rename/move and save metadata for every movie above that isn't marked Skip, using the selected match for each"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+        </StackPanel>
+
+        <!-- Centred over the grid (it is disabled while loading, so this says why). -->
+        <StackPanel Orientation="Horizontal"
+                    Name="pnlLoading"
+                    Visibility="{Binding IsLoading, Converter={StaticResource boolToVisConverter}}"
+                    Background="{StaticResource AppLoadingOverlayBrush}"
+                    Grid.Row="0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <TextBlock Name="txtLoading"
+                       Text="{Binding LoadingText}"
+                       Foreground="{StaticResource AppForegroundBrush}"
+                       FontWeight="Bold"
+                       FontSize="22"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Left"
+                       Margin="10,0" />
+            <Button Name="btnStop"
+                    Background="{x:Null}"
+                    VerticalAlignment="Center"
+                    Visibility="{Binding CanStop, Converter={StaticResource boolToVisConverter}}"
+                    Command="{Binding StopCommand}"
+                    HorizontalAlignment="Right"
+                    Width="28"
+                    Height="28"
+                    Margin="10,0"
+                    ToolTip="Stop loading search results"
+                    AutomationProperties.Name="Stop loading search results"
+                    Style="{StaticResource AppButtonStyle}">
+                <Button.OpacityMask>
+                    <ImageBrush ImageSource="/MediaScout;component/Resources/Raster/cancel.png" />
+                </Button.OpacityMask>
+                <Image Source="/MediaScout;component/Resources/Raster/cancel.png" />
+            </Button>
+        </StackPanel>
+
+    </Grid>
+</Window>

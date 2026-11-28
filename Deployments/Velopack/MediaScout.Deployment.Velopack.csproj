@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.Build.NoTargets/3.7.0">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+
+    <MediaScoutAppProject>$(MSBuildThisFileDirectory)..\..\MediaScout\MediaScout.csproj</MediaScoutAppProject>
+    <PackPublishDir>$(MSBuildThisFileDirectory)publish</PackPublishDir>
+    <PackReleaseDir>$(MSBuildThisFileDirectory)Releases</PackReleaseDir>
+    <IconPath>$(MSBuildThisFileDirectory)..\..\MediaScout\Resources\Icon\media-scout-icon.ico</IconPath>
+
+    <PackId>MediaScout</PackId>
+    <PackTitle>MediaScout</PackTitle>
+    <!-- Bump alongside <Version> in "MediaScout\MediaScout.csproj" on each release. -->
+    <PackVersion>3.2.7</PackVersion>
+    <MainExe>MediaScout.exe</MainExe>
+    <PackRuntimeIdentifier>win-x64</PackRuntimeIdentifier>
+  </PropertyGroup>
+
+  <Target Name="RestoreVpkTool" BeforeTargets="Build">
+    <Exec Command="dotnet tool restore" WorkingDirectory="$(MSBuildThisFileDirectory)" />
+  </Target>
+
+  <Target Name="PublishMediaScoutApp" AfterTargets="RestoreVpkTool" BeforeTargets="Build">
+    <Exec Command="dotnet publish &quot;$(MediaScoutAppProject)&quot; -c Release -r $(PackRuntimeIdentifier) --self-contained true -p:PublishReadyToRun=true -o &quot;$(PackPublishDir)&quot;" />
+  </Target>
+
+  <Target Name="PackVelopackInstaller" AfterTargets="PublishMediaScoutApp" BeforeTargets="Build">
+    <Exec Command="dotnet vpk pack --packId $(PackId) --packVersion $(PackVersion) --packTitle $(PackTitle) --packDir &quot;$(PackPublishDir)&quot; --mainExe $(MainExe) --icon &quot;$(IconPath)&quot; -o &quot;$(PackReleaseDir)&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)" />
+  </Target>
+
+</Project>

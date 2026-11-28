@@ -1,0 +1,2178 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:Converters="clr-namespace:MediaScout.Converters">
+
+    <!-- Relocated as-is from MainWindow.xaml's former local Window.Resources; keeps its original key
+         name so existing {StaticResource TBackground}/{StaticResource TColor} usages need no edits. -->
+    <SolidColorBrush x:Key="TBackground"
+                     Opacity="0.4"
+                     Color="Black" />
+    <SolidColorBrush x:Key="TColor"
+                     Opacity="1.0"
+                     Color="Transparent" />
+
+    <SolidColorBrush x:Key="AppWindowBackgroundBrush"
+                     Color="Gray" />
+    <SolidColorBrush x:Key="AppForegroundBrush"
+                     Color="White" />
+    <!-- General-purpose muted/secondary text brush - for de-emphasized text sitting alongside
+         AppForegroundBrush-colored text (e.g. an ancestor segment in a breadcrumb trail), as
+         opposed to AppTabItemInactiveForegroundBrush below, which is scoped specifically to
+         inactive TabItem text. -->
+    <SolidColorBrush x:Key="AppSecondaryForegroundBrush"
+                     Color="#FFB4B4B4" />
+    <SolidColorBrush x:Key="AppLoadingForegroundBrush"
+                     Color="WhiteSmoke" />
+    <SolidColorBrush x:Key="AppAccentBrush"
+                     Color="Orange" />
+    <!-- The Pause / Cancel / Cancel All panel shown while an operation runs: a dark amber fill with an accent border. -->
+    <SolidColorBrush x:Key="AppOperationBarBackgroundBrush"
+                     Color="#FF4A3512" />
+    <SolidColorBrush x:Key="AppOperationBarBorderBrush"
+                     Color="Orange" />
+    <SolidColorBrush x:Key="AppTextBoxBackgroundBrush"
+                     Color="DimGray" />
+    <SolidColorBrush x:Key="AppDarkPanelBrush"
+                     Color="#FF303030" />
+    <SolidColorBrush x:Key="AppLoadingOverlayBrush"
+                     Color="#B4171717" />
+    <SolidColorBrush x:Key="AppBlackBrush"
+                     Color="Black" />
+
+    <!-- AvalonDock's own (unthemed) content-area background for docked LayoutAnchorable/
+         LayoutDocument panes - not one of AvalonDockTheme.xaml's own overrides, which only cover
+         AvalonDock's chrome (tab strips, pane headers, splitters), not hosted content. Sampled via
+         pixel-picking a runtime screenshot of the Transcript pane (the one place this is needed -
+         see ZoomSliderUserControl.xaml) rather than guessed, since neither AppDarkPanelBrush (#FF303030) nor
+         AppWindowBackgroundBrush (Gray, #FF808080) matched what's actually there. -->
+    <SolidColorBrush x:Key="AppDockedPaneBackgroundBrush"
+                     Color="#FF4D4D4D" />
+
+    <!-- Used by the Service Authentication settings tab's Test Connection result text - no
+         success/error/warning brush existed anywhere in the theme before this. -->
+    <SolidColorBrush x:Key="AppSuccessBrush"
+                     Color="#FF6CC24A" />
+    <SolidColorBrush x:Key="AppErrorBrush"
+                     Color="#FFE05C5C" />
+
+    <!-- Every Hyperlink in the app (Settings panels, About/Credits dialogs, Change Image/Banner
+         dialogs) previously fell back to WPF's default Hyperlink style, whose Foreground is
+         SystemColors.HotTrackBrush - a dark, desaturated blue designed for a light background, which
+         reads as low-contrast and hard to pick out against this app's dark surfaces (reported live).
+         A bright, distinctly-not-orange blue (orange is AppAccentBrush, already used for Warning
+         severity elsewhere, so reusing it here would read as a warning rather than a link) gives every
+         hyperlink a single, clearly-legible, consistent look without touching each XAML usage. -->
+    <SolidColorBrush x:Key="AppHyperlinkBrush"
+                     Color="#FF5AC8FA" />
+    <SolidColorBrush x:Key="AppHyperlinkHoverBrush"
+                     Color="#FF8FDDFF" />
+
+    <!-- Inactive-tab pair for AppTabItemStyle: lighter than AppDarkPanelBrush (so an unselected
+         TabItem visibly recedes behind the active one, which keeps its own near-black WPF-UI
+         trigger background) and a dimmed, non-white Foreground for the same reason - the active
+         tab stays the crisp white/near-black WPF-UI already renders it as. -->
+    <SolidColorBrush x:Key="AppTabItemInactiveBackgroundBrush"
+                     Color="#FF4A4A4A" />
+    <SolidColorBrush x:Key="AppTabItemInactiveForegroundBrush"
+                     Color="#FFB4B4B4" />
+
+    <!-- Matches WPF-UI's dark-theme MenuItem text color (sampled from the rendered image
+         context menus, which pick it up from Wpf.Ui's ControlsDictionary) so the main
+         File/Tools/Help menu reads consistently with them. -->
+    <SolidColorBrush x:Key="AppMenuForegroundBrush"
+                     Color="#FFE6E6E6" />
+
+    <!-- WPF-UI's dark theme sets MenuBarItemBackgroundSelected/Pressed (the hover/highlighted and
+         pressed backgrounds shared by every MenuItem role - top-level menu, dropdown submenu, and
+         the right-click ContextMenus on the Movies/TV Shows listings) to ~6%/~4%-opacity white
+         (#0FFFFFFF/#0AFFFFFF), which is nearly invisible against the app's own dark surfaces. These
+         keyed overrides replace those two so a highlighted MenuItem is actually visible; they must be
+         merged after ui:ThemesDictionary/ui:ControlsDictionary (see MediaScoutApp.xaml) to win. -->
+    <SolidColorBrush x:Key="MenuBarItemBackgroundSelected"
+                     Color="White"
+                     Opacity="0.25" />
+
+    <!-- WPF-UI's implicit ToolTip style sets Setter Property="TextAlignment" Value="Justify" on the
+         ToolTip control itself. TextAlignment is an inherited property, so that one Setter cascades
+         down through EffectThicknessDecorator/Border/ContentPresenter to whatever TextBlock actually
+         renders the content - both the implicit TextBlock WPF auto-generates for a plain string
+         Content (e.g. every ToolTip="{Binding FilePath}" in MainWindow.xaml's episode/movie gallery
+         DataTemplates) and any TextBlock supplied explicitly as Content, since neither sets its own
+         local TextAlignment to override the inherited value. Combined with the style's MaxWidth="260"
+         forcing long file paths to wrap, Justify stretches the inter-word spacing on every wrapped
+         line to fill that fixed width, producing the oversized gaps between words seen in a tooltip
+         over a long path. Confirmed via runtime reflection (see project_wpfui_theme_override_pattern
+         memory's technique) walking a live ToolTip's visual tree - TextAlignment read back as
+         "Justify" at every level even with no local value set anywhere. Implicit (no x:Key, unlike
+         the keyed MenuBarItem/Menu/MenuItem overrides above) since ToolTip has no shared-visual-role
+         concern the way MenuItem does - every ToolTip in the app should read left-aligned, not
+         justified. -->
+    <Style TargetType="{x:Type ToolTip}"
+           BasedOn="{StaticResource {x:Type ToolTip}}">
+        <Setter Property="Block.TextAlignment"
+                Value="Left" />
+    </Style>
+
+    <!-- Implicit (no x:Key) so every Hyperlink in the app - inline in a TextBlock (Settings panels'
+         "Setup guide"/"Full list of language codes" links) or standalone (About/Credits/Change Image
+         dialogs' RequestNavigate links) - picks this up automatically with no per-usage Style
+         reference needed, same rationale as the implicit ToolTip style above. -->
+    <Style TargetType="{x:Type Hyperlink}">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppHyperlinkBrush}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Foreground"
+                        Value="{StaticResource AppHyperlinkHoverBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The border of a disabled button: a step lighter than the dark button face, so it reads as dimmed, not removed. -->
+    <SolidColorBrush x:Key="AppDisabledButtonBorderBrush"
+                     Color="#FF4A4A4A" />
+
+    <Color x:Key="AppBevelHighlightColor">#FFB4B4B4</Color>
+    <Color x:Key="AppBevelShadowColor">#FF141414</Color>
+
+    <LinearGradientBrush x:Key="AppBevelBorderBrush"
+                         StartPoint="0,0"
+                         EndPoint="1,1">
+        <GradientStop Color="{StaticResource AppBevelHighlightColor}"
+                      Offset="0" />
+        <GradientStop Color="{StaticResource AppBevelShadowColor}"
+                      Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- WPF-UI's ControlsDictionary restyles plain Button implicitly, but its Fluent disabled-state
+         look assumes WPF-UI's own near-black surface and renders almost invisibly against this app's
+         actual backgrounds (flat Gray windows, white content canvases). Explicit + keyed (not
+         BasedOn/implicit) so it isn't lost to merge order, and applied per-Button across the app. -->
+    <!-- FontSize/Padding: WPF-UI's default Control FontSize is 14, whose line height (~18.6px) plus
+         the original Padding="12,4" (8px vertical) needs ~26.6px - taller than several fixed-Height
+         buttons carried over from the pre-Fluent layout (22-24px, e.g. SelectResultDialog's
+         Select/Cancel, SettingsDialog's per-tab "Set ... Folders" buttons), which
+         clipped the label's ascenders/descenders. FontSize=12 (16px line height) + Padding="12,2"
+         (4px vertical) fits comfortably within all of them without resizing any button. -->
+    <Style x:Key="AppButtonStyle"
+           TargetType="Button">
+        <Setter Property="Background"
+                Value="{StaticResource AppDarkPanelBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Padding"
+                Value="12,2" />
+        <Setter Property="FontSize"
+                Value="12" />
+        <!-- This style has no BasedOn, so the button is drawn with WPF's classic (Aero2) template, whose state colours are
+             hard-coded on named parts: a light grey disabled box (#F4F4F4, text #838383) that no style trigger can override.
+             That looked wrong on this app's dark buttons, so the template is spelled out here with the same structure and the
+             same enabled and default-button colours as before. The disabled state keeps the button's own dark Background, with a
+             muted border and the muted text colour the trigger below sets. Hover and pressed are a darker blue so the white
+             text stays readable (they used to be pale blue, which left white text on a near-white box). -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter x:Name="contentPresenter"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Focusable="False"
+                                          RecognizesAccessKey="True"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDefaulted"
+                                 Value="True">
+                            <Setter TargetName="border"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver"
+                                           Value="True" />
+                                <Condition Property="IsEnabled"
+                                           Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="border"
+                                    Property="Background"
+                                    Value="#FF3A5F80" />
+                            <Setter TargetName="border"
+                                    Property="BorderBrush"
+                                    Value="#FF7FB8E6" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsPressed"
+                                           Value="True" />
+                                <Condition Property="IsEnabled"
+                                           Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="border"
+                                    Property="Background"
+                                    Value="#FF24455F" />
+                            <Setter TargetName="border"
+                                    Property="BorderBrush"
+                                    Value="#FF4F8FC4" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter TargetName="border"
+                                    Property="BorderBrush"
+                                    Value="{StaticResource AppDisabledButtonBorderBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled"
+                     Value="False">
+                <Setter Property="Foreground"
+                        Value="{StaticResource AppWindowBackgroundBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The Transcript panel's Errors/Warnings/Messages filter buttons (TranscriptPanel.xaml) -
+         the app's first ToggleButton style. BasedOn the implicit ToggleButton (same approach
+         AppCheckBoxStyle takes for CheckBox) so WPF-UI's own hover/pressed template comes along for
+         free; only the checked-state dimming below is new. Severity color lives on each button's own
+         icon TextBlock (AppTranscriptErrorIconStyle etc., AppErrorBrush/AppAccentBrush/
+         AppForegroundBrush), not on this shared style, so one style serves all three buttons. Margin
+         gives uniform spacing between all three (now visually-identical) siblings now that the
+         Previous/Next Error buttons that used to follow them have been removed. -->
+    <Style x:Key="AppSeverityFilterToggleButtonStyle"
+           TargetType="ToggleButton"
+           BasedOn="{StaticResource {x:Type ToggleButton}}">
+        <Setter Property="Background"
+                Value="{StaticResource AppDarkPanelBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Padding"
+                Value="8,3" />
+        <Setter Property="FontSize"
+                Value="12" />
+        <Setter Property="Margin"
+                Value="4,0,0,0" />
+        <Style.Triggers>
+            <!-- Unchecked = "this severity is currently hidden from the grid" - dimmed rather than a
+                 second color scheme, so it stays a variant of the app's one existing button look. -->
+            <Trigger Property="IsChecked"
+                     Value="False">
+                <Setter Property="Opacity"
+                        Value="0.55" />
+            </Trigger>
+            <Trigger Property="IsEnabled"
+                     Value="False">
+                <Setter Property="Foreground"
+                        Value="{StaticResource AppWindowBackgroundBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Toolbar row hosting the Transcript panel's severity filter buttons (TranscriptPanel.xaml). -->
+    <Style x:Key="AppTranscriptToolbarStyle"
+           TargetType="StackPanel">
+        <Setter Property="Orientation"
+                Value="Horizontal" />
+        <Setter Property="Margin"
+                Value="4,4,4,2" />
+        <Setter Property="Background"
+                Value="{StaticResource AppDockedPaneBackgroundBrush}" />
+    </Style>
+
+    <!-- Shared glyph properties for the Transcript panel's severity icons - Segoe Fluent Icons/Segoe
+         MDL2 Assets codepoints via a plain TextBlock rather than WPF-UI's ui:SymbolIcon, since
+         SymbolIcon's rendered glyph color didn't respond to either Foreground or TextElement.Foreground
+         when tried live (confirmed via screenshot: all three rendered identically white regardless of
+         the brush set). Each severity style below only needs to add Text + Foreground. -->
+    <Style x:Key="AppTranscriptSeverityIconBaseStyle"
+           TargetType="TextBlock">
+        <Setter Property="FontFamily"
+                Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+        <Setter Property="FontSize"
+                Value="14" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Setter Property="Margin"
+                Value="0,0,4,0" />
+    </Style>
+
+    <!-- Naming Overrides badge shown after a TV show / movie in the list (DataContext = TVShow/Movie,
+         whose OverrideStatus drives it). Hidden when the title has no overrides; accent-coloured when they are
+         active; error-coloured with a warning glyph when a sidecar exists but is ignored because the
+         title is now matched to a different series/movie. -->
+    <Style x:Key="AppOverrideBadgeStyle"
+           TargetType="TextBlock"
+           BasedOn="{StaticResource AppTranscriptSeverityIconBaseStyle}">
+        <Setter Property="Visibility"
+                Value="Collapsed" />
+        <Setter Property="Margin"
+                Value="0,0,6,0" />
+        <Setter Property="Text"
+                Value="&#xE713;" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppAccentBrush}" />
+        <Setter Property="ToolTip"
+                Value="This title has its own naming formats (right-click &gt; Naming Overrides...)" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding OverrideStatus}"
+                         Value="Active">
+                <Setter Property="Visibility"
+                        Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding OverrideStatus}"
+                         Value="InactiveDifferentMatch">
+                <Setter Property="Visibility"
+                        Value="Visible" />
+                <Setter Property="Text"
+                        Value="&#xE7BA;" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource AppErrorBrush}" />
+                <Setter Property="ToolTip"
+                        Value="Naming overrides are ignored: they were saved for a different series/movie than this title is now matched to (right-click &gt; Naming Overrides...)" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The session badges after a movie / TV show (Controls/SessionBadgeStrip) are one set: the same disc, a white glyph,
+         and one colour per kind. The five fills share one brightness (relative luminance about 0.15, so the white glyph
+         has about 5:1 contrast on each) and differ only in hue, so no badge shouts louder than the others and each still
+         reads on the white list, the blue selection and a dark background. The code sets each disc's Background. -->
+    <SolidColorBrush x:Key="AppSessionBadgeProcessedBrush"
+                     Color="#FF2E7D32" />
+    <SolidColorBrush x:Key="AppSessionBadgeFetchedBrush"
+                     Color="#FF1A6BC9" />
+    <SolidColorBrush x:Key="AppSessionBadgeStrippedBrush"
+                     Color="#FFC2410C" />
+    <SolidColorBrush x:Key="AppSessionBadgeArtworkBrush"
+                     Color="#FF9A44C2" />
+    <SolidColorBrush x:Key="AppSessionBadgeSubtitlesBrush"
+                     Color="#FF00796B" />
+    <Style x:Key="AppSessionBadgeStyle"
+           TargetType="Border">
+        <Setter Property="Width"
+                Value="20" />
+        <Setter Property="Height"
+                Value="20" />
+        <Setter Property="CornerRadius"
+                Value="10" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <!-- A faint light ring inside the edge gives every disc the same finished rim. -->
+        <Setter Property="BorderBrush"
+                Value="#40FFFFFF" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Setter Property="Margin"
+                Value="0,0,3,0" />
+    </Style>
+    <Style x:Key="AppSessionBadgeIconStyle"
+           TargetType="TextBlock"
+           BasedOn="{StaticResource AppTranscriptSeverityIconBaseStyle}">
+        <!-- One em-square line (LineHeight = FontSize, BlockLineHeight) so every glyph is centred on the disc the same way,
+             instead of sitting low on the font's descent; 11 keeps the boxed glyphs (bin, picture, CC) clear of the rim. -->
+        <Setter Property="FontSize"
+                Value="11" />
+        <Setter Property="LineHeight"
+                Value="11" />
+        <Setter Property="LineStackingStrategy"
+                Value="BlockLineHeight" />
+        <Setter Property="Margin"
+                Value="0" />
+        <Setter Property="Foreground"
+                Value="White" />
+        <Setter Property="HorizontalAlignment"
+                Value="Center" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
+
+    <Style x:Key="AppTranscriptErrorIconStyle"
+           TargetType="TextBlock"
+           BasedOn="{StaticResource AppTranscriptSeverityIconBaseStyle}">
+        <Setter Property="Text"
+                Value="&#xE783;" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppErrorBrush}" />
+    </Style>
+
+    <Style x:Key="AppTranscriptWarningIconStyle"
+           TargetType="TextBlock"
+           BasedOn="{StaticResource AppTranscriptSeverityIconBaseStyle}">
+        <Setter Property="Text"
+                Value="&#xE7BA;" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppAccentBrush}" />
+    </Style>
+
+    <Style x:Key="AppTranscriptMessageIconStyle"
+           TargetType="TextBlock"
+           BasedOn="{StaticResource AppTranscriptSeverityIconBaseStyle}">
+        <Setter Property="Text"
+                Value="&#xE946;" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+    </Style>
+
+    <!-- The count+label text next to each severity icon (e.g. "3 Errors") - just vertical centering,
+         the actual count/label content is per-button data (Run elements) so it stays inline. -->
+    <Style x:Key="AppTranscriptFilterCountLabelStyle"
+           TargetType="TextBlock">
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
+
+    <!-- The Transcript grid's own Severity column (TranscriptPanel.xaml) - same base/glyphs/colors as
+         the three toolbar filter icons above, picked per-row via DataTrigger on TranscriptEntry.Severity
+         instead of three separately-bound styles, since a DataGridTemplateColumn cell only has one
+         TextBlock to style. No trailing Margin here (unlike the base style's toolbar use, where an
+         icon always sits next to label text) - a lone icon fills its own cell. -->
+    <Style x:Key="AppTranscriptSeverityCellIconStyle"
+           TargetType="TextBlock"
+           BasedOn="{StaticResource AppTranscriptSeverityIconBaseStyle}">
+        <Setter Property="Margin"
+                Value="0" />
+        <Setter Property="HorizontalAlignment"
+                Value="Center" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Severity}"
+                         Value="Error">
+                <Setter Property="Text"
+                        Value="&#xE783;" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource AppErrorBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Severity}"
+                         Value="Warning">
+                <Setter Property="Text"
+                        Value="&#xE7BA;" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource AppAccentBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Severity}"
+                         Value="Message">
+                <Setter Property="Text"
+                        Value="&#xE946;" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource AppForegroundBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The Transcript grid's Type column (TranscriptPanel.xaml) - icon-only like
+         AppTranscriptSeverityCellIconStyle above, but reuses the app's existing movies.ico/tv-show.ico
+         "glossy orb" icon set (the same files MainWindow.xaml's tab headers and the taskbar JumpList
+         use - see MediaScoutApp.cs) instead of a font glyph, so Movie/TV Show iconography matches
+         everywhere it appears rather than introducing a second, inconsistent icon style. Width/Height
+         match AppTranscriptSeverityIconBaseStyle's FontSize="14" so both icon columns render at the
+         same size. TranscriptMediaType.None (generic/startup messages) matches no trigger, so Source
+         stays unset and the cell renders blank - same blanking MediaTypeDisplayConverter used to
+         provide, now removed since this style makes it unnecessary. -->
+    <Style x:Key="AppTranscriptMediaTypeCellIconStyle"
+           TargetType="Image">
+        <Setter Property="Width"
+                Value="14" />
+        <Setter Property="Height"
+                Value="14" />
+        <Setter Property="Stretch"
+                Value="Uniform" />
+        <Setter Property="HorizontalAlignment"
+                Value="Center" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Context.MediaType}"
+                         Value="Movie">
+                <Setter Property="Source"
+                        Value="/MediaScout;component/Resources/Icon/movies.ico" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Context.MediaType}"
+                         Value="TVShow">
+                <Setter Property="Source"
+                        Value="/MediaScout;component/Resources/Icon/tv-show.ico" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Subtle gridline color for the Transcript grid - reuses AppSecondaryForegroundBrush's own
+         color (#FFB4B4B4, the app's existing muted/secondary tone) at low opacity rather than
+         introducing an unrelated hue, so the lines read as a faint structural hint against
+         AppDockedPaneBackgroundBrush (#FF4D4D4D) instead of a harsh, high-contrast rule. -->
+    <SolidColorBrush x:Key="AppTranscriptGridLineBrush"
+                     Color="#FFB4B4B4"
+                     Opacity="0.18" />
+
+    <!-- The recipe every data grid shares: a read-only grid with a faint rule between rows and columns, no outer border, no add/delete/
+         reorder, whole-row selection. The look of the Episodes Details grid. What differs per surface (text and background colour, the
+         grid-line brush, the row header) is set in the style built on this one: AppLightDataGridStyle (Details views on the white
+         canvas), AppTranscriptDataGridStyle (the dark Transcript pane) and AppDialogDataGridStyle (grids in dialogs). A grid with none of
+         them shows no lines, and DialogAndPanelUiTests fails on one. -->
+    <Style x:Key="AppGridBaseStyle"
+           TargetType="DataGrid"
+           BasedOn="{StaticResource {x:Type DataGrid}}">
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="AutoGenerateColumns"
+                Value="False" />
+        <Setter Property="IsReadOnly"
+                Value="True" />
+        <Setter Property="GridLinesVisibility"
+                Value="All" />
+        <Setter Property="CanUserAddRows"
+                Value="False" />
+        <Setter Property="CanUserDeleteRows"
+                Value="False" />
+        <Setter Property="CanUserReorderColumns"
+                Value="False" />
+        <Setter Property="CanUserResizeRows"
+                Value="False" />
+        <Setter Property="SelectionUnit"
+                Value="FullRow" />
+    </Style>
+
+    <!-- The Transcript panel's DataGrid (TranscriptPanel.xaml) - every constant visual/behavioral
+         configuration value for that one grid, x:Key-scoped so none of it leaks onto
+         ProcessAllMoviesDialog.xaml's unrelated dgMovies. FontFamily/FontSize bind to MainWindow's
+         own properties (RelativeSource AncestorType=Window) so Settings > Transcript font size still
+         live-resizes the grid - a Setter.Value can hold a Binding the same as any local property can. -->
+    <Style x:Key="AppTranscriptDataGridStyle"
+           TargetType="DataGrid"
+           BasedOn="{StaticResource AppGridBaseStyle}">
+        <Setter Property="Background"
+                Value="{StaticResource AppDockedPaneBackgroundBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="HeadersVisibility"
+                Value="All" />
+        <Setter Property="HorizontalGridLinesBrush"
+                Value="{StaticResource AppTranscriptGridLineBrush}" />
+        <Setter Property="VerticalGridLinesBrush"
+                Value="{StaticResource AppTranscriptGridLineBrush}" />
+        <Setter Property="SelectionMode"
+                Value="Single" />
+        <Setter Property="EnableRowVirtualization"
+                Value="True" />
+        <Setter Property="FontFamily"
+                Value="{Binding FontFamily, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <Setter Property="FontSize"
+                Value="{Binding AppFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+        <!-- Just wide enough for the current-row arrow glyph the RowHeader draws natively - this is
+             a plain double (unlike DataGridColumn.Width, RowHeaderWidth has no SizeToCells option),
+             so a small fixed value stands in for it. -->
+        <Setter Property="RowHeaderWidth"
+                Value="16" />
+        <!-- The Text column (TranscriptPanel.xaml) is Width="Auto" so long, unwrapped lines can
+             overflow the viewport instead of clipping - this scrollbar is what lets that overflow
+             actually be reached. -->
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
+                Value="Auto" />
+    </Style>
+
+    <!-- Tightened row/cell padding for the Transcript grid - WPF-UI's ambient Fluent DataGridCell/
+         DataGridRow styling is generously padded for general touch-friendly use, which reads as too
+         airy for a dense log view. Unlike Button/CheckBox/ToggleButton, WPF-UI does NOT register
+         DataGridCell/DataGridRow as implicit (type-keyed) styles - confirmed by reflecting over its
+         packaged Controls/DataGrid/DataGrid.xaml resource dictionary, which only exposes them under
+         the explicit string keys DefaultDataGridCellStyle/DefaultDataGridRowStyle (BasedOn
+         "{StaticResource {x:Type DataGridCell}}" silently falls back to WPF's own plain default
+         style instead - confirmed live: white row background, invisible text). BasedOn those exact
+         keys so the Fluent template/visual states carry over, only padding/height shrink. Reflecting
+         over the actual Setters confirmed the real height drivers to override: DefaultDataGridCellStyle
+         sets Padding="6,0,6,0" AND MinHeight="32" (the 32 dominates regardless of Padding - this is
+         why overriding Padding alone didn't visibly tighten anything the first time this was tried),
+         and DefaultDataGridRowStyle separately adds its own Margin="0,2,0,2" and Padding="4,4,4,4" on
+         top of that - all four of these (cell Padding/MinHeight, row Margin/Padding) need overriding
+         together to actually shrink the row. -->
+    <Style x:Key="AppTranscriptGridCellStyle"
+           TargetType="DataGridCell"
+           BasedOn="{StaticResource DefaultDataGridCellStyle}">
+        <Setter Property="Padding"
+                Value="6,2" />
+        <Setter Property="MinHeight"
+                Value="0" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+    </Style>
+
+    <Style x:Key="AppTranscriptGridRowStyle"
+           TargetType="DataGridRow"
+           BasedOn="{StaticResource DefaultDataGridRowStyle}">
+        <Setter Property="Margin"
+                Value="0" />
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="MinHeight"
+                Value="0" />
+    </Style>
+
+    <!-- Same "explicit key, not implicit type" WPF-UI quirk as DataGridCell/DataGridRow/
+         DataGridColumnHeader above (confirmed via the same DLL-string-grep technique) -
+         DefaultDataGridRowHeaderStyle is the real key. Tightened to match
+         AppTranscriptGridCellStyle/AppTranscriptGridRowStyle's dense row height; the row header's
+         own template already draws the current-row arrow glyph, so nothing else needs adding here. -->
+    <Style x:Key="AppTranscriptGridRowHeaderStyle"
+           TargetType="DataGridRowHeader"
+           BasedOn="{StaticResource DefaultDataGridRowHeaderStyle}">
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="MinHeight"
+                Value="0" />
+    </Style>
+
+    <!-- The Text column's cell content (TranscriptPanel.xaml) - Text/Margin stay inline there since
+         both are per-row data (the row's message text and its Level-driven indent), not constants. -->
+    <Style x:Key="AppTranscriptGridTextCellStyle"
+           TargetType="TextBlock">
+        <Setter Property="TextWrapping"
+                Value="NoWrap" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
+
+    <!-- Subtle gridline color for the Movie Files/Seasons/Episodes Details grids - same "reuse an
+         existing brush's color at low opacity" pattern as AppTranscriptGridLineBrush, but tuned for
+         the white/transparent Detail-grid canvas (AppLightDataGridStyle's own Background) instead of
+         AppDockedPaneBackgroundBrush's mid-gray. -->
+    <SolidColorBrush x:Key="AppLightGridLineBrush"
+                     Color="Black"
+                     Opacity="0.15" />
+
+    <!-- Plain read-only DataGrid for the Movie Files/Seasons/Episodes Details view (MovieFilePanel.xaml/
+         TVShowSeasonsPanel.xaml/TVShowEpisodesPanel.xaml) - same "explicit key, not implicit type"
+         WPF-UI quirk documented on AppTranscriptGridCellStyle above (BasedOn "{StaticResource
+         {x:Type DataGridCell}}"/"{x:Type DataGridRow}" silently falls back to WPF's own plain default
+         style - confirmed live again here: white row background, invisible text), so CellStyle/
+         RowStyle/ColumnHeaderStyle below are mandatory, not optional polish. Named "Light" rather than
+         reusing the Transcript styles because these three galleries sit on the white detail canvas
+         (see AppBreadcrumbHeadingStyle's comment on the same panels), not the app's usual dark
+         chrome - Foreground is AppBlackBrush here, the opposite of AppTranscriptDataGridStyle's
+         AppForegroundBrush (white). HeadersVisibility="All" (matching AppTranscriptDataGridStyle) turns
+         on the row header purely for its built-in current-row arrow glyph - see
+         AppLightDataGridRowHeaderStyle below for the matching Fluent row-header style this now needs.
+         GridLinesVisibility/RowHeaderWidth also mirror AppTranscriptDataGridStyle, reusing the same
+         DataGridColumnChooserBehavior column-hiding/width-locking feature Transcript already has. -->
+    <Style x:Key="AppLightDataGridStyle"
+           TargetType="DataGrid"
+           BasedOn="{StaticResource AppGridBaseStyle}">
+        <Setter Property="Background"
+                Value="{StaticResource TColor}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppBlackBrush}" />
+        <Setter Property="HeadersVisibility"
+                Value="All" />
+        <Setter Property="RowHeaderWidth"
+                Value="16" />
+        <Setter Property="HorizontalGridLinesBrush"
+                Value="{StaticResource AppLightGridLineBrush}" />
+        <Setter Property="VerticalGridLinesBrush"
+                Value="{StaticResource AppLightGridLineBrush}" />
+        <Setter Property="SelectionMode"
+                Value="Extended" />
+        <Setter Property="EnableRowVirtualization"
+                Value="True" />
+        <!-- Every column in these three grids is Width="Auto" (see MovieFilePanel.xaml's dgMovieFilesDetails
+             comment), so a wide/many-column set - or the column chooser re-showing hidden ones - can
+             exceed the panel's width. Same fix as AppTranscriptDataGridStyle's own HorizontalScrollBarVisibility
+             setter: without it the overflow just clips silently instead of becoming reachable. -->
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
+                Value="Auto" />
+    </Style>
+
+    <!-- Fluent row-header style for the Details grids' now-visible row header (HeadersVisibility="All"
+         above) - same "explicit key, not implicit type" WPF-UI quirk, and the same density tweak as
+         AppTranscriptGridRowHeaderStyle (the row header's own template already draws the current-row
+         arrow glyph, so nothing else needs adding here). -->
+    <Style x:Key="AppLightDataGridRowHeaderStyle"
+           TargetType="DataGridRowHeader"
+           BasedOn="{StaticResource DefaultDataGridRowHeaderStyle}">
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="MinHeight"
+                Value="0" />
+    </Style>
+
+    <Style x:Key="AppLightDataGridCellStyle"
+           TargetType="DataGridCell"
+           BasedOn="{StaticResource DefaultDataGridCellStyle}">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppBlackBrush}" />
+    </Style>
+
+    <Style x:Key="AppLightDataGridRowStyle"
+           TargetType="DataGridRow"
+           BasedOn="{StaticResource DefaultDataGridRowStyle}">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppBlackBrush}" />
+    </Style>
+
+    <Style x:Key="AppLightDataGridColumnHeaderStyle"
+           TargetType="DataGridColumnHeader"
+           BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppBlackBrush}" />
+    </Style>
+
+    <!-- Grids inside dialogs (Manage Subtitles, Select Subtitle, Process All Movies): the same faint rules as the Details grids, on the
+         dialog's own grey, with white text, column headers only and one row selected at a time. -->
+    <Style x:Key="AppDialogDataGridStyle"
+           TargetType="DataGrid"
+           BasedOn="{StaticResource AppGridBaseStyle}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="HeadersVisibility"
+                Value="Column" />
+        <Setter Property="HorizontalGridLinesBrush"
+                Value="{StaticResource AppLightGridLineBrush}" />
+        <Setter Property="VerticalGridLinesBrush"
+                Value="{StaticResource AppLightGridLineBrush}" />
+        <Setter Property="SelectionMode"
+                Value="Single" />
+        <!-- The columns are sized to the dialog, so a hairline of overflow (a 2px outlined row) must not bring up a scrollbar. -->
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
+                Value="Disabled" />
+    </Style>
+
+    <!-- Vector back-arrow glyph (Material Design "arrow-left", 24x24 viewBox) - standard glyph, not
+         app-specific art, matching how SearchGlyphGeometry/ClearGlyphGeometry (Generic.xaml) were
+         sourced. Replaces the old Resources/backbutton.png (a small raster "arrow inside a blue
+         circle" icon) used by btnMovieFileBack/btnSeasonBack/btnEpisodesBack. -->
+    <Geometry x:Key="BackArrowGeometry">M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z</Geometry>
+
+    <!-- Black, not White (unlike AppIconButtonHoverBrush's siblings MenuBarItemBackgroundSelected/
+         Pressed) - btnMovieFileBack/btnSeasonBack/btnEpisodesBack all sit on the plain white detail
+         canvas (same "default black-on-white look" as the Title/Description text next to them - see
+         AppRatingLabelStyle's comment), not the app's dark chrome, so a white tint here would be as
+         invisible as the white glyph fix below addresses. Confirmed live: an earlier White-based
+         version of this brush rendered a completely invisible hover highlight for exactly this reason. -->
+    <SolidColorBrush x:Key="AppIconButtonHoverBrush"
+                     Color="Black"
+                     Opacity="0.08" />
+
+    <!-- Dedicated to AppBackButtonStyle below, not shared with AppIconButtonHoverBrush/
+         PressedBrush above (GalleryViewModeSwitcher.xaml also uses those two, so changing their
+         opacity would affect an unrelated control). The back button's circular hit area was
+         invisible at rest against the white detail canvas - Transparent showed nothing until
+         hovered - so it now gets a visible resting background too, one step lighter than the
+         arrow glyph's solid black Foreground; Hover/Pressed step progressively darker from there. -->
+    <SolidColorBrush x:Key="AppBackButtonRestBrush"
+                     Color="Black"
+                     Opacity="0.15" />
+    <SolidColorBrush x:Key="AppBackButtonHoverBrush"
+                     Color="Black"
+                     Opacity="0.25" />
+    <SolidColorBrush x:Key="AppBackButtonPressedBrush"
+                     Color="Black"
+                     Opacity="0.35" />
+
+    <!-- backbutton.png used to be both the Button's Content Image AND its OpacityMask (masking the
+         button's own rendered pixels to the icon's alpha shape). ImageBrush defaults to
+         Stretch="Fill" though, and all three back buttons sat, unconstrained, in a Grid cell shared
+         with a much taller sibling (the description TextBox in the same row) - so the Button
+         stretched to fill that whole tall cell, and the mask's circular shape distorted into the
+         oversized oval hover highlight this fixes. Giving the button a fixed size (28x28, matching
+         CornerRadius="14" on the hover Border below - an exact circle at that size) instead of
+         letting it stretch is what keeps the highlight correctly proportioned. Self-contained
+         ControlTemplate draws the glyph directly and ignores Button.Content entirely, so each usage
+         site is a single, content-less Button declaration - nothing to keep in sync per-instance. -->
+    <Style x:Key="AppBackButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource AppButtonStyle}">
+        <Setter Property="Width"
+                Value="28" />
+        <Setter Property="Height"
+                Value="28" />
+        <Setter Property="HorizontalAlignment"
+                Value="Left" />
+        <!-- Center, not Top - the button now shares row 0 with the breadcrumb text (see
+             MovieFilePanel.xaml/TVShowSeasonsPanel.xaml/TVShowEpisodesPanel.xaml's nested-Grid
+             comment), whose own style is vertically centered, so Top pinned the circle noticeably
+             above the text's midline. -->
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <!-- Right margin only - the button's own Auto-width nested-Grid column already gets its left
+             gap "for free" from the outer grid's left-margin column, so a matching right margin here
+             is what actually creates a symmetrical gap before the breadcrumb text starts (previously
+             0 - the text butted straight up against the circle) and keeps the circle centered
+             between its two flanking gaps rather than left-hugging them. -->
+        <Setter Property="Margin"
+                Value="0,0,12,0" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="Cursor"
+                Value="Hand" />
+        <!-- AppButtonStyle's own Foreground Setter (AppForegroundBrush, White) is for buttons on the
+             app's dark chrome - overridden here to AppBlackBrush since these back buttons sit on the
+             white detail canvas instead (same reasoning as AppIconButtonHoverBrush above). The
+             IsEnabled=False trigger inherited from AppButtonStyle still applies on top of this. -->
+        <Setter Property="Foreground"
+                Value="{StaticResource AppBlackBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="HoverBorder"
+                            Background="{StaticResource AppBackButtonRestBrush}"
+                            CornerRadius="14">
+                        <Path Width="14"
+                              Height="14"
+                              Stretch="Uniform"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Fill="{TemplateBinding Foreground}"
+                              Data="{StaticResource BackArrowGeometry}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="HoverBorder"
+                                    Property="Background"
+                                    Value="{StaticResource AppBackButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed"
+                                 Value="True">
+                            <Setter TargetName="HoverBorder"
+                                    Property="Background"
+                                    Value="{StaticResource AppBackButtonPressedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Shared "wrap items, no horizontal scroll" recipe for image/poster/banner grids and item
+         lists (MainWindow's movie file/season/episode lists; the poster/backdrop/banner pickers
+         in ChangeImageDialog, ChangePersonImageDialog, ChangeTVBannerDialog) - previously hand-copied
+         into each of those files with small inconsistencies. Renamed from the old generic "ItemsList"
+         (broke the App*Style convention every other shared style follows, and its WrapPanel
+         ItemsPanel only makes sense for these image-gallery grids, not a plain vertical list - a
+         confusable name that invited misuse; see AppListBoxStyle for plain vertical lists instead).
+         Background/BorderThickness folded in here from what ChangeImageDialog/ChangePersonImageDialog
+         previously duplicated locally on top of this style (now removed there) and what
+         ChangeTVBannerDialog's single gallery ListBox was missing (added there) - TColor is a real,
+         intentionally fully-transparent brush (not a naming mistake) appropriate here since these
+         galleries sit directly over the window's own background. -->
+    <Style x:Key="AppImageGalleryListStyle"
+           TargetType="{x:Type ListBox}">
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <WrapPanel HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
+                Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility"
+                Value="Auto" />
+        <Setter Property="Background"
+                Value="{StaticResource TColor}" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <!-- Without this, ListBoxItem falls through to WPF-UI 4.3.0's own compiled implicit style,
+             whose Selected-state visual is a large filled highlight block painted via a TargetName'd
+             internal template part (not reachable by a plain Setter/Trigger - see the investigative
+             comment on AppListBoxItemStyle's own selection handling below). This gives every gallery
+             using this style (movie file/season/episode tiles, plus the poster/backdrop/banner
+             pickers) a slim outline instead - a 2px accent-colored border with no fill, so the
+             selection reads clearly without dominating a small thumbnail tile. -->
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="{x:Type ListBoxItem}"
+                       BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <Setter Property="Background"
+                            Value="Transparent" />
+                    <Setter Property="Padding"
+                            Value="0" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                <Border x:Name="TileBorder"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{StaticResource AppAccentBrush}"
+                                        BorderThickness="0"
+                                        SnapsToDevicePixels="True">
+                                    <ContentPresenter />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected"
+                                             Value="True">
+                                        <Setter TargetName="TileBorder"
+                                                Property="BorderThickness"
+                                                Value="2" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- WPF-UI's dark theme TabItem style only sets Background/Foreground via a ControlTemplate
+         trigger for IsSelected="True" (DynamicResource TabViewItemHeaderBackgroundSelected /
+         TabViewItemForegroundSelected) - the unselected/default state has no Setter for either at
+         all (confirmed via runtime reflection AND a live pixel-sampled screenshot: unselected tabs
+         render with a fully transparent background and no visible text, wherever they land -
+         verified inside an AvalonDock LayoutDocument pane in this app, but reproduced identically
+         outside one too, so this is a plain WPF-UI gap, not an AvalonDock style-shadowing issue).
+         A `BasedOn` fix (adding Background/Foreground Setters on top of
+         WPF-UI's own template) got active/inactive contrast working, but its pills were a fixed
+         36px tall regardless of Padding/FontSize (confirmed via runtime reflection: the template's
+         inner Border has a hardcoded Padding baked into its XAML, not bound via TemplateBinding to
+         Control.Padding at all - so no Style Setter could ever shrink it). Replaced with a fully
+         self-contained ControlTemplate instead of BasedOn, so Padding actually drives the pill's
+         size (confirmed: 36px -> 22px for the same header text) - this also means active/inactive
+         colors are now our own brushes throughout, no longer dependent on WPF-UI's undocumented
+         DynamicResource keys for the selected state either. Applied explicitly
+         (Style="{StaticResource AppTabItemStyle}") per TabItem rather than as an app-wide implicit
+         override, to avoid any risk of also restyling AvalonDock's own document-tab chrome
+         (Movies/TV Shows/Transcript headers).
+
+         Active/inactive contrast (see [[project_wpfui_theme_override_pattern]] memory): unselected
+         uses AppTabItemInactiveBackgroundBrush/ForegroundBrush (a lighter gray pill, dimmed text) so
+         it visibly recedes; the IsSelected trigger swaps to AppDarkPanelBrush/AppForegroundBrush
+         (near-black pill, white text) so the active tab clearly pops - the standard way UI tab
+         strips signal current vs. available selection (darker/higher-contrast = focused,
+         lighter/lower-contrast = not). -->
+    <Style x:Key="AppTabItemStyle"
+           TargetType="{x:Type TabItem}"
+           BasedOn="{StaticResource {x:Type TabItem}}">
+        <Setter Property="Padding"
+                Value="10,3" />
+        <Setter Property="Margin"
+                Value="0,0,2,0" />
+        <Setter Property="Background"
+                Value="{StaticResource AppTabItemInactiveBackgroundBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppTabItemInactiveForegroundBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TabItem}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}"
+                            CornerRadius="4"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter x:Name="ContentSite"
+                                          ContentSource="Header"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{StaticResource AppDarkPanelBrush}" />
+                            <Setter Property="Foreground"
+                                    Value="{StaticResource AppForegroundBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- WPF-UI's TabControl ControlTemplate (fetched from source: src/Wpf.Ui/Controls/TabControl/
+         TabControl.xaml) hardcodes a Grid with RowDefinitions only - the header TabPanel always sits
+         in Grid.Row="0" above the content, unconditionally. It never reads TabStripPlacement at all,
+         so setting TabStripPlacement="Left"/"Right" on a plain WPF-UI-styled TabControl has no visual
+         effect whatsoever; the header strip stays a horizontal row across the top regardless (the same
+         gap AppTabItemStyle above had to work around for TabItem itself, one level up the tree).
+         SettingsDialog needs a genuine vertical, left-hand strip of tabs (mirroring the old
+         lstCategories ListBox column it replaced), so this style gives TabControl its own from-scratch
+         ControlTemplate instead: a Grid with ColumnDefinitions (Auto header column + * content column).
+         The TabPanel itself is still the stock System.Windows.Controls.Primitives.TabPanel used by
+         every built-in WPF TabControl template (Aero/Classic included) - it already knows how to lay
+         its children out vertically when its owning TabControl's TabStripPlacement is Left/Right (that
+         built-in logic is how the framework's own templates support all four placements from one
+         TabPanel implementation); only the header's Grid cell placement was missing here. Individual
+         TabItem appearance still comes from AppTabItemStyle (Style="{StaticResource AppTabItemStyle}"
+         per TabItem) - that style's pill ControlTemplate is orientation-agnostic (a Border + centered
+         ContentPresenter), so header text stays horizontal whether the pills stack in a row or a column.
+         Background is forced Transparent (rather than inheriting WPF-UI's DynamicResource
+         TabViewBackground, a near-black surface) so the content area shows the dialog's own
+         AppWindowBackgroundBrush, matching how the old ScrollViewer/CategoryHost content sat directly on
+         the window background before this control existed. -->
+    <Style x:Key="AppLeftTabControlStyle"
+           TargetType="{x:Type TabControl}"
+           BasedOn="{StaticResource {x:Type TabControl}}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TabControl}">
+                    <Grid KeyboardNavigation.TabNavigation="Local">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TabPanel x:Name="HeaderPanel"
+                                  Grid.Column="0"
+                                  Margin="0"
+                                  Panel.ZIndex="1"
+                                  Background="Transparent"
+                                  IsItemsHost="True"
+                                  KeyboardNavigation.TabIndex="1" />
+                        <Border x:Name="Border"
+                                Grid.Column="1"
+                                Background="{TemplateBinding Background}"
+                                BorderThickness="0">
+                            <ContentPresenter x:Name="PART_SelectedContentHost"
+                                              Margin="0"
+                                              HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Stretch"
+                                              ContentSource="SelectedContent"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- WPF-UI's ControlsDictionary restyles plain Menu/MenuItem implicitly with a touch-friendly
+         Fluent look (~36-40px row height via generous internal padding) - much taller than a classic
+         Win32-style menu bar, which is what makes the main File/Tools/Help bar feel oversized. Explicit
+         + keyed (not implicit/unkeyed) because WPF-UI's MenuItem visual roles/keys are shared with the
+         Movies/TV Shows right-click ContextMenus and dropdown submenus (see the
+         MenuBarItemBackgroundSelected/Pressed comment above) - an implicit TargetType="MenuItem"
+         override would silently resize those too. BasedOn preserves WPF-UI's hover/pressed backgrounds,
+         submenu popup chrome, and chevron/check glyphs; only sizing is overridden. -->
+    <!-- FontSize/Padding: FontSize=12 matches AppButtonStyle's already-proven-safe value. Padding is
+         kept slightly more generous than AppButtonStyle's "12,2" (4px vertical) since the menu bar has
+         no surrounding border for breathing room - see AppButtonStyle's comment for the ascender/
+         descender clipping failure mode if padding is cut too aggressively for a given FontSize.
+         MinHeight="0" guards against WPF-UI setting an explicit MinHeight via a plain Setter. -->
+    <!-- Background/Foreground below are explicit, real Setters - not design-time-only overrides -
+         they restate values WPF-UI's own BasedOn-inherited style already produces at runtime
+         (Menu's MenuBarBackground theme key is fully transparent #00FFFFFF per WPF-UI's Dark.xaml;
+         MenuItem's base-state text color is just inherited Foreground, which is why the Menu
+         element below already sets Foreground to this same AppMenuForegroundBrush), so they're a
+         no-op at runtime. They exist because WPF-UI supplies both via DynamicResource, and the VS
+         XAML designer doesn't reliably evaluate those - giving AppMenuBarStyle/AppMenuItemStyle
+         their own StaticResource-based Setters for these two properties makes the menu render
+         correctly in the designer too, without depending on that DynamicResource chain resolving. -->
+    <Style x:Key="AppMenuBarStyle"
+           TargetType="Menu"
+           BasedOn="{StaticResource {x:Type Menu}}">
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="Background"
+                Value="Transparent" />
+    </Style>
+
+    <!-- Mirrors AppMenuBarStyle above: Background="Transparent" so the bottom status bar reads
+         as the same window chrome as the top menu bar (both just show the Window's own
+         AppWindowBackgroundBrush through), rather than introducing a second, different-looking
+         bar color. -->
+    <Style x:Key="AppStatusBarStyle"
+           TargetType="StatusBar"
+           BasedOn="{StaticResource {x:Type StatusBar}}">
+        <Setter Property="Padding"
+                Value="4" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppMenuForegroundBrush}" />
+    </Style>
+
+    <Style x:Key="AppMenuItemStyle"
+           TargetType="MenuItem"
+           BasedOn="{StaticResource {x:Type MenuItem}}">
+        <Setter Property="Padding"
+                Value="8,1" />
+        <Setter Property="FontSize"
+                Value="10" />
+        <Setter Property="MinHeight"
+                Value="0" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppMenuForegroundBrush}" />
+    </Style>
+
+    <!-- "Clear Naming Overrides" context-menu item for a single title: only shown while that title has an
+         overrides sidecar to clear (active or ignored). Relies on the context menu inheriting the row's
+         DataContext (the TVShow/Movie) from its placement target. -->
+    <Style x:Key="AppClearOverridesMenuItemStyle"
+           TargetType="MenuItem"
+           BasedOn="{StaticResource {x:Type MenuItem}}">
+        <Setter Property="Visibility"
+                Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding OverrideStatus}"
+                         Value="Active">
+                <Setter Property="Visibility"
+                        Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding OverrideStatus}"
+                         Value="InactiveDifferentMatch">
+                <Setter Property="Visibility"
+                        Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The default Separator template renders a SystemColors-based bevel (light-on-bottom,
+         dark-on-top) meant for a light menu surface, so it's nearly invisible against WPF-UI's
+         dark MenuItem/ContextMenu background. This replaces it with a flat 1px line using
+         AppMenuForegroundBrush (the same color the menu text itself already reads in) at reduced
+         opacity, so it stands out as a deliberate divider without being as stark as full-strength
+         menu text. Apply to every Separator used inside a Menu/ContextMenu in this app. -->
+    <Style x:Key="AppMenuSeparatorStyle"
+           TargetType="{x:Type Separator}">
+        <Setter Property="Background"
+                Value="{StaticResource AppMenuForegroundBrush}" />
+        <Setter Property="Opacity"
+                Value="0.3" />
+        <Setter Property="Margin"
+                Value="4,4,4,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Border Background="{TemplateBinding Background}"
+                            Height="1"
+                            SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Neither WPF-UI's ControlsDictionary nor this file previously restyled DatePicker at all,
+         so both DatePickers in MainWindow.xaml (dtTVShowFirstAired, dtAirDate) fell back to the
+         plain default WPF theme, unlike their sibling TextBlock label (lblTVShowFirstAired/
+         lblAirDate, styled via AppFieldLabelStyle - see its own comment) - making them read
+         differently than that plain black-on-white canvas text right next to them.
+
+         Foreground: the native default DatePicker ControlTemplate has a built-in
+         ControlTemplate.Trigger that forwards the outer DatePicker's own Foreground down to its
+         internal PART_TextBox (a DatePickerTextBox), so setting Foreground here is sufficient - no
+         extra style needed for that part. AppDarkPanelBrush (near-black) reads the same as
+         AppFieldLabelStyle's own default-black text on the same white canvas.
+
+         Background: DatePickerTextBox's own Background is NOT forwarded that way (confirmed via
+         runtime visual-tree inspection: it stays at its own default regardless of any Background set
+         here, an app-level implicit Style targeting DatePickerTextBox is also silently ignored - the
+         native ControlTemplate's own, closer-scoped resources always win over anything merged into
+         Application.Resources for a templated part). This Setter is kept as Transparent purely for
+         intent/consistency with the rest of this Style, but the part that actually matters visually
+         is that DatePickerTextBox's own default Background already has no alpha - so with nothing
+         opaque wrapping it (the previous Border with Background="{StaticResource TBackground}" that
+         used to wrap both usages in MainWindow.xaml has been removed), it lets the plain white canvas
+         show straight through, matching AppFieldLabelStyle's label right next to it instead of
+         standing out as its own dark badge.
+
+         VerticalAlignment/VerticalContentAlignment: without these, this DatePicker and its sibling
+         TextBlock label (AppFieldLabelStyle) both default to VerticalAlignment="Stretch" in their
+         shared horizontal StackPanel, but only the label's line-box actually centers within the
+         stretched space - DatePickerTextBox's internal text (from the native ControlTemplate, not
+         reachable via a Setter the same way Background isn't) sits nearer the top of its own taller
+         stretched bounds, so the two baselines didn't line up. Centering both here and on
+         AppFieldLabelStyle (see its own comment) is the same fix TitleTextStyle/TitleTextBlockStyle
+         already used for the movie title row's TextBox/TextBlock baseline mismatch.
+
+         Template: WPF-UI's own DatePicker.xaml (fetched from lepoco/wpfui at the 4.3.0 tag this app
+         references) draws the calendar-toggle button at a fixed Width/Height of 24 plus a Margin of
+         "0,6,4,6" - 36px of vertical footprint (24 + 6 top + 6 bottom), baked into that template via
+         its own local StaticResource keys (DatePickerCalendarButtonHeight/Margin/IconSize), not
+         exposed as anything a plain Setter on DatePicker can reach. Confirmed live via UI Automation
+         bounding-rect inspection at dtTVShowFirstAired: the DatePicker itself renders at exactly this
+         app's fixed 28px row height (matching MainWindow.xaml's Grid.RowDefinition), but the button's
+         Margin.Top=6 still gets honored regardless, positioning the 24px button from y=6 to y=30 -
+         2px past the DatePicker's own 28px bottom edge, so it's genuinely clipped there, and its
+         center (y=18) sits ~5-6px below the label/text's vertical center (y=~11-12) since nothing
+         shrank to compensate for the tight row. A straight copy of WPF-UI's template with just the
+         button's own numbers scaled down (24->20, margin 6/6->4/4, icon 14->12: 20+4+4=28, an exact,
+         centered fit) fixes both the clipping and the misalignment in one pass. The calendar toggle
+         button uses ui:Button/ui:SymbolIcon (not plain Button) to keep WPF-UI's MouseOverBackground/
+         PressedBackground hover-feedback the default template had.
+
+         PART_TextBox's own Padding is hardcoded here too ("2,2,26,2") rather than kept as the
+         original template's MultiBinding+IValueConverter (Padding + button margin + button width,
+         computed via Wpf.Ui.Converters.DatePickerButtonPaddingConverter) - that converter class is
+         `internal` to the WPF-UI assembly, unusable from this app's XAML, and pointless indirection
+         anyway now that the button's own dimensions are static literals in this same Template rather
+         than instance-varying. 26 = 2 (this style's old "own" right padding) + 2 (button's own right
+         margin) + 20 (button width) + a couple of px of breathing room - deliberately tighter than
+         the original's 10+4+24=38, since a large chunk of that reserved space was genuinely just
+         dead air between the date text and the icon, not needed for the button to have room to sit
+         in ("make the icon read as closer to the date field" was the ask, not just "not clipped"). -->
+    <Style x:Key="AppDatePickerStyle"
+           TargetType="{x:Type DatePicker}"
+           BasedOn="{StaticResource {x:Type DatePicker}}">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppDarkPanelBrush}" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DatePicker}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0"
+                              HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalAlignment}">
+                            <DatePickerTextBox x:Name="PART_TextBox"
+                                                MinWidth="{TemplateBinding MinWidth}"
+                                                MinHeight="{TemplateBinding MinHeight}"
+                                                Padding="2,2,26,2"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Stretch"
+                                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                ContextMenu="{TemplateBinding ContextMenu}"
+                                                Focusable="{TemplateBinding Focusable}"
+                                                FontFamily="{TemplateBinding FontFamily}"
+                                                FontSize="{TemplateBinding FontSize}"
+                                                Foreground="{TemplateBinding Foreground}"
+                                                KeyboardNavigation.TabIndex="0"
+                                                Tag="{TemplateBinding Border.CornerRadius}" />
+                            <!--  Buttons and Icons have no padding from the main element to allow absolute positions if height is larger than the text entry zone  -->
+                            <ui:Button x:Name="PART_Button"
+                                       Width="20"
+                                       Height="20"
+                                       Margin="0,4,2,4"
+                                       Padding="0"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Stretch"
+                                       HorizontalContentAlignment="Center"
+                                       VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       Appearance="Secondary"
+                                       Background="Transparent"
+                                       BorderBrush="Transparent"
+                                       Cursor="Arrow"
+                                       KeyboardNavigation.TabIndex="1"
+                                       MouseOverBackground="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                       MouseOverBorderBrush="Transparent"
+                                       PressedBackground="{DynamicResource SubtleFillColorTertiaryBrush}"
+                                       PressedBorderBrush="Transparent">
+                                <ui:SymbolIcon HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontSize="12"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               Symbol="CalendarRtl24" />
+                            </ui:Button>
+                            <!--  The Accent Border is a separate element so that changes to the border thickness do not affect the position of the element  -->
+                            <Border x:Name="AccentBorder"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                    BorderThickness="0"
+                                    CornerRadius="{TemplateBinding Border.CornerRadius}" />
+                        </Grid>
+                        <Popup x:Name="PART_Popup"
+                               Grid.Row="1"
+                               HorizontalAlignment="Stretch"
+                               VerticalAlignment="Top"
+                               AllowsTransparency="True"
+                               Placement="Bottom"
+                               PlacementTarget="{Binding ElementName=PART_TextBox}"
+                               StaysOpen="False" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled"
+                                 Value="True">
+                            <Setter Property="Cursor"
+                                    Value="IBeam" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TextFillColorDisabledBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- WPF-UI's ControlsDictionary restyles plain ComboBox implicitly with a Fluent look that
+         reserves more internal chrome (a leading icon slot + dropdown chevron + padding) than the
+         classic ComboBox needed - confirmed via runtime visual-tree inspection on zoomSlider's
+         cboZoom (MediaScout/Controls/ZoomSliderUserControl.xaml): at the control's default FontSize=14 and
+         a plain Width="60", the internal editable PART_TextBox was squeezed down to just 9x10px,
+         rendering nothing legible. Widening fixed the horizontal squeeze, but the text row still
+         clipped vertically (e.g. the "%" descender) even after dropping FontSize to 12, because the
+         real vertical lever is Padding, not FontSize: WPF-UI's own ComboBox.xaml (fetched from
+         lepoco/wpfui at the exact 4.3.0 tag this app references) binds the editable text part's
+         Margin directly to TemplateBinding Padding, and its default ComboBoxPadding theme resource
+         is 10,8,10,8 - 8px top and bottom alone eats 16px out of this control's fixed ~28px row.
+         Padding="8,2" mirrors AppButtonStyle's already-proven vertical-2px fix for the exact same
+         "WPF-UI's Fluent chrome doesn't fit a pre-Fluent fixed-height control" problem, freeing the
+         text row's height without growing the ComboBox's own Height. -->
+    <Style x:Key="AppComboBoxStyle"
+           TargetType="{x:Type ComboBox}"
+           BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="Background"
+                Value="{StaticResource AppDarkPanelBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Padding"
+                Value="8,2" />
+        <Setter Property="FontWeight"
+                Value="Bold" />
+        <Setter Property="FontSize"
+                Value="12" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="Width"
+                Value="Auto" />
+    </Style>
+
+    <!-- WPF-UI's ControlsDictionary restyles plain TextBox implicitly too, drawing its default
+         Padding from the same "TextControlThemePadding" resource (10,8,10,7) that DatePickerTextBox
+         inherits from TextBox and that AppDatePickerStyle already had to work around (confirmed by
+         fetching lepoco/wpfui's Resources/Variables.xaml at the 4.3.0 tag this app references - the
+         value matches AppDatePickerStyle's own comment about DatePickerTextBox's live-measured
+         default exactly, since DatePickerTextBox : TextBox). Same fix, reused verbatim: Padding
+         "10,2,10,2" frees a fixed-height row's text without needing a taller row, the same way it
+         already does for AppDatePickerStyle. No shared TextBox style existed before this - every
+         TextBox across the app's dialogs was either fully unstyled (silently subject to this same
+         clipping risk) or hand-copied ad-hoc Background/Foreground overrides without the Padding fix.
+         VerticalContentAlignment is likewise overridden to Center because WPF-UI's own TextBox style
+         hardcodes it to Top, which otherwise pins a single line of text to the top of the control's
+         MinHeight-driven box (taller than one line), leaving visible empty space below it. -->
+    <Style x:Key="AppTextBoxStyle"
+           TargetType="{x:Type TextBox}"
+           BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Background"
+                Value="{StaticResource AppTextBoxBackgroundBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Padding"
+                Value="10,2,10,2" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <!-- WPF-UI's TextBox style sets HorizontalContentAlignment="Stretch", which WPF draws as justified text: once a
+             box wraps, every line but the last is stretched to the full width, leaving wide gaps between words (TextAlignment
+             itself still reads Left, so it is not the cause). Left keeps wrapped text evenly spaced. -->
+        <Setter Property="HorizontalContentAlignment"
+                Value="Left" />
+    </Style>
+
+    <!-- PasswordBox counterpart to AppTextBoxStyle, used by the Service Authentication settings tab
+         and the first-run wizard's API Keys step for masked credential entry. The
+         VerticalContentAlignment setter below has no visible effect on the masked dots - WPF-UI's
+         PasswordBox template doesn't wire it through the way TextBox's does - but it's left in place
+         (harmless) rather than pursued further. -->
+    <Style x:Key="AppPasswordBoxStyle"
+           TargetType="{x:Type PasswordBox}"
+           BasedOn="{StaticResource {x:Type PasswordBox}}">
+        <Setter Property="Background"
+                Value="{StaticResource AppTextBoxBackgroundBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Padding"
+                Value="10,2,10,2" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+    </Style>
+
+    <!-- Unlike ComboBox/TextBox/DatePicker, WPF-UI's CheckBox.xaml (fetched from lepoco/wpfui at the
+         4.3.0 tag this app references) does NOT bind its content margin to TemplateBinding Padding -
+         CheckBoxContentMargin is a static "8,0,0,0" and the checkbox glyph itself is a fixed 20x20px
+         box (CheckBoxHeight/Width=20), independent of FontSize/Padding entirely. So the Padding-
+         reduction fix that solved every other control this session doesn't apply here, and isn't
+         needed anyway: every CheckBox usage found across the app's dialogs uses Margin-only
+         auto-sizing (no fixed Height), so WPF-UI's own MinHeight=32 default is simply respected by
+         its container rather than being squeezed - no clipping risk found. This style exists purely
+         for the same dark-theme Foreground contrast every other control gets, not for anti-clipping.
+
+         Margin: SettingsDialog.xaml previously hand-set Margin="0,3" on every one of its 30+
+         CheckBoxes (its two-column "Processing Options" GroupBoxes alone have 8-11 of them stacked
+         vertically) - centralized here, and tightened to "0,1", since this is the general-purpose
+         CheckBox style already shared across the app rather than a Settings-only one, and it's the
+         single biggest lever in eliminating that dialog's vertical scrollbar. -->
+    <Style x:Key="AppCheckBoxStyle"
+           TargetType="{x:Type CheckBox}"
+           BasedOn="{StaticResource {x:Type CheckBox}}">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Margin"
+                Value="0,1" />
+    </Style>
+
+    <!-- Settings dialog checkbox: the same look as AppCheckBoxStyle with a shorter minimum row height
+         (WPF-UI's default padding makes a row 31), shared by every Settings tab so the dialog fits on screen without
+         any one tab looking denser than the others. -->
+    <!-- A text label that wraps instead of clipping when the Processing Options columns get narrow (the Settings dialog's
+         minimum width). The content is shown through an AccessText so the "_" access keys keep working. -->
+    <Style x:Key="AppSettingsCheckBoxStyle"
+           TargetType="{x:Type CheckBox}"
+           BasedOn="{StaticResource AppCheckBoxStyle}">
+        <Setter Property="MinHeight"
+                Value="24" />
+        <Setter Property="Padding"
+                Value="11,2,11,3" />
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <AccessText Text="{Binding}"
+                                TextWrapping="Wrap" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Settings panel rows: every row Grid's first column is Auto with SharedSizeGroup="SettingsLabel", and the panel's
+         root sets Grid.IsSharedSizeScope, so the label column is as wide as that panel's longest label and every input on
+         the panel starts at the same left edge (and follows the app's font size). The label's right margin is the small
+         gap between the longest label and its input. -->
+    <!-- (AppSettingsRowLabelStyle is defined just after AppRowLabelStyle below, which it is based on.) -->
+
+    <!-- Holds help or preview text under a row's input: an empty first column in the same shared-size group as the row labels,
+         so the text starts where the inputs start without a hard-coded offset. -->
+    <Style x:Key="AppSettingsHelpHostStyle"
+           TargetType="{x:Type ContentControl}">
+        <Setter Property="IsTabStop"
+                Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ContentControl}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ContentPresenter Grid.Column="1" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AppSettingsTabItemStyle"
+           TargetType="{x:Type TabItem}"
+           BasedOn="{StaticResource AppTabItemStyle}">
+        <Setter Property="MinWidth"
+                Value="130" />
+        <Setter Property="Margin"
+                Value="0,0,0,3" />
+    </Style>
+
+    <!-- The grey explanatory paragraph at the top of a Settings tab. -->
+    <Style x:Key="AppSettingsIntroTextStyle"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="TextWrapping"
+                Value="Wrap" />
+        <Setter Property="Margin"
+                Value="6,3,6,8" />
+    </Style>
+
+    <!-- Small read-only status text beside a button or field (cache statistics, the result of a credential test). -->
+    <Style x:Key="AppSettingsStatusTextStyle"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize"
+                Value="11" />
+    </Style>
+
+    <!-- Distinct from AppImageGalleryListStyle (WrapPanel, image galleries only) - this is for plain
+         vertical lists of text rows (FoldersDialog.lstFolders, SettingsDialog's category/folder
+         lists, SelectResultDialog.lstMovies) - all three sit on the same flat AppWindowBackgroundBrush
+         (Gray) window, unlike MainWindow's own lstMovies/lstTVShows (which don't use this style at
+         all and sit on a separate white content canvas instead, per AppButtonStyle's own comment
+         about that intentional split).
+
+         Originally left empty (no Background/ItemContainerStyle), which turned out to just be masking
+         a real bug rather than a safe default: fetching WPF-UI's actual ListBox.xaml/ListBoxItem.xaml
+         source (lepoco/wpfui at the 4.3.0 tag this app references) shows ListBox's own ControlTemplate
+         has no Background-rendering element at all (just a bare Grid > PassiveScrollViewer >
+         ItemsPresenter), and ListBoxItem's rest-state Background is a literal hardcoded "Transparent"
+         baked into its Border (not a TemplateBinding), not reachable by a plain Setter the way Button/
+         ComboBox/TextBox's backgrounds are - so every row was genuinely invisible until hovered or
+         selected, and adjacent rows had no boundary between them at all. Same class of "WPF-UI bakes a
+         literal into its own template" problem AppDatePickerStyle/AppTabItemStyle already had to solve
+         with a full ControlTemplate replacement instead of Setters - done the same way here. Hover
+         (MenuBarItemBackgroundSelected) and selected (ListBoxItemSelectedBackgroundThemeBrush/
+         ListBoxItemSelectedForegroundThemeBrush) keep reusing the exact DynamicResource keys WPF-UI's
+         own template already used, since those states already rendered fine (e.g. the Settings
+         dialog's category list blue selection) - only the always-broken rest state needed fixing. -->
+    <Style x:Key="AppListBoxItemStyle"
+           TargetType="{x:Type ListBoxItem}"
+           BasedOn="{StaticResource {x:Type ListBoxItem}}">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Padding"
+                Value="8,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                    <Border x:Name="RowBorder"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{StaticResource AppWindowBackgroundBrush}"
+                            BorderThickness="0,0,0,1"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="RowBorder"
+                                    Property="Background"
+                                    Value="{DynamicResource MenuBarItemBackgroundSelected}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter TargetName="RowBorder"
+                                    Property="Background"
+                                    Value="{DynamicResource ListBoxItemSelectedBackgroundThemeBrush}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource ListBoxItemSelectedForegroundThemeBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AppListBoxStyle"
+           TargetType="{x:Type ListBox}"
+           BasedOn="{StaticResource {x:Type ListBox}}">
+        <Setter Property="Background"
+                Value="{StaticResource AppDarkPanelBrush}" />
+        <Setter Property="ItemContainerStyle"
+                Value="{StaticResource AppListBoxItemStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBox}">
+                    <Border Background="{TemplateBinding Background}">
+                        <ui:PassiveScrollViewer x:Name="PART_ContentHost"
+                                                 CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
+                                                 HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                                 VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+                            <ItemsPresenter />
+                        </ui:PassiveScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Centralizes the Background="{StaticResource AppBlackBrush}" + Foreground=AppForegroundBrush +
+         FontWeight="Bold" combination hand-copied for SelectResultDialog's lbTitle ("Search Results
+         for" header bar) and lbLoading ("Loading..." overlay state) - a solid near-opaque badge look,
+         distinct from AppFieldLabelStyle (see its comment) which reads as plain canvas text instead.
+         FontSize/Padding/content-alignment are left as local overrides per usage (16pt header bar vs.
+         35pt big loading state genuinely differ), only the properties actually shared between the two
+         are centralized here. Label has no WPF-UI implicit restyle/ControlTemplate of its own, so no
+         BasedOn is needed. -->
+    <Style x:Key="AppOverlayLabelStyle"
+           TargetType="{x:Type Label}">
+        <Setter Property="Background"
+                Value="{StaticResource AppBlackBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="FontWeight"
+                Value="Bold" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <Setter Property="Padding"
+                Value="0" />
+    </Style>
+
+    <!-- Centralizes the FontSize="30" FontWeight="Bold" Foreground="{StaticResource
+         AppLoadingForegroundBrush}" HorizontalContentAlignment="Center" VerticalContentAlignment=
+         "Center" combination hand-copied verbatim 5 times across ChangeImageDialog (lblNoPosters,
+         lblNoLocals), ChangePersonImageDialog (lblNoPosters, lbNoLocals), and ChangeTVBannerDialog
+         (lblNoPosters) - all the "No Posters/Locals/Banners Found" / big "Loading..." state labels
+         shown centered over an otherwise-empty gallery area. AppLoadingForegroundBrush already
+         existed in this file for exactly this purpose but never had a Style to go with it until now.
+         Margin and Content text stay local per usage (positioning/wording genuinely differ). -->
+    <Style x:Key="AppLoadingLabelStyle"
+           TargetType="{x:Type Label}">
+        <Setter Property="FontSize"
+                Value="18" />
+        <Setter Property="FontWeight"
+                Value="SemiBold" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppLoadingForegroundBrush}" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+    </Style>
+
+    <!-- Relocated from SettingsDialog.xaml's own local Window.Resources (renamed "RowLabel" -> App
+         prefix) so other dialogs can reuse it instead of re-authoring the same Label reset. A plain
+         Padding=0 + vertically-centered Label for a field's row label, paired with whatever input
+         control sits next to it in the same row. -->
+    <Style x:Key="AppRowLabelStyle"
+           TargetType="{x:Type Label}">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
+
+    <!-- A Settings panel row label: the small gap after the widest label in the panel's shared label column. -->
+    <Style x:Key="AppSettingsRowLabelStyle"
+           TargetType="{x:Type Label}"
+           BasedOn="{StaticResource AppRowLabelStyle}">
+        <Setter Property="Margin"
+                Value="0,0,8,0" />
+    </Style>
+
+    <!-- Relocated from SettingsDialog.xaml's own local Window.Resources (renamed "HelpText" -> App
+         prefix). Small, wrapping, dimmer-by-size explanatory text under a field. The default
+         Margin="184,0,0,4" is SettingsDialog's own label-column alignment - harmless to keep as the
+         default since any other dialog reusing this style can simply set its own local Margin, which
+         always wins over this Setter. -->
+    <Style x:Key="AppHelpTextStyle"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize"
+                Value="10" />
+        <Setter Property="Margin"
+                Value="0,0,0,2" />
+        <Setter Property="TextWrapping"
+                Value="Wrap" />
+    </Style>
+
+    <!-- Label variant of AppHelpTextStyle's left offset, for the "Ex:" format-preview Labels in
+         SettingsDialog.xaml (Movie/Dir/TV rename format previews) - these align under the same
+         180-wide label column as the row above them but are Labels (not TextBlocks bound to help
+         copy), so they need their own key rather than reusing AppHelpTextStyle directly. -->
+    <Style x:Key="AppRowExampleLabelStyle"
+           TargetType="{x:Type Label}">
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="Margin"
+                Value="0,0,0,2" />
+    </Style>
+
+    <!-- Settings dialog compact-form styles. SettingsDialog.xaml previously hand-typed the same
+         Margin on every GroupBox ("0,4,0,4"/"0,8,0,4"/"0,4" - an inconsistent mix), every GroupBox's
+         content StackPanel ("4"), and every label+field row Grid ("0,4") at 15-18 call sites apiece,
+         plus Margin="0,3" on every one of its 30+ CheckBoxes (folded into AppCheckBoxStyle below
+         instead, since that style is the general-purpose CheckBox style already used elsewhere).
+         Centralizing here both removes the duplication and is the main lever used to eliminate the
+         vertical scrollbar that previously appeared on the denser panels (Movies/TV Shows) at the
+         dialog's default size - GroupBox has no WPF-UI implicit style to fight (same as
+         AppRowLabelStyle), and StackPanel/Grid never do either, so no BasedOn is needed on any of
+         these. -->
+    <Style x:Key="AppSettingsGroupBoxStyle"
+           TargetType="{x:Type GroupBox}">
+        <Setter Property="Margin"
+                Value="6,3,6,3" />
+    </Style>
+
+    <Style x:Key="AppSettingsRowPanelStyle"
+           TargetType="{x:Type StackPanel}">
+        <Setter Property="Margin"
+                Value="6,3,6,3" />
+    </Style>
+
+    <Style x:Key="AppSettingsRowStyle"
+           TargetType="{x:Type Grid}">
+        <Setter Property="Margin"
+                Value="0,2" />
+    </Style>
+
+    <!-- Shared dialog furniture, so every dialog's heading, button row and buttons look the same instead of each
+         repeating its own inline font size, margins and fixed Width/Height. -->
+    <Style x:Key="AppDialogHeadingStyle"
+           TargetType="{x:Type Label}">
+        <Setter Property="FontSize"
+                Value="16" />
+        <Setter Property="FontWeight"
+                Value="Bold" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Padding"
+                Value="5,2" />
+    </Style>
+
+    <Style x:Key="AppDialogFooterStyle"
+           TargetType="{x:Type StackPanel}">
+        <Setter Property="Orientation"
+                Value="Horizontal" />
+        <Setter Property="HorizontalAlignment"
+                Value="Right" />
+        <Setter Property="Margin"
+                Value="0,10,0,0" />
+    </Style>
+
+    <Style x:Key="AppDialogButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource AppButtonStyle}">
+        <Setter Property="MinWidth"
+                Value="90" />
+        <Setter Property="Margin"
+                Value="4,0,0,0" />
+    </Style>
+
+    <!-- A short explanatory note in a dialog: wraps, white, one step smaller than the body text (AppHelpTextStyle is smaller still,
+         meant for the dimmer help lines under Settings fields). -->
+    <Style x:Key="AppDialogNoteTextStyle"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize"
+                Value="12" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="TextWrapping"
+                Value="Wrap" />
+    </Style>
+
+    <!-- The grey empty-list hint laid over a list or grid ("No folders yet", "No external subtitles found"). -->
+    <Style x:Key="AppEmptyHintTextStyle"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppLoadingForegroundBrush}" />
+        <Setter Property="FontSize"
+                Value="14" />
+        <Setter Property="TextWrapping"
+                Value="Wrap" />
+        <Setter Property="TextAlignment"
+                Value="Center" />
+        <Setter Property="HorizontalAlignment"
+                Value="Center" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Setter Property="IsHitTestVisible"
+                Value="False" />
+    </Style>
+
+    <!-- Three Settings dialog Button size variants, replacing duplicated inline Width/Height at
+         their respective call sites (browse "..." buttons, Clear/Open cache action buttons, and the
+         Set Movie/TV Folders buttons) - BasedOn AppButtonStyle so they keep its Background/Foreground/
+         disabled-state handling and only add the repeated dimensions. -->
+    <Style x:Key="AppBrowseButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource AppButtonStyle}">
+        <Setter Property="Width"
+                Value="32" />
+    </Style>
+
+    <Style x:Key="AppClearOpenButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource AppButtonStyle}">
+        <Setter Property="Width"
+                Value="80" />
+    </Style>
+
+    <Style x:Key="AppSetFoldersButtonStyle"
+           TargetType="Button"
+           BasedOn="{StaticResource AppButtonStyle}">
+        <Setter Property="Width"
+                Value="170" />
+        <Setter Property="Height"
+                Value="23" />
+    </Style>
+
+    <!-- The Movie/TV rating row (rtgMovieRating/rtgTVShowRating + lblMovieRating/lblTVShowRating in
+         MainWindow.xaml) sits in a Grid row previously defined as "23*", which computed to only
+         ~11px tall at this app's normal window size - confirmed live via RenderTargetBitmap: the
+         rendered star glyphs were visibly cut clean across the bottom (the two lower points of each
+         star missing entirely), because WPF-UI's RatingControl.xaml (fetched from lepoco/wpfui at
+         the 4.3.0 tag this app references) defaults FontSize="20" for its star SymbolIcons, whose
+         natural glyph height (~21.8px, measured live) is nearly double what that row provided. Two
+         changes together fix this with the least added space (per the "least amount of space
+         without clipping" goal): the row itself was widened from "23*" to "40*" in MainWindow.xaml
+         (a ~1.7x share increase, borrowed near-invisibly from the much larger neighboring rows), and
+         FontSize is dropped from WPF-UI's 20 default to 14 here - both confirmed live to be enough
+         for full, unclipped stars and label text without growing the row further than this.
+
+         lblMovieRating/rtgMovieRating (and their TV counterparts) used to sit in their own dedicated
+         Grid columns (label in one, RatingControl in the next), each stretched to fill its whole
+         column - which left them however far apart those two column widths happened to be, and their
+         text/glyphs vertically offset from each other the same way the First Aired label/DatePicker
+         pair was (see AppFieldLabelStyle/AppDatePickerStyle's own comments). Both pairs now sit in a
+         horizontal StackPanel spanning the same combined column width instead, so they hug each
+         other at their natural size, and VerticalAlignment/VerticalContentAlignment center here the
+         same way AppDatePickerStyle's do, to align with AppFieldLabelStyle's own centered label. -->
+    <Style x:Key="AppRatingStyle"
+           TargetType="{x:Type ui:RatingControl}"
+           BasedOn="{StaticResource {x:Type ui:RatingControl}}">
+        <Setter Property="Background"
+                Value="{StaticResource TBackground}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppAccentBrush}" />
+        <Setter Property="Cursor"
+                Value="Hand" />
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="FontSize"
+                Value="14" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+    </Style>
+
+    <!-- Caption label paired with a data field (RatingControl/DatePicker) in the plain white movie/TV/
+         episode details canvas, alongside the Title/Description TextBoxes (TitleTextStyle/
+         DescriptionTextStyle in MainWindow.xaml) - not over image content, so it's styled to read as
+         plain text matching that canvas rather than as a self-contained badge: FontSize="14" matches
+         DescriptionTextStyle's own FontSize exactly, and Background/Foreground are left unset so it
+         inherits the same default black-on-white look Title/Description already use there. Originally
+         named AppRatingLabelStyle for just lblMovieRating/lblTVShowRating; confirmed live via
+         screenshot that the previous translucent-black-badge/white-text treatment (leftover from
+         before these controls were moved off image content) visibly mismatched the plain canvas
+         around them, and that lblTVShowFirstAired/lblAirDate (paired with dtTVShowFirstAired/
+         dtAirDate DatePickers) were hand-copies of the exact same badge look in the same kind of
+         canvas - renamed to this more general, accurate name once reused by all four.
+
+         VerticalAlignment="Center" (see AppDatePickerStyle's own comment for the matching Setter) -
+         both this label and its paired DatePicker default to VerticalAlignment="Stretch" in their
+         shared horizontal StackPanel, but a plain TextBlock's line-box doesn't self-center within
+         stretched bounds the way a DatePicker's own text does, so without this the two baselines sat
+         apart. -->
+    <Style x:Key="AppFieldLabelStyle"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize"
+                Value="14" />
+        <Setter Property="TextAlignment"
+                Value="Center" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
+
+    <!-- Renamed from "BevelledImageBorder" for the App*Style naming convention every other shared
+         style follows (it previously lacked both the "App" prefix and the "Style" suffix). -->
+    <Style x:Key="AppBevelledImageBorderStyle"
+           TargetType="Border">
+        <Setter Property="BorderBrush"
+                Value="{StaticResource AppBevelBorderBrush}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Padding"
+                Value="2" />
+        <Setter Property="Background"
+                Value="{StaticResource AppDarkPanelBrush}" />
+        <Setter Property="SnapsToDevicePixels"
+                Value="True" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect Color="{StaticResource AppBevelShadowColor}"
+                                  Direction="315"
+                                  ShadowDepth="2"
+                                  BlurRadius="4"
+                                  Opacity="0.5" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Used by ImageUserControl's ShowFrame="False" opt-out - strips AppBevelledImageBorderStyle's
+         border/padding/background/shadow for callers that already provide their own framing (e.g. a
+         search-result tile's own Border), so the control's tooltip feature can be picked up without
+         changing the caller's existing look. -->
+    <Style x:Key="AppFramelessImageBorderStyle"
+           TargetType="Border"
+           BasedOn="{StaticResource AppBevelledImageBorderStyle}">
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="Background"
+                Value="{x:Null}" />
+        <Setter Property="Effect"
+                Value="{x:Null}" />
+    </Style>
+
+    <!-- Movie File and TV Episodes panels' technical-info rows (Resolution/VideoCodec/AspectRatio/
+         AudioCodec/AudioChannels/Duration): a small unlabeled value badge, not a label+value field
+         row - a ToolTip on each usage explains what it is instead of a visible text label, to keep
+         that row uncluttered. Deliberately lighter than AppBevelledImageBorderStyle (no
+         background/shadow, which reads too heavy for a small inline text chip). -->
+    <Style x:Key="AppTechInfoChipStyle"
+           TargetType="Border">
+        <Setter Property="BorderBrush"
+                Value="{StaticResource AppBevelBorderBrush}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="CornerRadius"
+                Value="3" />
+        <Setter Property="Padding"
+                Value="6,2" />
+        <Setter Property="Margin"
+                Value="0,0,6,0" />
+    </Style>
+
+    <!-- Corner badge on the episode gallery's EpisodesTemplate tiles (MainWindow.xaml) - shown only on
+         episodes where HasMetadata is false. Reuses the same warning glyph/color as
+         AppTranscriptWarningIconStyle above (Segoe Fluent Icons/MDL2 codepoint via a plain TextBlock,
+         not ui:SymbolIcon - see that style's own comment for why), just re-sized/positioned for a
+         small corner overlay on an image tile instead of inline before label text. -->
+    <Style x:Key="AppEpisodeNotProcessedBadgeStyle"
+           TargetType="Border">
+        <Setter Property="Width"
+                Value="20" />
+        <Setter Property="Height"
+                Value="20" />
+        <Setter Property="CornerRadius"
+                Value="10" />
+        <Setter Property="Background"
+                Value="{StaticResource TBackground}" />
+        <Setter Property="HorizontalAlignment"
+                Value="Right" />
+        <Setter Property="VerticalAlignment"
+                Value="Top" />
+        <Setter Property="Margin"
+                Value="0,4,4,0" />
+    </Style>
+
+    <Style x:Key="AppEpisodeNotProcessedIconStyle"
+           TargetType="TextBlock"
+           BasedOn="{StaticResource AppTranscriptSeverityIconBaseStyle}">
+        <Setter Property="Margin"
+                Value="0" />
+        <Setter Property="FontSize"
+                Value="12" />
+        <Setter Property="HorizontalAlignment"
+                Value="Center" />
+        <Setter Property="Text"
+                Value="&#xE7BA;" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppAccentBrush}" />
+    </Style>
+
+    <!-- Relocated as-is from MainWindow.xaml's former local Window.Resources, for the same reason
+         TBackground/TColor above were: a UserControl's own XAML can only resolve StaticResource
+         references against its own Resources plus Application-scope resources at its own
+         construction time, not whatever Window.Resources later hosts it. -->
+    <Converters:RatingConverter x:Key="conv" />
+    <BooleanToVisibilityConverter x:Key="boolToVisConverter" />
+    <Converters:InverseBooleanToVisibilityConverter x:Key="inverseBoolToVisConverter" />
+    <Converters:NullOrEmptyToVisibilityConverter x:Key="nullOrEmptyToVisConverter" />
+    <Converters:FontSizeToScaleFactorConverter x:Key="FontSizeToScaleFactorConverter" />
+    <Converters:BooleanAndConverter x:Key="boolAndConverter" />
+    <Converters:TitleWithYearConverter x:Key="titleWithYearConverter" />
+    <Converters:FilePathToFolderConverter x:Key="filePathToFolderConverter" />
+
+    <!-- Actor/Crew rows aren't a "pick one from a list" control either - the Name/Role
+         fields are edited inline via their own TextBoxes, and the Fetch/Change/Remove/Open
+         actions are triggered by right-clicking a row (see dtActors' PreviewMouseRightButtonDown,
+         which reads the target Person straight off that row's DataContext), not by selecting
+         it first. So the blue Selected/hover highlight and keyboard focus rectangle a plain
+         ListBoxItem would show are just visual noise here. Unlike VerticalItemsList's Genre/
+         Studio/Network rows, these rows have interactive children (the inline-edit TextBoxes,
+         the context menu), so IsHitTestVisible can't be turned off without also blocking
+         those - instead just neutralize the Selected/MouseOver background paint. -->
+    <Style TargetType="{x:Type ListBoxItem}"
+           x:Key="NonSelectableListBoxItemStyle">
+        <Setter Property="Focusable"
+                Value="False" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="Transparent" />
+            </Trigger>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="Transparent" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Non-virtualizing vertical StackPanel: the default VirtualizingStackPanel only ever
+         realizes the first item for dtGenre/dtStudio's bare-TextBlock-with-LayoutTransform
+         template, leaving every other genre/studio invisible despite being present in the
+         bound collection. A plain StackPanel always measures/arranges every item, avoiding
+         that virtualization/LayoutTransform interaction. -->
+    <Style TargetType="{x:Type ListBox}"
+           x:Key="VerticalItemsList">
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Vertical" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
+                Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility"
+                Value="Auto" />
+        <!-- Genre/Studio/Network are plain read-only text, not editable fields - there's
+             nothing for a user to do with a "selected" genre, so IsHitTestVisible="False"
+             on the item container stops clicks reaching the Selector entirely (no click
+             target) while leaving the ListBox's own ScrollViewer/mouse wheel scrolling
+             unaffected. Focusable="False" - on both the ListBox itself and its items - drops
+             it from Tab order and stops the whole box growing a keyboard-focus outline around
+             itself when clicked into (confirmed live: without this on the ListBox itself, a
+             stray focus rectangle still wrapped the entire control even with every item
+             non-selectable).
+
+             IsHitTestVisible="False" only blocks *mouse-driven* selection though - it does
+             nothing about row 0 being marked IsSelected via data binding: every one of these
+             ListBoxes also sets IsSynchronizedWithCurrentItem="True", and with a plain
+             ObservableCollection and no custom view, WPF's default CollectionView.CurrentItem
+             is the first item, so item 0's container gets IsSelected="True" for the life of
+             the control - no click needed to trigger it, so an IsSelected Style.Trigger here
+             can't be bypassed by IsHitTestVisible the way IsMouseOver is.
+
+             A Style.Trigger setting Background on IsSelected was tried here first and did NOT
+             work: this ItemContainerStyle has no BasedOn/Template, so its ListBoxItems render
+             via a template outside our control (the OS default, since no explicit Style means
+             no explicit Template either, so WPF-UI's own implicit-style lookup is bypassed the
+             same way an explicit ItemContainerStyle always bypasses implicit styles) - and that
+             template's own internal Selected-state visual is painted by a ControlTemplate
+             .Trigger with a TargetName'd Setter directly on an internal template part, not
+             through TemplateBinding to the ListBoxItem's own Background property, so a
+             Style.Trigger on Background never reaches it (confirmed by inspecting WPF-UI's own
+             ListBoxItem.xaml source, which uses this exact TargetName pattern for its Selected/
+             MouseOver triggers - see AppListBoxItemStyle's comment in AppTheme.xaml for the
+             same problem solved via a full ControlTemplate replacement instead). Rather than
+             replicate that fight here, IsSynchronizedWithCurrentItem is simply turned off below
+             - nothing else ever sets SelectedItem/SelectedIndex on these four ListBoxes, so
+             with it off no row is ever IsSelected in the first place, and no template's
+             internal Selected visual - reachable via a Setter or not - has anything to trigger
+             on. -->
+        <Setter Property="Focusable"
+                Value="False" />
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="{x:Type ListBoxItem}">
+                    <Setter Property="Focusable"
+                            Value="False" />
+                    <Setter Property="IsHitTestVisible"
+                            Value="False" />
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type TextBox}"
+           x:Key="ItemOverlayTextStyle">
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <Setter Property="Background"
+                Value="{StaticResource TBackground}" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+    </Style>
+
+    <Style TargetType="{x:Type TextBox}"
+           x:Key="TitleTextStyle">
+        <Setter Property="FontWeight"
+                Value="Bold" />
+        <Setter Property="FontSize"
+                Value="18" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="BorderBrush"
+                Value="{x:Null}" />
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+    </Style>
+
+    <!-- TextBlock sibling of TitleTextStyle (see its comment) - matches its Bold/18pt look for
+         non-editable title-adjacent text (e.g. the "(" / ")" year separators next to
+         txtMovieTitle/txtMovieYear) that can't use TitleTextStyle itself, since it's
+         TargetType="TextBox" and applying a Style to a mismatched TargetType throws at
+         runtime. Only the TitleTextStyle setters that actually apply to TextBlock are carried
+         over - TextBlock has no Border, so BorderThickness/BorderBrush are omitted, and no
+         VerticalContentAlignment either since TextBlock isn't a Control (no ContentPresenter)
+         - VerticalAlignment="Center" is the closest equivalent, centering the TextBlock's own
+         bounds against its TextBox siblings the same way VerticalAlignment+
+         VerticalContentAlignment center TitleTextStyle's. -->
+    <Style TargetType="{x:Type TextBlock}"
+           x:Key="TitleTextBlockStyle">
+        <Setter Property="TextAlignment"
+                Value="Center" />
+        <Setter Property="FontWeight"
+                Value="Bold" />
+        <Setter Property="FontSize"
+                Value="18" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Setter Property="Padding"
+                Value="0" />
+    </Style>
+
+    <!-- Breadcrumb context styles for the "sub" panels one level below a detail panel's own title
+         (MovieFilePanel, TVShowSeasonsPanel, TVShowEpisodesPanel) - restores the show/season/movie
+         context that would otherwise be lost when drilling down, without a fixed-width layout, so
+         it wraps (via TextWrapping="Wrap" on a Height="Auto" row) instead of clipping when the
+         window is resized narrower. -->
+    <Style x:Key="AppBreadcrumbHeadingStyle"
+           TargetType="{x:Type TextBlock}">
+        <!-- Matches TitleTextStyle/TitleTextBlockStyle's 18pt - the main detail panels' own
+             Movie/Show title + Year use that size, and this breadcrumb sits directly above the same
+             content one level down, so the two should read as the same heading weight. -->
+        <Setter Property="FontSize"
+                Value="18" />
+        <Setter Property="FontWeight"
+                Value="SemiBold" />
+        <Setter Property="Foreground"
+                Value="{StaticResource AppForegroundBrush}" />
+        <!-- These panels (MovieFilePanel, TVShowSeasonsPanel) don't otherwise paint an opaque
+             background behind this row - it was empty before this breadcrumb was added, so nothing
+             ever exposed that the ambient backdrop there is light, not the app's usual dark theme.
+             An explicit dark Background makes the white Foreground reliably visible regardless of
+             whatever happens to render underneath. -->
+        <Setter Property="Background"
+                Value="{StaticResource AppDarkPanelBrush}" />
+        <!-- Left/right 12 (was 0) - the dark Background fills the whole cell edge-to-edge, so with no
+             horizontal Padding the text glyphs themselves sat flush against the box's own left edge.
+             12 matches the panel's standard left-margin width elsewhere, and applies equally on the
+             right so wrapped/long text gets the same breathing room before it would otherwise touch
+             that edge too. -->
+        <Setter Property="Padding"
+                Value="12,2,12,2" />
+        <Setter Property="TextWrapping"
+                Value="Wrap" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
+
+    <Style TargetType="{x:Type TextBox}"
+           x:Key="DescriptionTextStyle">
+        <Setter Property="FontSize"
+                Value="14" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="BorderBrush"
+                Value="{x:Null}" />
+        <Setter Property="HorizontalScrollBarVisibility"
+                Value="Disabled" />
+        <Setter Property="VerticalScrollBarVisibility"
+                Value="Auto" />
+        <Setter Property="TextWrapping"
+                Value="Wrap" />
+    </Style>
+
+</ResourceDictionary>

@@ -1,0 +1,49 @@
+---
+layout: base.njk
+title: Strip and Reload
+permalink: /documentation/strip-and-reload/
+---
+<section class="page-header">
+  <h1>Strip and Reload</h1>
+  <p><strong>Strip</strong> removes the metadata files and artwork MediaScout wrote for a title, so you can start that title again from scratch. <strong>Reload</strong> reads a title, or the whole list, from disk again after you have changed things outside MediaScout. Neither ever touches a video file.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="strip">Strip</h2>
+  <p>Right-click a movie, show, season or episode and choose <strong>Strip</strong>, or select several and strip them together. <strong>Strip All</strong> at the top of the list strips every title in it. Strip always asks first, with <strong>No</strong> as the default:</p>
+  <figure class="doc-shot">
+    <img src="/assets/docs/strip-confirm.png" alt="The Strip question asking whether to delete all metadata and images for the series Slow Horses, with Yes and No buttons" width="534" height="164" loading="lazy">
+  </figure>
+
+  <h3 id="strip-removes">What Strip removes</h3>
+  <ul>
+    <li>The metadata files: Kodi <code>.nfo</code> files and Emby/Jellyfin <code>.xml</code> files, including a season&rsquo;s <code>metadata</code> folder.</li>
+    <li>The artwork: posters (<code>folder.jpg</code>), backdrops and fanart, banners, season and episode images, movie file thumbnails, and cast and crew pictures.</li>
+  </ul>
+  <p>It removes whatever of these is on disk, even files written under settings you have since turned off.</p>
+
+  <h3 id="strip-keeps">What Strip keeps</h3>
+  <ul>
+    <li>Video files, always.</li>
+    <li>Subtitle files. Use <a href="/documentation/subtitles/#manage">Manage Subtitles</a> to remove those.</li>
+    <li>Folder and file names: Strip doesn&rsquo;t rename anything back.</li>
+    <li>The title&rsquo;s <a href="/documentation/naming-overrides/">naming overrides</a>.</li>
+  </ul>
+  <p>Everything Strip removes goes to the Recycle Bin, so you can restore it, except on a network share, which has no Recycle Bin.</p>
+
+  <h3 id="deep-strip">Deep Strip</h3>
+  <p>Hold <kbd>Ctrl</kbd> while you click <strong>Strip</strong> or <strong>Strip All</strong> for a Deep Strip. The question then ends in <em>(Deep Strip)</em>. As well as the usual files, a Deep Strip removes the extra numbered artwork that <em>Download All</em> images leaves behind (<code>folder1.jpg</code>, <code>fanart2.jpg</code> and so on) and, for movies, thumbnails left over from files that have been renamed or removed. Episodes have no Deep Strip, because their season folder is shared with other episodes.</p>
+
+  <h3 id="after-strip">After a Strip</h3>
+  <p>The title keeps its place in the list but no longer has a match. Process it again to look it up afresh, which is the usual reason to strip: to re-match a title that was matched to the wrong movie or show, or to start again after changing your artwork or metadata settings.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="reload">Reload</h2>
+  <p>MediaScout reads your folders when it starts and keeps the lists up to date with its own changes. It doesn&rsquo;t watch for changes made by other programs (only the <a href="/documentation/folder-monitoring/">Folder Monitoring</a> drop boxes are watched), so after you add, rename, move or delete folders yourself, or another program rewrites the metadata, tell MediaScout to look again:</p>
+  <ul>
+    <li><strong>Reload All</strong>, at the top of the Movies or TV Shows list, reads the whole list from disk again. Use it after adding, removing or renaming folders.</li>
+    <li><strong>Reload</strong>, on a title&rsquo;s right-click menu, reads just that title&rsquo;s metadata and artwork again. It can&rsquo;t follow a folder that was renamed or moved outside MediaScout, because the row still points at the old name; use Reload All for that.</li>
+  </ul>
+  <p>Reload only reads; it never changes anything on disk.</p>
+</section>

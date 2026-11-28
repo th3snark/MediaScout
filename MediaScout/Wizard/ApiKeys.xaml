@@ -1,0 +1,201 @@
+<Page x:Class="MediaScout.Wizard.ApiKeys"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:controls="clr-namespace:MediaScout.Controls"
+      xmlns:wizard="clr-namespace:MediaScout.Wizard"
+      mc:Ignorable="d"
+      d:DesignHeight="425"
+      d:DesignWidth="479"
+      Title="API Keys">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <wizard:WizardBanner />
+
+        <Grid Grid.Column="1"
+              Margin="16,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Label Name="HeaderLabel"
+                   Content="API Keys (Optional)"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Top"
+                   Padding="0"
+                   FontWeight="Bold"
+                   FontSize="18"
+                   Foreground="{StaticResource AppForegroundBrush}" />
+
+            <!-- One shared label column (as in the Settings panels), so all four boxes start at the same left edge. -->
+            <!-- Scrolls instead of overflowing when the text is larger than the window (a high display scale, a long translation). -->
+            <ScrollViewer Grid.Row="1"
+                          VerticalScrollBarVisibility="Auto"
+                          Margin="0,8,0,8">
+            <StackPanel Orientation="Vertical"
+                        VerticalAlignment="Center"
+                        Grid.IsSharedSizeScope="True">
+
+                <!-- The page is optional, so the text says what each key is for and that skipping is fine (it used to say MediaScout
+                     "needs at least one" under a heading that said "Optional"), and that entering one restarts the app. -->
+                <TextBlock Text="MediaScout looks up your movies and TV shows with these services: TMDB for movies, TVDB for TV shows and OpenSubtitles for subtitles. Add the keys for the ones you want to use; for subtitles, enter your own OpenSubtitles account (a free one is enough) instead of a key."
+                           TextWrapping="Wrap"
+                           Foreground="{StaticResource AppForegroundBrush}"
+                           Margin="0,0,0,8" />
+                <TextBlock Text="You can skip this step and add keys later in Tools &gt; Settings &gt; Service Authentication. If you enter a key here, MediaScout restarts when you click Finish so the key takes effect."
+                           TextWrapping="Wrap"
+                           Foreground="{StaticResource AppForegroundBrush}"
+                           Margin="0,0,0,12" />
+
+                <Grid Margin="0,3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"
+                                          SharedSizeGroup="WizardLabel" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Content="_TMDB Token"
+                           Foreground="{StaticResource AppForegroundBrush}"
+                           Target="{Binding ElementName=secretTMDBAuthToken}"
+                           Style="{StaticResource AppSettingsRowLabelStyle}" />
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="WizardShow" />
+                        </Grid.ColumnDefinitions>
+                        <controls:RevealableSecretUserControl x:Name="secretTMDBAuthToken"
+                                                               ToolTip="TMDB's API Read Access Token (v4 auth) from Account Settings &gt; API" />
+                        <CheckBox x:Name="chkShowTMDBAuthToken"
+                                  Grid.Column="1"
+                                  Content="S_how"
+                                  Margin="6,0,0,0"
+                                  Checked="chkShowTMDBAuthToken_Checked"
+                                  Unchecked="chkShowTMDBAuthToken_Checked"
+                                  Style="{StaticResource AppCheckBoxStyle}" />
+                    </Grid>
+                </Grid>
+
+                <Grid Margin="0,3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"
+                                          SharedSizeGroup="WizardLabel" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Content="TVDB _Key"
+                           Foreground="{StaticResource AppForegroundBrush}"
+                           Target="{Binding ElementName=secretTVDBApiKey}"
+                           Style="{StaticResource AppSettingsRowLabelStyle}" />
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="WizardShow" />
+                        </Grid.ColumnDefinitions>
+                        <controls:RevealableSecretUserControl x:Name="secretTVDBApiKey" />
+                        <CheckBox x:Name="chkShowTVDBApiKey"
+                                  Grid.Column="1"
+                                  Content="Sh_ow"
+                                  Margin="6,0,0,0"
+                                  Checked="chkShowTVDBApiKey_Checked"
+                                  Unchecked="chkShowTVDBApiKey_Checked"
+                                  Style="{StaticResource AppCheckBoxStyle}" />
+                    </Grid>
+                </Grid>
+
+                <Grid Margin="0,3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"
+                                          SharedSizeGroup="WizardLabel" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Content="TVDB _Pin"
+                           Foreground="{StaticResource AppForegroundBrush}"
+                           Target="{Binding ElementName=secretTVDBPin}"
+                           Style="{StaticResource AppSettingsRowLabelStyle}" />
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="WizardShow" />
+                        </Grid.ColumnDefinitions>
+                        <controls:RevealableSecretUserControl x:Name="secretTVDBPin" />
+                        <CheckBox x:Name="chkShowTVDBPin"
+                                  Grid.Column="1"
+                                  Content="Sho_w"
+                                  Margin="6,0,0,0"
+                                  Checked="chkShowTVDBPin_Checked"
+                                  Unchecked="chkShowTVDBPin_Checked"
+                                  Style="{StaticResource AppCheckBoxStyle}" />
+                    </Grid>
+                </Grid>
+
+                <Grid Margin="0,3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"
+                                          SharedSizeGroup="WizardLabel" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto"
+                                          SharedSizeGroup="WizardShow" />
+                    </Grid.ColumnDefinitions>
+                    <Label Content="Su_btitles User"
+                           Foreground="{StaticResource AppForegroundBrush}"
+                           Target="{Binding ElementName=txtOpenSubtitlesUsername}"
+                           Style="{StaticResource AppSettingsRowLabelStyle}" />
+                    <TextBox x:Name="txtOpenSubtitlesUsername"
+                             Grid.Column="1"
+                             ToolTip="Your own OpenSubtitles.com username (optional)"
+                             Style="{StaticResource AppTextBoxStyle}" />
+                </Grid>
+
+                <Grid Margin="0,3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"
+                                          SharedSizeGroup="WizardLabel" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Content="Subtitles Passwor_d"
+                           Foreground="{StaticResource AppForegroundBrush}"
+                           Target="{Binding ElementName=secretOpenSubtitlesPassword}"
+                           Style="{StaticResource AppSettingsRowLabelStyle}" />
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="WizardShow" />
+                        </Grid.ColumnDefinitions>
+                        <controls:RevealableSecretUserControl x:Name="secretOpenSubtitlesPassword" />
+                        <CheckBox x:Name="chkShowOpenSubtitlesPassword"
+                                  Grid.Column="1"
+                                  Content="Sh_ow"
+                                  Margin="6,0,0,0"
+                                  Checked="chkShowOpenSubtitlesPassword_Checked"
+                                  Unchecked="chkShowOpenSubtitlesPassword_Checked"
+                                  Style="{StaticResource AppCheckBoxStyle}" />
+                    </Grid>
+                </Grid>
+            </StackPanel>
+            </ScrollViewer>
+
+            <!-- Every page ends with the same footer, bottom right: Back (not on the first page) then Next / Finish. -->
+            <StackPanel Grid.Row="2"
+                        Style="{StaticResource AppDialogFooterStyle}">
+                <Button Name="BackButton"
+                        Content="B_ack"
+                        Click="BackButton_Click"
+                        Style="{StaticResource AppDialogButtonStyle}" />
+                <Button Name="FinishButton"
+                        Content="_Finish"
+                        Click="FinishButton_Click"
+                        Style="{StaticResource AppDialogButtonStyle}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

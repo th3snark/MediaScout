@@ -1,0 +1,67 @@
+<UserControl x:Class="MediaScout.Panels.MovieListPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:panels="clr-namespace:MediaScout.Panels"
+             xmlns:converters="clr-namespace:MediaScout.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="600"
+             d:DesignWidth="900">
+    <!-- ItemTemplate is intentionally left unset on lstMovies (inside MediaListPanel) below -
+         MoviesTemplate still lives in MainWindow.xaml's own Window.Resources (unmoved, so its embedded
+         Click=/MouseDown= handlers keep resolving against MainWindow's class), and a UserControl's
+         own XAML can only resolve {StaticResource} against its own Resources plus Application-scope
+         resources at its own construction time - Window.Resources of whatever window later hosts it
+         isn't reachable. MainWindow.xaml.cs's WireUpPanels() pushes it in via FindResource(...)
+         after this control is constructed and parented. Same reasoning for every Click=/
+         SelectionChanged= handler below being omitted - MainWindow.xaml.cs subscribes the existing,
+         unchanged handler methods via plain C# += instead. See MovieDetailPanel.xaml/
+         MovieFilePanel.xaml for the equivalent comment covering their own controls.
+
+         DataContext here deliberately stays the raw movies collection (set by MainWindow, unchanged)
+         so MediaListPanel's ItemsSource and MovieDetailPanel's/MovieFilePanel's own field bindings
+         keep working via WPF's shared-CollectionView CurrentItem master-detail binding. The new
+         MovieListViewModel instead travels through the separate ViewModel DP below, propagated down
+         to the child panels that need its commands/navigation state. -->
+    <UserControl.Resources>
+        <converters:EnumToVisibilityConverter x:Key="enumToVisibilityConverter" />
+    </UserControl.Resources>
+    <Grid x:Name="gridMovies">
+        <Grid.ColumnDefinitions>
+            <!-- Fixed (not star) starting width, matched to the listPanel action-button row's true
+                 measured DesiredSize (buttonRow.Measure(...) against the app's real AppButtonStyle/
+                 theme resources returns 354.9px, which already includes buttonRow's own Margin="5,0"
+                 - see git history for how that figure was measured) rounded up slightly for
+                 cross-machine font-rendering safety margin. Landing on (near) the true content width
+                 rather than a padded guess is what keeps the leftover space on each side of the
+                 button row even, since buttonRow is left-aligned and its own 5px margin becomes the
+                 gap on both sides once the column stops being wider than the content needs. A star
+                 ratio here either clips the buttons or, sized to avoid clipping, leaves surplus dead
+                 space past them (as 246*/604* and 650*/604* respectively did). The GridSplitter is
+                 still fully free to be dragged to whatever width the user wants afterward; this only
+                 sets where it starts. -->
+            <ColumnDefinition Width="358" />
+            <ColumnDefinition Width="5" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <panels:MediaListPanel x:Name="listPanel"
+                                Grid.Column="0"
+                                ViewModel="{Binding ViewModel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+
+        <GridSplitter x:Name="gridSplitter2"
+                      Grid.Column="1"
+                      HorizontalAlignment="Stretch" />
+
+        <panels:MovieDetailPanel x:Name="movieDetailPanel"
+                                  Grid.Column="2"
+                                  Visibility="{Binding ViewModel.CurrentView, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Converter={StaticResource enumToVisibilityConverter}, ConverterParameter=Detail}"
+                                  ViewModel="{Binding ViewModel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+
+        <panels:MovieFilePanel x:Name="movieFilePanel"
+                                Grid.Column="2"
+                                Visibility="{Binding ViewModel.CurrentView, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Converter={StaticResource enumToVisibilityConverter}, ConverterParameter=FileGallery}"
+                                ViewModel="{Binding ViewModel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+    </Grid>
+</UserControl>

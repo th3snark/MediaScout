@@ -1,0 +1,261 @@
+<UserControl x:Class="MediaScout.Panels.TVShowDetailPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:Controls="clr-namespace:MediaScout.Controls"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             mc:Ignorable="d"
+             d:DesignHeight="600"
+             d:DesignWidth="604">
+    <!-- Same pattern as TVShowListPanel.xaml - see its header comment. ItemTemplate/ContextMenu are
+         left unset here (dtGenre, dtStudio, dtActors, SeriesBackdropMenu, SeriesBannerMenu,
+         SeriesPosterMenu all stay in MainWindow.xaml's Window.Resources, pushed in by
+         MainWindow.xaml.cs's WireUpPanels() via FindResource after construction). The Save button
+         is the one control here bound to a command (ViewModel.SaveTVShowCommand, propagated from
+         TVShowListPanel - see its ViewModel DP) rather than left for MainWindow to wire up, since
+         saving is self-contained model persistence with no dependency on MainWindow's shared
+         operations engine. -->
+    <Grid x:Name="gridTVShowDetail">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="273*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="51*" />
+            <ColumnDefinition Width="106*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="131*" />
+            <ColumnDefinition Width="12" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="22" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="71*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="23*" />
+            <RowDefinition Height="58*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="94*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="226*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="lblTVShowNotProcessed"
+                   Grid.RowSpan="10"
+                   Grid.ColumnSpan="8"
+                   Text="TV Show Not Processed"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Foreground="{StaticResource AppForegroundBrush}"
+                   Background="{StaticResource AppDarkPanelBrush}"
+                   Padding="12,6"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Visibility="{Binding HasMetadata, Converter={StaticResource inverseBoolToVisConverter}}" />
+
+        <Grid x:Name="gridTVShowDetails"
+              Grid.RowSpan="10"
+              Grid.ColumnSpan="8"
+              Visibility="{Binding HasMetadata, Converter={StaticResource boolToVisConverter}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="191*"
+                                  MinWidth="50" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="90*"
+                                  MinWidth="40" />
+                <ColumnDefinition Width="150*"
+                                  MinWidth="40" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="131*"
+                                  MinWidth="50" />
+                <ColumnDefinition Width="12" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="28" />
+                <RowDefinition Height="10" />
+                <!-- txtTVShowDescription's row: Auto, not star-sized, so it grows to fit however much
+                     text the description actually needs instead of clipping/scrolling it within a
+                     fixed proportion of the panel - the artwork/chips/tabs rows below share out
+                     whatever height is left over after this one takes what it needs. Safe as an Auto
+                     row here since a wrapping TextBox always reports a finite desired height, unlike
+                     the Stretch="Uniform" Images further down (which is exactly why those stay
+                     star-sized, not Auto - see MovieFilePanel.xaml's identical warning). -->
+                <RowDefinition Height="Auto"
+                               MinHeight="50" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="40*"
+                               MinHeight="28" />
+                <RowDefinition Height="58*"
+                               MinHeight="20" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="94*"
+                               MinHeight="20" />
+                <RowDefinition Height="10" />
+                <RowDefinition Height="226*"
+                               MinHeight="80" />
+            </Grid.RowDefinitions>
+
+            <TextBox x:Name="txtTVShowTitle"
+                     Grid.Column="1"
+                     Grid.ColumnSpan="2"
+                     Style="{StaticResource TitleTextStyle}"
+                     Text="{Binding Mode=TwoWay, Path=Name, UpdateSourceTrigger=PropertyChanged}"
+                     IsReadOnly="False"
+                     IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+            <StackPanel Orientation="Horizontal"
+                        Grid.Column="2"
+                        Grid.ColumnSpan="5"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                <TextBlock x:Name="lblTVShowFirstAired"
+                           Text="First Aired: "
+                           Style="{StaticResource AppFieldLabelStyle}" />
+                <DatePicker x:Name="dtTVShowFirstAired"
+                            Style="{StaticResource AppDatePickerStyle}"
+                            Text="{Binding Mode=TwoWay, Path=FirstAired, UpdateSourceTrigger=PropertyChanged}"
+                            IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <TextBlock x:Name="lblTVShowRating"
+                           Style="{StaticResource AppFieldLabelStyle}"
+                           Text="Rating: "
+                           Margin="12,0,0,0" />
+                <ui:RatingControl x:Name="rtgTVShowRating"
+                                  Style="{StaticResource AppRatingStyle}"
+                                  Value="{Binding Mode=TwoWay, Path=Rating, Converter={StaticResource conv}}"
+                                  ToolTip="{Binding Rating}"
+                                  IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <Button x:Name="btnSaveTVShow"
+                        Content="_Save"
+                        Height="Auto"
+                        Margin="12,0,1,0"
+                        VerticalAlignment="Center"
+                        Command="{Binding ViewModel.SaveTVShowCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                        Style="{StaticResource AppButtonStyle}">
+                    <Button.IsEnabled>
+                        <MultiBinding Converter="{StaticResource boolAndConverter}">
+                            <Binding Path="MetadataChanged" />
+                            <Binding Path="ViewModel.CanEditMetadata"
+                                     RelativeSource="{RelativeSource AncestorType={x:Type UserControl}}" />
+                        </MultiBinding>
+                    </Button.IsEnabled>
+                </Button>
+            </StackPanel>
+
+            <TextBox x:Name="txtTVShowDescription"
+                     Grid.Row="2"
+                     Grid.Column="1"
+                     Grid.ColumnSpan="6"
+                     Style="{StaticResource DescriptionTextStyle}"
+                     FontSize="{Binding AppFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Text="{Binding Mode=TwoWay, Path=Overview, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding ViewModel.CanEditMetadata, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+
+            <Grid Grid.Row="4"
+                  Grid.RowSpan="4"
+                  Grid.Column="1"
+                  Grid.ColumnSpan="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="4*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Controls:ImageUserControl x:Name="imgTVBackdrop"
+                                           Grid.Column="1"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           PlaceholderText="No Backdrop"
+                                           Stretch="Uniform" />
+                <Controls:ImageUserControl x:Name="imgTVBanner"
+                                           Grid.Column="3"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           PlaceholderText="No Banner"
+                                           Stretch="Uniform" />
+                <Controls:ImageUserControl x:Name="imgTVPoster"
+                                           Grid.Column="5"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                       PlaceholderText="No Poster"
+                                       Stretch="Uniform" />
+            </Grid>
+
+            <TabControl x:Name="tcTVShowCategories"
+                        Grid.Row="9"
+                        Grid.Column="1"
+                        Height="Auto"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Width="Auto"
+                        Margin="0"
+                        TabStripPlacement="Bottom"
+                        Background="{x:Null}">
+                <TabItem x:Name="tbTVShowGenre"
+                         Header="Genre"
+                         Style="{StaticResource AppTabItemStyle}">
+                    <ListBox x:Name="lstTVShowGenre"
+                             Style="{StaticResource VerticalItemsList}"
+                             Foreground="{StaticResource AppForegroundBrush}"
+                             Background="{StaticResource TBackground}"
+                             BorderThickness="0"
+                             HorizontalContentAlignment="Stretch"
+                             IsSynchronizedWithCurrentItem="False"
+                             ItemsSource="{Binding GenreCollection}" />
+                </TabItem>
+                <TabItem x:Name="tbTVShowNetwork"
+                         Header="Network"
+                         Style="{StaticResource AppTabItemStyle}">
+                    <ListBox x:Name="lstTVShowNetwork"
+                             Style="{StaticResource VerticalItemsList}"
+                             Foreground="{StaticResource AppForegroundBrush}"
+                             Background="{StaticResource TBackground}"
+                             BorderThickness="0"
+                             HorizontalContentAlignment="Stretch"
+                             IsSynchronizedWithCurrentItem="False"
+                             ItemsSource="{Binding NetworkCollection}" />
+                </TabItem>
+            </TabControl>
+
+            <TabControl x:Name="tcTVShowPersons"
+                        Grid.Row="9"
+                        Grid.Column="3"
+                        Grid.ColumnSpan="4"
+                        Background="{x:Null}"
+                        Height="Auto"
+                        HorizontalAlignment="Stretch"
+                        Margin="0"
+                        TabStripPlacement="Bottom"
+                        VerticalAlignment="Stretch"
+                        Width="Auto">
+                <TabItem x:Name="tbTVShowActors"
+                         Header="Cast"
+                         Style="{StaticResource AppTabItemStyle}">
+                    <ListBox x:Name="lstTVActors"
+                             Background="{StaticResource TBackground}"
+                             BorderThickness="0"
+                             Focusable="False"
+                             HorizontalContentAlignment="Stretch"
+                             IsSynchronizedWithCurrentItem="True"
+                             ItemContainerStyle="{StaticResource NonSelectableListBoxItemStyle}"
+                             ItemsSource="{Binding ActorCollection}" />
+                </TabItem>
+                <TabItem x:Name="tbTVShowCrew"
+                         Header="Crew"
+                         Style="{StaticResource AppTabItemStyle}">
+                    <ListBox x:Name="lstTVCrew"
+                             Background="{StaticResource TBackground}"
+                             BorderThickness="0"
+                             Focusable="False"
+                             HorizontalContentAlignment="Stretch"
+                             IsSynchronizedWithCurrentItem="True"
+                             ItemContainerStyle="{StaticResource NonSelectableListBoxItemStyle}"
+                             ItemsSource="{Binding CrewCollection}" />
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+    </Grid>
+</UserControl>

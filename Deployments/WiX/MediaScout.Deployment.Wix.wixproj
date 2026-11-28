@@ -1,0 +1,27 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!-- An alternative to the Velopack installer: a per-user Windows Installer (.msi) built from the same self-contained publish.
+       It is NOT part of the solution, CI or the release workflow - build it by hand (see README.md). -->
+  <PropertyGroup>
+    <OutputName>MediaScout</OutputName>
+    <OutputType>Package</OutputType>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- A per-user install puts its files in the user profile, which the ICE38 / ICE64 / ICE91 validation rules (written for
+         per-machine packages) flag; suppressing them is the documented approach for per-user packages. -->
+    <SuppressIces>ICE38;ICE64;ICE91</SuppressIces>
+
+    <MediaScoutAppProject>$(MSBuildThisFileDirectory)..\..\MediaScout\MediaScout.csproj</MediaScoutAppProject>
+    <MediaScoutIcon>$(MSBuildThisFileDirectory)..\..\MediaScout\Resources\Icon\media-scout-icon.ico</MediaScoutIcon>
+    <PublishDir>$(MSBuildThisFileDirectory)publish\</PublishDir>
+
+    <!-- Three-part MSI version; keep it equal to <Version> in "MediaScout\MediaScout.csproj" (and Velopack's PackVersion). -->
+    <ProductVersion Condition="'$(ProductVersion)' == ''">3.2.7</ProductVersion>
+    <DefineConstants>$(DefineConstants);ProductVersion=$(ProductVersion);PublishDir=$(PublishDir);MediaScoutIcon=$(MediaScoutIcon)</DefineConstants>
+  </PropertyGroup>
+
+  <Target Name="PublishMediaScoutApp" BeforeTargets="BeforeBuild" Condition="'$(SkipPublish)' != 'true'">
+    <Exec Command="dotnet publish &quot;$(MediaScoutAppProject)&quot; -c Release -r win-x64 --self-contained true -o &quot;$(PublishDir)&quot;" />
+  </Target>
+
+</Project>

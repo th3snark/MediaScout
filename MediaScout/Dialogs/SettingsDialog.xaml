@@ -1,0 +1,92 @@
+<Window x:Class="MediaScout.SettingsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        xmlns:settingsPanels="clr-namespace:MediaScout.SettingsPanels"
+        Title="{x:Static h:DialogNames.SettingsTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.SettingsId}"
+        Height="800"
+        Width="960"
+        MinHeight="580"
+        MinWidth="860"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing"
+        Background="{StaticResource AppWindowBackgroundBrush}">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabControl x:Name="tcSettings"
+                    Grid.Row="0"
+                    TabStripPlacement="Left"
+                    Style="{StaticResource AppLeftTabControlStyle}">
+
+            <TabItem Header="General"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsGeneralPanel x:Name="generalPanel" />
+            </TabItem>
+
+            <TabItem Header="Metadata"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsMetadataPanel x:Name="metadataPanel" />
+            </TabItem>
+
+            <TabItem Header="Movies"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsMoviesPanel x:Name="moviesPanel" />
+            </TabItem>
+
+            <TabItem Header="TV Shows"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsTVShowsPanel x:Name="tvShowsPanel" />
+            </TabItem>
+
+            <TabItem Header="Folder Monitoring"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsFolderMonitoringPanel x:Name="folderMonitoringPanel" />
+            </TabItem>
+
+            <TabItem Header="Service Authentication"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsServiceAuthenticationPanel x:Name="serviceAuthenticationPanel" />
+            </TabItem>
+
+            <TabItem Header="Subtitles"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsSubtitlesPanel x:Name="subtitlesPanel" />
+            </TabItem>
+
+            <TabItem Header="Cache"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsCachePanel x:Name="cachePanel" />
+            </TabItem>
+
+            <TabItem Header="Transcript"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsTranscriptPanel x:Name="transcriptPanel" />
+            </TabItem>
+
+            <TabItem Header="Presets"
+                     Style="{StaticResource AppSettingsTabItemStyle}">
+                <settingsPanels:SettingsPresetsPanel x:Name="presetsPanel" />
+            </TabItem>
+
+        </TabControl>
+
+        <StackPanel Grid.Row="1"
+                    Style="{StaticResource AppDialogFooterStyle}">
+            <Button x:Name="btnClose"
+                    Content="Close"
+                    IsDefault="True"
+                    IsCancel="True"
+                    Click="btnClose_Click"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</Window>

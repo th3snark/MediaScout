@@ -1,0 +1,46 @@
+---
+layout: base.njk
+title: Download
+permalink: /download/
+---
+<section class="page-header">
+  <h1>Download MediaScout</h1>
+  <p>Windows 10/11, 64-bit.</p>
+</section>
+
+<section class="download-panel">
+  <a class="button button--primary button--large" href="{{ site.downloadsBaseUrl }}/MediaScout-win-Setup.exe">
+    Download Setup.exe
+  </a>
+  <a class="button button--secondary" href="{{ site.downloadsBaseUrl }}/MediaScout-win-Portable.zip">
+    Download portable .zip instead
+  </a>
+
+  <p class="download-meta" id="download-meta">
+    <span id="download-version"></span>
+  </p>
+
+  <details class="verify-download" id="verify-download" hidden>
+    <summary>Verify your download</summary>
+    <p>SHA-256 checksums of the current release. In PowerShell, run <code>Get-FileHash .\MediaScout-win-Setup.exe</code> and compare.</p>
+    <p>Setup.exe:<br><code id="download-sha256-setup"></code></p>
+    <p>Portable .zip:<br><code id="download-sha256-portable"></code></p>
+  </details>
+</section>
+
+<section class="content-card">
+  <h2>Installing &amp; updating</h2>
+  <p>
+    Run <code>MediaScout-win-Setup.exe</code> and follow the installer. Prefer not to install?
+    The portable <code>.zip</code> can be extracted and run from anywhere &mdash; no installer required.
+  </p>
+  <p>
+    MediaScout is free, with every feature, whether or not you support it. If it is useful to you, you can
+    <a href="https://buymeacoffee.com/th3snark" target="_blank" rel="noopener">support its development</a>
+    with a voluntary tip, or through
+    <a href="https://github.com/sponsors/th3snark" target="_blank" rel="noopener">GitHub Sponsors</a>;
+    nothing is given in return.
+  </p>
+</section>
+
+<script src="/assets/download.js" defer></script>

@@ -1,0 +1,192 @@
+﻿<Window x:Class="MediaScout.MetadataServicesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        Title="{x:Static h:DialogNames.MetadataServicesTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.MetadataServicesId}"
+        SizeToContent="Height"
+        MaxHeight="{x:Static SystemParameters.MaximizedPrimaryScreenHeight}"
+        Width="520"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource AppWindowBackgroundBrush}"
+        ResizeMode="NoResize"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <!-- A version line's label, muted so the value beside it stands out. -->
+        <Style x:Key="serviceLabelStyle"
+               TargetType="TextBlock">
+            <Setter Property="Foreground"
+                    Value="{StaticResource AppSecondaryForegroundBrush}" />
+            <Setter Property="Margin"
+                    Value="0,0,16,0" />
+        </Style>
+
+        <Style x:Key="serviceValueStyle"
+               TargetType="TextBlock">
+            <Setter Property="Foreground"
+                    Value="{StaticResource AppForegroundBrush}" />
+            <Setter Property="TextWrapping"
+                    Value="Wrap" />
+        </Style>
+
+        <!-- The check's outcome: always words, and coloured as well - green when this build is current, orange when the provider
+             has published a newer spec, red when the check failed, muted while it runs or when versions could not be compared. -->
+        <Style x:Key="serviceStatusStyle"
+               TargetType="TextBlock"
+               BasedOn="{StaticResource serviceValueStyle}">
+            <Setter Property="FontWeight"
+                    Value="SemiBold" />
+            <Setter Property="Foreground"
+                    Value="{StaticResource AppSecondaryForegroundBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}"
+                             Value="UpToDate">
+                    <Setter Property="Foreground"
+                            Value="{StaticResource AppSuccessBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}"
+                             Value="NewerAvailable">
+                    <Setter Property="Foreground"
+                            Value="{StaticResource AppAccentBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}"
+                             Value="Unavailable">
+                    <Setter Property="Foreground"
+                            Value="{StaticResource AppErrorBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- One card per service (TMDB, TVDB): heading with its Refresh button beside it, then the version lines as label and
+             value columns. The label column is shared by both cards (Grid.IsSharedSizeScope on the list), so the values line up
+             from one card to the next. -->
+        <DataTemplate x:Key="serviceCardTemplate">
+            <Border Background="{StaticResource AppDarkPanelBrush}"
+                    CornerRadius="6"
+                    Padding="16"
+                    Margin="0,6">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Title}"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource AppForegroundBrush}"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Content="Refresh"
+                                Margin="12,0,0,0"
+                                Command="{Binding RefreshCommand}"
+                                AutomationProperties.Name="{Binding RefreshName}"
+                                Style="{StaticResource AppDialogButtonStyle}" />
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="ServiceLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="API major version"
+                                   Style="{StaticResource serviceLabelStyle}" />
+                        <TextBlock Grid.Row="0"
+                                   Grid.Column="1"
+                                   Text="{Binding ApiVersion}"
+                                   Style="{StaticResource serviceValueStyle}" />
+
+                        <TextBlock Grid.Row="1"
+                                   Margin="0,4,16,0"
+                                   Text="Built against API version"
+                                   Style="{StaticResource serviceLabelStyle}" />
+                        <TextBlock Grid.Row="1"
+                                   Grid.Column="1"
+                                   Margin="0,4,0,0"
+                                   Text="{Binding BuiltAgainst}"
+                                   Style="{StaticResource serviceValueStyle}" />
+
+                        <TextBlock Grid.Row="2"
+                                   Margin="0,4,16,0"
+                                   Text="Service library version"
+                                   Style="{StaticResource serviceLabelStyle}" />
+                        <TextBlock Grid.Row="2"
+                                   Grid.Column="1"
+                                   Margin="0,4,0,0"
+                                   Text="{Binding LibraryVersion}"
+                                   Style="{StaticResource serviceValueStyle}" />
+
+                        <TextBlock Grid.Row="3"
+                                   Margin="0,4,16,0"
+                                   Text="Latest published spec"
+                                   Style="{StaticResource serviceLabelStyle}" />
+                        <TextBlock Grid.Row="3"
+                                   Grid.Column="1"
+                                   Margin="0,4,0,0"
+                                   Text="{Binding LatestSpec}"
+                                   Style="{StaticResource serviceValueStyle}" />
+
+                        <TextBlock Grid.Row="4"
+                                   Margin="0,4,16,0"
+                                   Text="Status"
+                                   Style="{StaticResource serviceLabelStyle}" />
+                        <TextBlock Grid.Row="4"
+                                   Grid.Column="1"
+                                   Margin="0,4,0,0"
+                                   Text="{Binding StatusText}"
+                                   Style="{StaticResource serviceStatusStyle}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Details of the TMDB and TVDB metadata services this build of MediaScout uses, and how current each is against its provider's published API."
+                   TextWrapping="Wrap"
+                   Foreground="{StaticResource AppForegroundBrush}"
+                   Margin="0,0,0,6" />
+
+        <!-- The window sizes to its content, so both cards show without scrolling; the scroll bar is only a safety net for
+             larger text or a short screen (the window is capped at the screen height). Each card has a 6px margin above and
+             below it, which with the intro text's 6px bottom margin makes the usual 12px gap. -->
+        <ScrollViewer x:Name="scrollServices"
+                      Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Services}"
+                          ItemTemplate="{StaticResource serviceCardTemplate}"
+                          Grid.IsSharedSizeScope="True"
+                          Focusable="False" />
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2"
+                    Style="{StaticResource AppDialogFooterStyle}">
+            <Button Name="btnClose"
+                    Content="Close"
+                    Click="btnClose_Click"
+                    IsDefault="True"
+                    IsCancel="True"
+                    Margin="0"
+                    Style="{StaticResource AppDialogButtonStyle}" />
+        </StackPanel>
+    </Grid>
+</Window>

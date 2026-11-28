@@ -1,0 +1,131 @@
+﻿<UserControl x:Class="MediaScout.SettingsPanels.SettingsPresetsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Vertical"
+                    Grid.IsSharedSizeScope="True">
+
+            <GroupBox Header="Current preset"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Label x:Name="lblActivePreset"
+                           Content="{Binding ActivePresetHeading}"
+                           ToolTip="The preset your settings came from. (modified) means you have&#10;changed settings since it was saved or opened."
+                           Style="{StaticResource AppDialogHeadingStyle}" />
+                    <TextBlock x:Name="txtActivePresetDetail"
+                               Text="{Binding ActivePresetDetail}"
+                               Style="{StaticResource AppDialogNoteTextStyle}" />
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Presets"
+                      Style="{StaticResource AppSettingsGroupBoxStyle}">
+                <StackPanel Orientation="Vertical"
+                            Style="{StaticResource AppSettingsRowPanelStyle}">
+                    <Grid Style="{StaticResource AppSettingsRowStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="_Preset"
+                               Target="{Binding ElementName=cboPresets}"
+                               Style="{StaticResource AppSettingsRowLabelStyle}" />
+                        <ComboBox x:Name="cboPresets"
+                                  ToolTip="Choose a preset to read its description.&#10;Use Open to apply it to your settings."
+                                  Grid.Column="1"
+                                  IsEditable="False"
+                                  HorizontalContentAlignment="Stretch"
+                                  DisplayMemberPath="DisplayLabel"
+                                  ItemsSource="{Binding Presets}"
+                                  SelectedItem="{Binding SelectedPreset}"
+                                  Style="{StaticResource AppComboBoxStyle}" />
+                    </Grid>
+
+                    <Grid Style="{StaticResource AppSettingsRowStyle}"
+                          Margin="0,20,0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="SettingsLabel" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Description"
+                               Style="{StaticResource AppSettingsRowLabelStyle}"
+                               VerticalAlignment="Top" />
+                        <TextBox x:Name="txtDescription"
+                                 Text="{Binding Description, Mode=OneWay}"
+                                 ToolTip="What the selected preset does (read-only)."
+                                 Grid.Column="1"
+                                 Height="170"
+                                 VerticalAlignment="Top"
+                                 IsReadOnly="True"
+                                 Focusable="False"
+                                 TextWrapping="Wrap"
+                                 AcceptsReturn="True"
+                                 VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Style="{StaticResource AppTextBoxStyle}" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,12,0,0">
+                        <Button x:Name="btnOpen"
+                                Content="_Open"
+                                Margin="0,0,8,0"
+                                ToolTip="Apply the selected preset's settings, overwriting your current setup"
+                                Command="{Binding OpenCommand}"
+                                Style="{StaticResource AppDialogButtonStyle}" />
+                        <Button x:Name="btnSave"
+                                Content="_Save"
+                                Margin="0,0,8,0"
+                                ToolTip="Save your current settings to the current preset.&#10;For a built-in preset this saves a new copy instead."
+                                Command="{Binding SaveCommand}"
+                                Style="{StaticResource AppDialogButtonStyle}" />
+                        <Button x:Name="btnSaveAs"
+                                Content="Save _As..."
+                                Margin="0,0,8,0"
+                                ToolTip="Save your current settings as a new preset"
+                                Command="{Binding SaveAsCommand}"
+                                Style="{StaticResource AppDialogButtonStyle}" />
+                        <Button x:Name="btnDelete"
+                                Content="_Delete"
+                                ToolTip="Delete the selected preset"
+                                Margin="0"
+                                Command="{Binding DeleteCommand}"
+                                Style="{StaticResource AppDialogButtonStyle}" />
+                    </StackPanel>
+
+                    <CheckBox x:Name="chkConfirmPresetSave"
+                              Content="As_k Before Save Replaces a Preset"
+                              Margin="0,10,0,0"
+                              ToolTip="Save names the preset and lists what differs, then asks&#10;before replacing it. Ticking &quot;Don't ask again&quot; in that&#10;question unchecks this; check it to be asked again."
+                              IsChecked="{Binding ConfirmPresetSave}"
+                              Style="{StaticResource AppSettingsCheckBoxStyle}" />
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,14,0,0">
+                        <Button x:Name="btnOpenFolder"
+                                Content="Open Preset _Folder"
+                                Margin="0,0,8,0"
+                                ToolTip="Open the folder where preset files are stored, so you can&#10;rename, back up, or remove them directly"
+                                Command="{Binding OpenFolderCommand}"
+                                Style="{StaticResource AppDialogButtonStyle}" />
+                        <Button x:Name="btnRestoreBuiltInPresets"
+                                Content="_Restore Built-in Presets"
+                                Margin="0"
+                                ToolTip="Recreate MediaScout's built-in presets - Default, Organize +&#10;Artwork, its Metadata variants, and Full Automation - with&#10;their original settings"
+                                Command="{Binding RestoreBuiltInPresetsCommand}"
+                                Style="{StaticResource AppDialogButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

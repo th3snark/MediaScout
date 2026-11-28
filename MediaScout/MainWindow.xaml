@@ -1,0 +1,1239 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        xmlns:Controls="clr-namespace:MediaScout.Controls"
+        xmlns:panels="clr-namespace:MediaScout.Panels"
+        xmlns:xcad="https://github.com/Dirkster99/AvalonDock"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        x:Class="MediaScout.MainWindow"
+        Title="{x:Static h:DialogNames.MainTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.MainId}"
+        Loaded="WindowLoaded"
+        Closed="WindowClosed"
+        ContentRendered="WindowRendered"
+        Width="885"
+        Height="682"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        WindowStartupLocation="CenterScreen"
+        Margin="0"
+        Background="{StaticResource AppWindowBackgroundBrush}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <XmlDataProvider x:Key="LanguagesDS"
+                             XmlDataProvider.Source="/MediaScout;component/Resources/Asset/languages.xml" />
+            <BitmapImage x:Key="PauseImage"
+                         UriSource="/MediaScout;component/Resources/Raster/pause.png" />
+            <BitmapImage x:Key="PlayImage"
+                         UriSource="/MediaScout;component/Resources/Raster/play.png" />
+            <!-- Glossy-orb icon set shared with the taskbar JumpList (Resources/Icon/movies.ico/
+                 tv-show.ico/cancel.ico/cancel-all.ico/pause.ico/resume.ico) - distinct from
+                 PauseImage/PlayImage above, which stay flat/monochrome for the taskbar thumbnail
+                 hover buttons. -->
+            <BitmapImage x:Key="PauseIconImage"
+                         UriSource="/MediaScout;component/Resources/Icon/pause.ico" />
+            <BitmapImage x:Key="ResumeIconImage"
+                         UriSource="/MediaScout;component/Resources/Icon/resume.ico" />
+            <BitmapImage x:Key="imgoverlay"
+                         UriSource="/MediaScout;component/Resources/Icon/refresh.ico" />
+            <BitmapImage x:Key="imgposter"
+                         UriSource="/MediaScout;component/Resources/Raster/poster.png" />
+            <BitmapImage x:Key="imgactor"
+                         UriSource="/MediaScout;component/Resources/Raster/actor-default.png" />
+            <ContextMenu x:Key="UnsortedEpisodeCollectionMenu">
+                <MenuItem Header="Episodes"
+                          Click="ViewSeasons" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Fetch"
+                          Click="FetchSelectedTV" />
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedTV" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedTV" />
+                <MenuItem Header="Reload"
+                          Click="ReloadSelectedTV" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenTVShow" />
+            </ContextMenu>
+            <ContextMenu x:Key="MultipleSeriesMenu">
+                <MenuItem Header="Fetch"
+                          Click="FetchSelectedTVs" />
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedTVs" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedTVs" />
+                <MenuItem Header="Reload"
+                          Click="ReloadSelectedTVs" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Clear Naming Overrides"
+                          Click="ClearSelectedTVNamingOverrides" />
+            </ContextMenu>
+            <ContextMenu x:Key="SeriesMenu">
+                <MenuItem Header="Seasons"
+                          Click="ViewSeasons" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Fetch"
+                          Click="FetchSelectedTV" />
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedTV" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedTV" />
+                <MenuItem Header="Reload"
+                          Click="ReloadSelectedTV" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenTVShow" />
+                <MenuItem Header="Open In TVDb"
+                          Click="OpenTVDb" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Naming Overrides..."
+                          Click="TVNamingOverrides" />
+                <MenuItem Header="Clear Naming Overrides"
+                          Style="{StaticResource AppClearOverridesMenuItemStyle}"
+                          Click="ClearTVNamingOverrides" />
+            </ContextMenu>
+            <ContextMenu x:Key="SeriesPosterMenu">
+                <MenuItem Header="Change Poster..."
+                          Click="ChangeSelectedTVPoster" />
+                <MenuItem Header="Remove Poster"
+                          Click="RemoveSelectedTVPoster" />
+            </ContextMenu>
+            <ContextMenu x:Key="SeriesBackdropMenu">
+                <MenuItem Header="Change Backdrop..."
+                          Click="ChangeSelectedTVBackdrop" />
+                <MenuItem Header="Remove Backdrop"
+                          Click="RemoveSelectedTVBackdrop" />
+            </ContextMenu>
+            <ContextMenu x:Key="SeriesBannerMenu">
+                <MenuItem Header="Change Banner..."
+                          Click="ChangeSelectedTVBanner" />
+                <MenuItem Header="Remove Banner"
+                          Click="RemoveSelectedTVBanner" />
+            </ContextMenu>
+            <ContextMenu x:Key="MultipleSeasonsMenu">
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedSeasons" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedSeasons" />
+            </ContextMenu>
+            <ContextMenu x:Key="SeasonsMenu">
+                <MenuItem Header="Episodes"
+                          Click="ViewEpisodes" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedSeason" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedSeason" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenSeason" />
+                <MenuItem Header="Open Metadata In Explorer"
+                          Click="OpenSeasonMetadata" />
+            </ContextMenu>
+            <!-- Verbatim duplicate of SeasonsMenu, dedicated to the Seasons Details grid
+                 (dgSeasonsDetails, TVShowSeasonsPanel.xaml) - NOT a shared instance with SeasonsMenu,
+                 which is also used directly by the Large/Small gallery-tile DataTemplates
+                 (SeasonsTemplate/SeasonsSmallTemplate). DataGridColumnChooserBehavior (see
+                 TVShowSeasonsPanel.xaml's dgSeasonsDetails) permanently mutates whatever ContextMenu
+                 it's given by inserting "Show Columns"/"Lock Column Widths" items - sharing SeasonsMenu
+                 here would leak those onto the gallery tiles' right-click menu too. Keep this menu's
+                 MenuItem content and order in sync with SeasonsMenu by hand - the busy-gating index
+                 list below (GatedMenuItems("SeasonsDetailsMenu", ...) in MainWindow.xaml.cs) assumes
+                 identical indices to SeasonsMenu's own list. Process/Strip here (and Fetch/Process/Strip
+                 in EpisodesDetailsMenu, Process/Strip in MovieFilesDetailsMenu) use the *Details_Click
+                 handlers instead of the single-item ones: a DataGrid has one menu for any selection,
+                 so those handlers pick the single or multiple-selection action by how many rows are
+                 selected (see RouteBySelection in MainWindow.xaml.cs). -->
+            <ContextMenu x:Key="SeasonsDetailsMenu">
+                <MenuItem Header="Episodes"
+                          Click="ViewEpisodes" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Process"
+                          Click="ProcessSeasonsDetails" />
+                <MenuItem Header="Strip"
+                          Click="StripSeasonsDetails" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenSeason" />
+                <MenuItem Header="Open Metadata In Explorer"
+                          Click="OpenSeasonMetadata" />
+            </ContextMenu>
+            <!-- Gives the Seasons Details grid's rows (dgSeasonsDetails, TVShowSeasonsPanel.xaml)
+                 the same right-click menu as an individual season tile - pushed in via
+                 WireUpPanels() like every other Window.Resources-sourced ItemTemplate/ContextMenu,
+                 since a UserControl's own XAML can't resolve a Window.Resources StaticResource at
+                 its own construction time (see TVShowSeasonsPanel.xaml's header comment). The
+                 EventSetter forces row selection on right-click first - DataGridRow doesn't select
+                 on right-click by default, and SeasonsDetailsMenu' MenuItem.Click handlers all act on
+                 whatever's currently selected (_selectedSeason etc.), not on the ContextMenu's own
+                 DataContext. ContextMenu itself is no longer set here - it's assigned directly on the
+                 grid from WireUpPanels() (SeasonsDetailsMenu), since DataGridColumnChooserBehavior needs
+                 DataGrid.ContextMenu (not DataGridRow.ContextMenu) to inject its "Show Columns" menu
+                 into. MouseDoubleClick gives a row the same "drill into Episodes" behavior as
+                 double-clicking a season tile (SeasonTilePressed) - by the time this fires, the
+                 row's own click has already updated _selectedSeason via
+                 IsSynchronizedWithCurrentItem/SeasonsSelectionChanged, same as the gallery view. -->
+            <Style x:Key="dgSeasonsDetailsRowStyle"
+                   TargetType="DataGridRow"
+                   BasedOn="{StaticResource AppLightDataGridRowStyle}">
+                <EventSetter Event="PreviewMouseRightButtonDown"
+                             Handler="DataGridRow_PreviewMouseRightButtonDown" />
+                <EventSetter Event="MouseDoubleClick"
+                             Handler="SeasonsDetailsRow_DoubleClick" />
+            </Style>
+            <ContextMenu x:Key="MultipleEpisodesMenu">
+                <MenuItem Header="Fetch"
+                          Click="FetchSelectedEpisodes" />
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedEpisodes" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedEpisodes" />
+            </ContextMenu>
+            <ContextMenu x:Key="EpisodesMenu">
+                <MenuItem Header="Fetch"
+                          Click="FetchSelectedEpisode" />
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedEpisode" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedEpisode" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Change Subtitle..."
+                          Click="ChangeEpisodeSubtitle" />
+                <MenuItem Header="Manage Subtitles..."
+                          Click="ManageEpisodeSubtitles" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenEpisode" />
+                <MenuItem Header="Open XML Metadata In Explorer"
+                          Click="OpenEpisodeXMLMetadata" />
+            </ContextMenu>
+            <!-- Verbatim duplicate of EpisodesMenu, dedicated to the Episodes Details grid
+                 (dgEpisodesDetails, TVShowEpisodesPanel.xaml) - NOT a shared instance with EpisodesMenu,
+                 which is also used directly by the Large/Small gallery-tile DataTemplates
+                 (EpisodesTemplate/EpisodesSmallTemplate). DataGridColumnChooserBehavior (see
+                 TVShowEpisodesPanel.xaml's dgEpisodesDetails) permanently mutates whatever ContextMenu
+                 it's given by inserting "Show Columns"/"Lock Column Widths" items - sharing EpisodesMenu
+                 here would leak those onto the gallery tiles' right-click menu too. Keep this menu's
+                 MenuItem content and order in sync with EpisodesMenu by hand - the busy-gating index
+                 list below (GatedMenuItems("EpisodesDetailsMenu", ...) in MainWindow.xaml.cs) assumes
+                 identical indices to EpisodesMenu's own list. -->
+            <ContextMenu x:Key="EpisodesDetailsMenu">
+                <MenuItem Header="Fetch"
+                          Click="FetchEpisodesDetails" />
+                <MenuItem Header="Process"
+                          Click="ProcessEpisodesDetails" />
+                <MenuItem Header="Strip"
+                          Click="StripEpisodesDetails" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Change Subtitle..."
+                          Click="ChangeEpisodeSubtitle" />
+                <MenuItem Header="Manage Subtitles..."
+                          Click="ManageEpisodeSubtitles" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenEpisode" />
+                <MenuItem Header="Open XML Metadata In Explorer"
+                          Click="OpenEpisodeXMLMetadata" />
+            </ContextMenu>
+            <!-- Same reasoning as dgSeasonsDetailsRowStyle above, for the Episodes Details grid
+                 (dgEpisodesDetails, TVShowEpisodesPanel.xaml). ContextMenu is no longer set here - it's
+                 assigned directly on the grid itself from WireUpPanels() (EpisodesDetailsMenu). -->
+            <Style x:Key="dgEpisodesDetailsRowStyle"
+                   TargetType="DataGridRow"
+                   BasedOn="{StaticResource AppLightDataGridRowStyle}">
+                <EventSetter Event="PreviewMouseRightButtonDown"
+                             Handler="DataGridRow_PreviewMouseRightButtonDown" />
+            </Style>
+            <ContextMenu x:Key="UnsortedFilesCollectionMenu">
+                <MenuItem Header="Fetch"
+                          Click="FetchSelectedMovie" />
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedMovie" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedMovie" />
+                <MenuItem Header="Reload"
+                          Click="ReloadSelectedMovie" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenMovie" />
+            </ContextMenu>
+            <ContextMenu x:Key="MultipleMoviesMenu">
+                <MenuItem Header="Fetch"
+                          Click="FetchSelectedMovies" />
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedMovies" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedMovies" />
+                <MenuItem Header="Reload"
+                          Click="ReloadSelectedMovies" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Clear Naming Overrides"
+                          Click="ClearSelectedMovieNamingOverrides" />
+            </ContextMenu>
+            <ContextMenu x:Key="MoviePosterMenu">
+                <MenuItem Header="Change Poster..."
+                          Click="ChangeMoviePoster" />
+                <MenuItem Header="Remove Poster"
+                          Click="RemoveMoviePoster" />
+            </ContextMenu>
+            <ContextMenu x:Key="MovieBackdropMenu">
+                <MenuItem Header="Change Backdrop..."
+                          Click="ChangeMovieBackdrop" />
+                <MenuItem Header="Remove Backdrop"
+                          Click="RemoveMovieBackdrop" />
+            </ContextMenu>
+            <ContextMenu x:Key="MoviesMenu">
+                <MenuItem Header="Fetch"
+                          Click="FetchSelectedMovie" />
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedMovie" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedMovie" />
+                <MenuItem Header="Reload"
+                          Click="ReloadSelectedMovie" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenMovie" />
+                <MenuItem Header="Open In TMDb"
+                          Click="OpenTMDb" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Naming Overrides..."
+                          Click="MovieNamingOverrides" />
+                <MenuItem Header="Clear Naming Overrides"
+                          Style="{StaticResource AppClearOverridesMenuItemStyle}"
+                          Click="ClearMovieNamingOverrides" />
+            </ContextMenu>
+            <ContextMenu x:Key="MultipleMovieFilesMenu">
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedMovieFiles" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedMovieFiles" />
+            </ContextMenu>
+            <ContextMenu x:Key="MovieFilesMenu">
+                <MenuItem Header="Process"
+                          Click="ProcessSelectedMovieFile" />
+                <MenuItem Header="Strip"
+                          Click="StripSelectedMovieFile" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Change Subtitle..."
+                          Click="ChangeMovieFileSubtitle" />
+                <MenuItem Header="Manage Subtitles..."
+                          Click="ManageMovieFileSubtitles" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenMovie" />
+            </ContextMenu>
+            <!-- Verbatim duplicate of MovieFilesMenu, dedicated to the Movie Files Details grid
+                 (dgMovieFilesDetails, MovieFilePanel.xaml) - NOT a shared instance with MovieFilesMenu,
+                 which is also used directly by the Large/Small gallery-tile DataTemplates
+                 (MovieFilesTemplate/MovieFilesSmallTemplate). DataGridColumnChooserBehavior (see
+                 MovieFilePanel.xaml's dgMovieFilesDetails) permanently mutates whatever ContextMenu
+                 it's given by inserting "Show Columns"/"Lock Column Widths" items - sharing MovieFilesMenu
+                 here would leak those onto the gallery tiles' right-click menu too. Keep this menu's
+                 MenuItem content and order in sync with MovieFilesMenu by hand - the busy-gating index
+                 list below (GatedMenuItems("MovieFilesDetailsMenu", ...) in MainWindow.xaml.cs) assumes
+                 identical indices to MovieFilesMenu's own list. -->
+            <ContextMenu x:Key="MovieFilesDetailsMenu">
+                <MenuItem Header="Process"
+                          Click="ProcessMovieFilesDetails" />
+                <MenuItem Header="Strip"
+                          Click="StripMovieFilesDetails" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Change Subtitle..."
+                          Click="ChangeMovieFileSubtitle" />
+                <MenuItem Header="Manage Subtitles..."
+                          Click="ManageMovieFileSubtitles" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenMovie" />
+            </ContextMenu>
+            <!-- Same reasoning as dgSeasonsDetailsRowStyle above, for the Movie Files Details grid
+                 (dgMovieFilesDetails, MovieFilePanel.xaml). ContextMenu is no longer set here - it's
+                 assigned directly on the grid itself from MainWindow.xaml.cs's WireUpPanels()
+                 (MovieFilesDetailsMenu), since DataGridColumnChooserBehavior needs DataGrid.ContextMenu
+                 (not DataGridRow.ContextMenu) to inject its "Show Columns" menu into. -->
+            <Style x:Key="dgMovieFilesDetailsRowStyle"
+                   TargetType="DataGridRow"
+                   BasedOn="{StaticResource AppLightDataGridRowStyle}">
+                <EventSetter Event="PreviewMouseRightButtonDown"
+                             Handler="DataGridRow_PreviewMouseRightButtonDown" />
+            </Style>
+            <ContextMenu x:Key="MovieFilePosterMenu">
+                <MenuItem Header="Change Poster..."
+                          Click="ChangeMovieFilePoster" />
+                <MenuItem Header="Remove Poster"
+                          Click="RemoveMovieFilePoster" />
+            </ContextMenu>
+            <ContextMenu x:Key="MovieFileBackdropMenu">
+                <MenuItem Header="Change Backdrop..."
+                          Click="ChangeMovieFileBackdrop" />
+                <MenuItem Header="Change Backdrop From File"
+                          Click="ChangeMovieFileBackdropFromFile" />
+                <MenuItem Header="Remove Backdrop"
+                          Click="RemoveMovieFileBackdrop" />
+            </ContextMenu>
+            <ContextMenu x:Key="SeasonPosterImageMenu">
+                <MenuItem Header="Change Poster..."
+                          Click="ChangeSelectedSeasonPoster" />
+                <MenuItem Header="Remove Poster"
+                          Click="RemoveSelectedSeasonPoster" />
+            </ContextMenu>
+            <ContextMenu x:Key="SeasonBackdropImageMenu">
+                <MenuItem Header="Change Backdrop..."
+                          Click="ChangeSelectedSeasonBackdrop" />
+                <MenuItem Header="Remove Backdrop"
+                          Click="RemoveSelectedSeasonBackdrop" />
+            </ContextMenu>
+            <ContextMenu x:Key="SeasonBannerImageMenu">
+                <MenuItem Header="Change Banner..."
+                          Click="ChangeSelectedSeasonBanner" />
+                <MenuItem Header="Remove Banner"
+                          Click="RemoveSelectedSeasonBanner" />
+            </ContextMenu>
+            <ContextMenu x:Key="EpisodePosterImageMenu">
+                <MenuItem Header="Change Poster From File"
+                          Click="ChangeEpisodePosterFromFile" />
+                <MenuItem Header="Remove Poster"
+                          Click="RemoveSelectedEpisodePoster" />
+            </ContextMenu>
+            <ContextMenu x:Key="ActorsMenu">
+                <MenuItem Header="Fetch"
+                          Click="FetchSelectedActorThumb" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Remove Image..."
+                          Click="StripSelectedActorThumb" />
+                <MenuItem Header="Change Image..."
+                          Click="ChangeActorThumb" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Open In Explorer"
+                          Click="OpenActorThumb" />
+            </ContextMenu>
+            <DataTemplate x:Key="nameTemplate">
+                <TextBlock TextBlock.Text="{Binding Mode=OneWay,XPath=.}" />
+            </DataTemplate>
+            <DataTemplate x:Key="MultipleTVShowsTemplate">
+                <Grid Background="Transparent"
+                      ContextMenu="{StaticResource MultipleSeriesMenu}"
+                      MouseDown="TVShowTilePressed"
+                      Cursor="Hand">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Mode=OneWay, Path=FolderName}"
+                               TextTrimming="CharacterEllipsis"
+                               Padding="5" />
+                    <Controls:SessionBadgeStrip Grid.Column="1"
+                                                FolderPath="{Binding Mode=OneWay, Path=FolderPath}" />
+                </Grid>
+            </DataTemplate>
+            <!-- Grid (not the bare TextBlock) so the Naming Overrides badge can sit at the right edge;
+                 Transparent background keeps the whole row hit-testable for the menu and double-click. -->
+            <DataTemplate x:Key="TVShowsTemplate">
+                <Grid Background="Transparent"
+                      ContextMenu="{StaticResource SeriesMenu}"
+                      MouseDown="TVShowTilePressed"
+                      Cursor="Hand">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Mode=OneWay, Path=FolderName}"
+                               TextTrimming="CharacterEllipsis"
+                               Padding="5" />
+                    <Controls:SessionBadgeStrip Grid.Column="1"
+                                                FolderPath="{Binding Mode=OneWay, Path=FolderPath}" />
+                    <TextBlock Grid.Column="2"
+                               Style="{StaticResource AppOverrideBadgeStyle}" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="UnsortedEpisodesCollectionTemplate">
+                <TextBlock Text="{Binding Mode=OneWay, Path=FolderName}"
+                           ContextMenu="{StaticResource UnsortedEpisodeCollectionMenu}"
+                           MouseDown="TVShowTilePressed"
+                           TextTrimming="CharacterEllipsis"
+                           Padding="5"
+                           Cursor="Hand" />
+            </DataTemplate>
+            <DataTemplate x:Key="MultipleSeasonsTemplate">
+                <Grid Margin="10"
+                      Width="130"
+                      Height="170"
+                      ContextMenu="{StaticResource MultipleSeasonsMenu}"
+                      MouseDown="SeasonTilePressed"
+                      ToolTip="{Binding FolderPath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Margin="10"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="256" />
+                    <TextBlock Text="{Binding Mode=OneWay, Path=TileText}"
+                               Margin="20,30"
+                               Background="{StaticResource TBackground}"
+                               Foreground="{StaticResource AppForegroundBrush}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Bottom"
+                               TextAlignment="Center"
+                               Padding="5" />
+                </Grid>
+            </DataTemplate>
+            <!-- Small-mode counterpart: same tile, roughly half-sized, no caption overlay (the
+                 tile's own ToolTip already shows the name on hover - see GalleryViewModeSwitcher.xaml's
+                 header comment) and a smaller DecodeWidth (128, not 256 - decoding at 256px into a
+                 65px-wide tile wastes memory/CPU for no visible gain). Same ContextMenu/MouseDown/
+                 ScaleTransform as the Large version above - tile-size and the existing AppFontSize
+                 accessibility scale are independent, composable axes. -->
+            <DataTemplate x:Key="MultipleSeasonsSmallTemplate">
+                <Grid Margin="4"
+                      Width="65"
+                      Height="85"
+                      ContextMenu="{StaticResource MultipleSeasonsMenu}"
+                      MouseDown="SeasonTilePressed"
+                      ToolTip="{Binding FolderPath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Margin="4"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="128" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="SeasonsTemplate">
+                <Grid Margin="10"
+                      Width="130"
+                      Height="170"
+                      ContextMenu="{StaticResource SeasonsMenu}"
+                      MouseDown="SeasonTilePressed"
+                      ToolTip="{Binding FolderPath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Margin="10"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="256" />
+                    <TextBlock Text="{Binding Mode=OneWay, Path=TileText}"
+                               Margin="20,30"
+                               Background="{StaticResource TBackground}"
+                               Foreground="{StaticResource AppForegroundBrush}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Bottom"
+                               TextAlignment="Center"
+                               Padding="5" />
+                </Grid>
+            </DataTemplate>
+            <!-- Small-mode counterpart - see MultipleSeasonsSmallTemplate's comment above for the rationale
+                 shared by every Small template in this file. -->
+            <DataTemplate x:Key="SeasonsSmallTemplate">
+                <Grid Margin="4"
+                      Width="65"
+                      Height="85"
+                      ContextMenu="{StaticResource SeasonsMenu}"
+                      MouseDown="SeasonTilePressed"
+                      ToolTip="{Binding FolderPath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Margin="4"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="128" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="MultipleEpisodesTemplate">
+                <Grid Margin="10"
+                      Width="170"
+                      Height="100"
+                      ContextMenu="{StaticResource MultipleEpisodesMenu}"
+                      ToolTip="{Binding FilePath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="256" />
+                    <TextBlock Text="{Binding Mode=OneWay, Path=Name}"
+                               Margin="17,10"
+                               Background="{StaticResource TBackground}"
+                               Foreground="{StaticResource AppForegroundBrush}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               Padding="5" />
+                </Grid>
+            </DataTemplate>
+            <!-- Small-mode counterpart - see MultipleSeasonsSmallTemplate's comment above for the rationale
+                 shared by every Small template in this file. Landscape tile, so it shrinks to 85x50
+                 (matching the Large version's 170x100 aspect) rather than the 65x85 portrait ratio
+                 used for Movies/Seasons. -->
+            <DataTemplate x:Key="MultipleEpisodesSmallTemplate">
+                <Grid Margin="4"
+                      Width="85"
+                      Height="50"
+                      ContextMenu="{StaticResource MultipleEpisodesMenu}"
+                      ToolTip="{Binding FilePath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="128" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="EpisodesTemplate">
+                <Grid Margin="10"
+                      Width="170"
+                      Height="100"
+                      ContextMenu="{StaticResource EpisodesMenu}"
+                      ToolTip="{Binding FilePath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="256" />
+                    <TextBlock Text="{Binding Mode=OneWay, Path=Name}"
+                               Margin="17,10"
+                               Background="{StaticResource TBackground}"
+                               Foreground="{StaticResource AppForegroundBrush}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               Padding="5" />
+                    <Border Style="{StaticResource AppEpisodeNotProcessedBadgeStyle}"
+                            ToolTip="Episode Not Processed"
+                            Visibility="{Binding Mode=OneWay, Path=HasMetadata, Converter={StaticResource inverseBoolToVisConverter}}">
+                        <TextBlock Style="{StaticResource AppEpisodeNotProcessedIconStyle}" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
+            <!-- Small-mode counterpart - see MultipleSeasonsSmallTemplate's comment above for the rationale
+                 shared by every Small template in this file. Keeps the "not processed" corner badge
+                 unchanged (will read relatively larger on the smaller tile - acceptable v1 tradeoff). -->
+            <DataTemplate x:Key="EpisodesSmallTemplate">
+                <Grid Margin="4"
+                      Width="85"
+                      Height="50"
+                      ContextMenu="{StaticResource EpisodesMenu}"
+                      ToolTip="{Binding FilePath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="128" />
+                    <Border Style="{StaticResource AppEpisodeNotProcessedBadgeStyle}"
+                            ToolTip="Episode Not Processed"
+                            Visibility="{Binding Mode=OneWay, Path=HasMetadata, Converter={StaticResource inverseBoolToVisConverter}}">
+                        <TextBlock Style="{StaticResource AppEpisodeNotProcessedIconStyle}" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="MultipleMoviesTemplate">
+                <Grid Background="Transparent"
+                      ContextMenu="{StaticResource MultipleMoviesMenu}"
+                      MouseDown="MovieTilePressed"
+                      Cursor="Hand">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Mode=OneWay, Path=FolderName}"
+                               TextTrimming="CharacterEllipsis"
+                               Padding="5" />
+                    <Controls:SessionBadgeStrip Grid.Column="1"
+                                                FolderPath="{Binding Mode=OneWay, Path=FolderPath}" />
+                </Grid>
+            </DataTemplate>
+            <!-- Grid (not the bare TextBlock) so the Naming Overrides badge can sit at the right edge;
+                 Transparent background keeps the whole row hit-testable for the menu and double-click. -->
+            <DataTemplate x:Key="MoviesTemplate">
+                <Grid Background="Transparent"
+                      ContextMenu="{StaticResource MoviesMenu}"
+                      MouseDown="MovieTilePressed"
+                      Cursor="Hand">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Mode=OneWay, Path=FolderName}"
+                               TextTrimming="CharacterEllipsis"
+                               Padding="5" />
+                    <Controls:SessionBadgeStrip Grid.Column="1"
+                                                FolderPath="{Binding Mode=OneWay, Path=FolderPath}" />
+                    <TextBlock Grid.Column="2"
+                               Style="{StaticResource AppOverrideBadgeStyle}" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="UnsortedFilesCollectionTemplate">
+                <TextBlock Text="{Binding Mode=OneWay, Path=FolderName}"
+                           ContextMenu="{StaticResource UnsortedFilesCollectionMenu}"
+                           MouseDown="MovieTilePressed"
+                           TextTrimming="CharacterEllipsis"
+                           Padding="5"
+                           Cursor="Hand" />
+            </DataTemplate>
+            <DataTemplate x:Key="MultipleMovieFilesTemplate">
+                <Grid Margin="10"
+                      Width="130"
+                      Height="170"
+                      ContextMenu="{StaticResource MultipleMovieFilesMenu}"
+                      ToolTip="{Binding FilePath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Margin="10"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="256" />
+                    <TextBlock Text="{Binding Mode=OneWay, Path=Name}"
+                               Margin="20,30"
+                               Background="{StaticResource TBackground}"
+                               Foreground="{StaticResource AppForegroundBrush}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Bottom"
+                               TextAlignment="Center"
+                               Padding="5" />
+                </Grid>
+            </DataTemplate>
+            <!-- Small-mode counterpart - see MultipleSeasonsSmallTemplate's comment above for the rationale
+                 shared by every Small template in this file. -->
+            <DataTemplate x:Key="MultipleMovieFilesSmallTemplate">
+                <Grid Margin="4"
+                      Width="65"
+                      Height="85"
+                      ContextMenu="{StaticResource MultipleMovieFilesMenu}"
+                      ToolTip="{Binding FilePath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Margin="4"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="128" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="MovieFilesTemplate">
+                <Grid Margin="10"
+                      Width="130"
+                      Height="170"
+                      ContextMenu="{StaticResource MovieFilesMenu}"
+                      ToolTip="{Binding FilePath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Margin="10"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="256" />
+                    <TextBlock Text="{Binding Mode=OneWay, Path=Name}"
+                               Margin="20,30"
+                               Background="{StaticResource TBackground}"
+                               Foreground="{StaticResource AppForegroundBrush}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Bottom"
+                               TextAlignment="Center"
+                               Padding="5" />
+                    <!-- Same "not processed" corner badge as EpisodesTemplate/EpisodesSmallTemplate (the styles
+                         are named after Episodes only because they were the first consumer - both are
+                         generic Border/TextBlock styles with no Episode-specific binding). A movie's
+                         metadata lives on the parent Movie, not per-file (see this template's own
+                         comment further down about MovieFile only carrying Name/FilePath), so this
+                         binds through the MovieFile.Movie back-reference rather than a local property. -->
+                    <Border Style="{StaticResource AppEpisodeNotProcessedBadgeStyle}"
+                            ToolTip="Movie Not Processed"
+                            Visibility="{Binding Mode=OneWay, Path=Movie.HasMetadata, Converter={StaticResource inverseBoolToVisConverter}}">
+                        <TextBlock Style="{StaticResource AppEpisodeNotProcessedIconStyle}" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
+            <!-- Small-mode counterpart - see MultipleSeasonsSmallTemplate's comment above for the rationale
+                 shared by every Small template in this file. Keeps the "not processed" corner badge
+                 unchanged (will read relatively larger on the smaller tile - acceptable v1 tradeoff,
+                 same as EpisodesSmallTemplate). -->
+            <DataTemplate x:Key="MovieFilesSmallTemplate">
+                <Grid Margin="4"
+                      Width="65"
+                      Height="85"
+                      ContextMenu="{StaticResource MovieFilesMenu}"
+                      ToolTip="{Binding FilePath}"
+                      Cursor="Hand"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Controls:ImageUserControl ShowFrame="False"
+                                               ShowLoadingIndicator="False"
+                                               Margin="4"
+                                               Stretch="Fill"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Stretch"
+                                               SourcePath="{Binding Mode=OneWay, Path=TilePosterPath}"
+                                               PlaceholderSource="{StaticResource imgposter}"
+                                               DecodeWidth="128" />
+                    <Border Style="{StaticResource AppEpisodeNotProcessedBadgeStyle}"
+                            ToolTip="Movie Not Processed"
+                            Visibility="{Binding Mode=OneWay, Path=Movie.HasMetadata, Converter={StaticResource inverseBoolToVisConverter}}">
+                        <TextBlock Style="{StaticResource AppEpisodeNotProcessedIconStyle}" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
+            <!-- dtActors/dtGenre/dtStudio are duplicated into a Movie/TVShow pair, identical apart
+                 from which ItemsControl (Movies vs. TV Shows) hosts them - both bind the same
+                 AppFontSize property now that Movies/TV Shows share one Font Size setting instead of
+                 independent Zoom values. -->
+            <DataTemplate x:Key="ActorsMovieTemplate">
+                <Grid ContextMenu="{StaticResource ActorsMenu}"
+                      PreviewMouseRightButtonDown="ActorRow_PreviewMouseRightButtonDown"
+                      Margin="5"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="60" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Controls:ImageUserControl Grid.Column="0"
+                                               Grid.RowSpan="2"
+                                               Margin="5,0"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               SourcePath="{Binding Mode=OneWay, Path=ThumbPath}"
+                                               DecodeWidth="128"
+                                               PlaceholderSource="{StaticResource imgactor}"
+                                               Stretch="Uniform" />
+                    <TextBox Grid.Column="1"
+                             Text="{Binding Mode=TwoWay, Path=Name, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="5"
+                             Style="{StaticResource ItemOverlayTextStyle}" />
+                    <TextBox Grid.Column="1"
+                             Text="{Binding Mode=TwoWay, Path=Role, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="5"
+                             Grid.Row="2"
+                             Style="{StaticResource ItemOverlayTextStyle}" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="ActorsTVShowTemplate">
+                <Grid ContextMenu="{StaticResource ActorsMenu}"
+                      PreviewMouseRightButtonDown="ActorRow_PreviewMouseRightButtonDown"
+                      Margin="5"
+                      h:TileScale.FollowsAppFontSize="True">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="60" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Controls:ImageUserControl Grid.Column="0"
+                                               Grid.RowSpan="2"
+                                               Margin="5,0"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               SourcePath="{Binding Mode=OneWay, Path=ThumbPath}"
+                                               DecodeWidth="128"
+                                               PlaceholderSource="{StaticResource imgactor}"
+                                               Stretch="Uniform" />
+                    <TextBox Grid.Column="1"
+                             Text="{Binding Mode=TwoWay, Path=Name, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="5"
+                             Style="{StaticResource ItemOverlayTextStyle}" />
+                    <TextBox Grid.Column="1"
+                             Text="{Binding Mode=TwoWay, Path=Role, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="5"
+                             Grid.Row="2"
+                             Style="{StaticResource ItemOverlayTextStyle}" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="GenreMovieTemplate">
+                <TextBlock Text="{Binding Name}"
+                           FontSize="{Binding AppFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </DataTemplate>
+            <DataTemplate x:Key="GenreTVShowTemplate">
+                <TextBlock Text="{Binding Name}"
+                           FontSize="{Binding AppFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </DataTemplate>
+            <DataTemplate x:Key="StudioMovieTemplate">
+                <TextBlock Text="{Binding Name}"
+                           FontSize="{Binding AppFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </DataTemplate>
+            <DataTemplate x:Key="StudioTVShowTemplate">
+                <TextBlock Text="{Binding Name}"
+                           FontSize="{Binding AppFontSize, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Open"
+                        CanExecute="FilePresetCanExecute"
+                        Executed="FilePresetOpen" />
+        <CommandBinding Command="ApplicationCommands.Save"
+                        CanExecute="FilePresetCanExecute"
+                        Executed="FilePresetSave" />
+        <CommandBinding Command="ApplicationCommands.SaveAs"
+                        CanExecute="FilePresetCanExecute"
+                        Executed="FilePresetSaveAs" />
+    </Window.CommandBindings>
+    <Window.InputBindings>
+        <KeyBinding Key="S"
+                    Modifiers="Ctrl+Shift"
+                    Command="ApplicationCommands.SaveAs" />
+    </Window.InputBindings>
+    <Grid x:Name="LayoutRoot">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="20*" />
+            <ColumnDefinition Width="625*" />
+            <ColumnDefinition Width="218*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Menu Grid.Row="0"
+              Grid.ColumnSpan="3"
+              Style="{StaticResource AppMenuBarStyle}"
+              Foreground="{StaticResource AppMenuForegroundBrush}">
+            <MenuItem Header="_File"
+                      Style="{StaticResource AppMenuItemStyle}"
+                      SubmenuOpened="FileMenuOpened">
+                <MenuItem x:Name="mnuFileOpen"
+                          Header="_Open..."
+                          Command="ApplicationCommands.Open"
+                          ToolTip="Open a saved preset of settings"
+                          Style="{StaticResource AppMenuItemStyle}" />
+                <MenuItem x:Name="mnuFileSave"
+                          Header="_Save"
+                          Command="ApplicationCommands.Save"
+                          Style="{StaticResource AppMenuItemStyle}" />
+                <MenuItem x:Name="mnuFileSaveAs"
+                          Header="Save _As..."
+                          Command="ApplicationCommands.SaveAs"
+                          InputGestureText="Ctrl+Shift+S"
+                          ToolTip="Save your current settings as a new preset"
+                          Style="{StaticResource AppMenuItemStyle}" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="E_xit"
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Click="FileExit" />
+            </MenuItem>
+            <MenuItem Header="_View"
+                      Style="{StaticResource AppMenuItemStyle}">
+                <MenuItem Header="_Transcript"
+                          Style="{StaticResource AppMenuItemStyle}">
+                    <MenuItem Header="Dock _Location"
+                              Style="{StaticResource AppMenuItemStyle}">
+                        <MenuItem x:Name="mnuViewTranscriptDockLeft"
+                                  Header="_Left"
+                                  IsCheckable="True"
+                                  Tag="Left"
+                                  Style="{StaticResource AppMenuItemStyle}"
+                                  Click="ViewTranscriptDockMode" />
+                        <MenuItem x:Name="mnuViewTranscriptDockTop"
+                                  Header="_Top"
+                                  IsCheckable="True"
+                                  Tag="Top"
+                                  Style="{StaticResource AppMenuItemStyle}"
+                                  Click="ViewTranscriptDockMode" />
+                        <MenuItem x:Name="mnuViewTranscriptDockRight"
+                                  Header="_Right"
+                                  IsCheckable="True"
+                                  Tag="Right"
+                                  Style="{StaticResource AppMenuItemStyle}"
+                                  Click="ViewTranscriptDockMode" />
+                        <MenuItem x:Name="mnuViewTranscriptDockBottom"
+                                  Header="_Bottom"
+                                  IsCheckable="True"
+                                  IsChecked="True"
+                                  Tag="Bottom"
+                                  Style="{StaticResource AppMenuItemStyle}"
+                                  Click="ViewTranscriptDockMode" />
+                    </MenuItem>
+                    <MenuItem x:Name="mnuViewTranscriptFloating"
+                              Header="_Floating"
+                              IsCheckable="True"
+                              Tag="Floating"
+                              Style="{StaticResource AppMenuItemStyle}"
+                              Click="ViewTranscriptDockMode" />
+                    <MenuItem x:Name="mnuViewTranscriptTabbed"
+                              Header="T_abbed"
+                              IsCheckable="True"
+                              Tag="Tabbed"
+                              Style="{StaticResource AppMenuItemStyle}"
+                              Click="ViewTranscriptDockMode" />
+                    <MenuItem x:Name="mnuViewTranscriptHidden"
+                              Header="_Hidden"
+                              IsCheckable="True"
+                              Tag="Hidden"
+                              Style="{StaticResource AppMenuItemStyle}"
+                              Click="ViewTranscriptDockMode" />
+                </MenuItem>
+                <MenuItem x:Name="mnuViewStatusBar"
+                          Header="_Status Bar"
+                          IsCheckable="True"
+                          IsChecked="True"
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Click="ViewStatusBar" />
+                <MenuItem x:Name="mnuViewClearSessionBadges"
+                          Header="Clear Session _Badges"
+                          ToolTip="Removes the Processed / Fetched / Stripped badges from the lists.&#10;They are shown when Show Session Badges is ticked in Settings."
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Click="ViewClearSessionBadges" />
+            </MenuItem>
+            <MenuItem Header="_Tools"
+                      Style="{StaticResource AppMenuItemStyle}">
+                <MenuItem Header="_Settings..."
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Click="ToolsSettings" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Clear All TV Show Naming _Overrides..."
+                          x:Name="mnuToolsClearTVOverrides"
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Click="ToolsClearTVOverrides" />
+                <MenuItem Header="Clear All Movie Naming O_verrides..."
+                          x:Name="mnuToolsClearMovieOverrides"
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Click="ToolsClearMovieOverrides" />
+            </MenuItem>
+            <MenuItem Header="_Help"
+                      x:Name="mnuHelp"
+                      Style="{StaticResource AppMenuItemStyle}">
+                <MenuItem Header="_About..."
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Command="{Binding AboutCommand}" />
+                <MenuItem Header="_What's New..."
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Command="{Binding WhatsNewCommand}" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="_Credits..."
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Command="{Binding CreditsCommand}" />
+                <MenuItem Header="_Metadata Services..."
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Command="{Binding MetadataServicesCommand}" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Check for _Updates..."
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Command="{Binding CheckForUpdatesCommand}" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="Report a Bug / Suggest a _Feature..."
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Command="{Binding FeedbackCommand}" />
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}" />
+                <MenuItem Header="_Support MediaScout..."
+                          x:Name="mnuHelpSupport"
+                          Style="{StaticResource AppMenuItemStyle}"
+                          Command="{Binding SupportCommand}" />
+            </MenuItem>
+        </Menu>
+        <xcad:DockingManager x:Name="dockManager"
+                             Margin="8,0,8,8"
+                             Grid.Row="1"
+                             Grid.ColumnSpan="3"
+                             ActiveContentChanged="DockActiveContentChanged">
+            <xcad:DockingManager.Layout>
+                <xcad:LayoutRoot>
+                    <xcad:LayoutPanel Orientation="Vertical">
+                        <xcad:LayoutDocumentPane>
+                            <xcad:LayoutDocument x:Name="docMovies"
+                                                 Title="Movies"
+                                                 ContentId="Movies"
+                                                 CanClose="False"
+                                                 IconSource="/MediaScout;component/Resources/Icon/movies.ico">
+                                <panels:MovieListPanel x:Name="movieListPanel" />
+                            </xcad:LayoutDocument>
+                            <xcad:LayoutDocument x:Name="docTVSeries"
+                                                 Title="TV Shows"
+                                                 ContentId="TVSeries"
+                                                 CanClose="False"
+                                                 IconSource="/MediaScout;component/Resources/Icon/tv-show.ico">
+                                <panels:TVShowListPanel x:Name="tvShowListPanel" />
+                            </xcad:LayoutDocument>
+                        </xcad:LayoutDocumentPane>
+                        <xcad:LayoutAnchorablePane DockHeight="150">
+                            <xcad:LayoutAnchorable x:Name="transcriptAnchorable"
+                                                   Title="Transcript"
+                                                   ContentId="Transcript"
+                                                   CanClose="False"
+                                                   CanDockAsTabbedDocument="True">
+                                <panels:TranscriptPanel x:Name="transcriptPanel" />
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>
+                    </xcad:LayoutPanel>
+                </xcad:LayoutRoot>
+            </xcad:DockingManager.Layout>
+        </xcad:DockingManager>
+        <Grid Name="mnuCancelBar"
+              Margin="0,8,0,0"
+              Grid.Row="1"
+              Grid.Column="1"
+              VerticalAlignment="Top"
+              Visibility="{Binding IsVisible, Converter={StaticResource boolToVisConverter}}">
+            <!-- Buttons rather than a Menu: a design choice. (The AvalonDock MenuItem-style quirk this once
+                 worked around does not reproduce on 5.0.1 - see AvalonDockTheme.xaml.)
+                 No fixed column split: the old 350*/275* right-hand column was narrower than the padded
+                 panel, so the last button overflowed the border's right padding. -->
+            <Border HorizontalAlignment="Right"
+                    Padding="4"
+                    BorderThickness="1.5"
+                    CornerRadius="4"
+                    Background="{StaticResource AppOperationBarBackgroundBrush}"
+                    BorderBrush="{StaticResource AppOperationBarBorderBrush}">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="btnPause"
+                        Style="{StaticResource AppButtonStyle}"
+                        Margin="0,0,4,0"
+                        Click="PauseHandler">
+                    <StackPanel Orientation="Horizontal">
+                        <Image x:Name="imgBtnPause"
+                               Source="{StaticResource PauseIconImage}"
+                               Width="14"
+                               Height="14"
+                               Margin="0,0,4,0" />
+                        <AccessText x:Name="txtBtnPause"
+                                    Text="_Pause"
+                                    VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource AppButtonStyle}"
+                        Margin="0,0,4,0"
+                        ToolTip="Skip Current Item"
+                        Click="CancelHandler">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/MediaScout;component/Resources/Icon/cancel.ico"
+                               Width="14"
+                               Height="14"
+                               Margin="0,0,4,0" />
+                        <AccessText Text="_Cancel"
+                                    VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource AppButtonStyle}"
+                        ToolTip="Cancel All Operations"
+                        Click="CancelAll">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/MediaScout;component/Resources/Icon/cancel-all.ico"
+                               Width="14"
+                               Height="14"
+                               Margin="0,0,4,0" />
+                        <AccessText Text="Cancel _All"
+                                    VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            </Border>
+        </Grid>
+        <!-- DockPanel ItemsPanel override: StatusBar's default panel doesn't support docking. The
+             zoom control that used to be right-aligned here (ZoomSliderUserControl) was retired in
+             favor of per-section Settings-dialog zoom presets (Settings > Movies / TV Shows).
+             DataContext is StatusBarViewModel (set in MainWindow's constructor), which tracks
+             whichever AvalonDock content (Movies/TV Shows/Transcript) is currently active - see
+             MainWindow.UpdateStatusBarActiveSection. -->
+        <StatusBar x:Name="statusBar"
+                   Grid.Row="2"
+                   Grid.ColumnSpan="3"
+                   Style="{StaticResource AppStatusBarStyle}">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <DockPanel LastChildFill="False" />
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+            <StatusBarItem>
+                <TextBlock Text="{Binding SectionLabel}"
+                           FontWeight="SemiBold" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowMovieTVStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="|"
+                           Opacity="0.5"
+                           Margin="6,0" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowMovieTVStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="{Binding SortedCount, StringFormat='Sorted: {0}'}" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowMovieTVStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="|"
+                           Opacity="0.5"
+                           Margin="6,0" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowMovieTVStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="{Binding UnsortedCount, StringFormat='Unsorted: {0}'}" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowLoading, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="Loading…" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowTranscriptStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="|"
+                           Opacity="0.5"
+                           Margin="6,0" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowTranscriptStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="{Binding ErrorCount, StringFormat='Errors: {0}'}" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowTranscriptStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="|"
+                           Opacity="0.5"
+                           Margin="6,0" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowTranscriptStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="{Binding WarningCount, StringFormat='Warnings: {0}'}" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowTranscriptStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="|"
+                           Opacity="0.5"
+                           Margin="6,0" />
+            </StatusBarItem>
+            <StatusBarItem Visibility="{Binding ShowTranscriptStats, Converter={StaticResource boolToVisConverter}}">
+                <TextBlock Text="{Binding MessageCount, StringFormat='Messages: {0}'}" />
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>

@@ -1,0 +1,78 @@
+---
+layout: base.njk
+title: Getting API Keys
+permalink: /documentation/api-keys/
+---
+<section class="page-header">
+  <h1>Getting API Keys</h1>
+  <p>MediaScout looks up movie and TV metadata from a few free, community-run services. TMDB and TheTVDB each need an API key of your own, and for OpenSubtitles you sign in with your own account. You enter them under <strong>Tools &gt; Settings &gt; Service Authentication</strong> in MediaScout (or during the first-run setup wizard). This page walks through getting each one and what, if anything, it costs.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <figure class="doc-shot">
+    <img src="/assets/docs/settings-service-authentication.png" alt="The Service Authentication tab of the Settings dialog, with boxes for the TMDB read access token, the TheTVDB key and pin, and the OpenSubtitles username and password" width="1184" height="992" loading="lazy">
+    <figcaption>Tools &gt; Settings &gt; Service Authentication. Each <strong>Setup guide</strong> link opens that service&rsquo;s section of this page, and <strong>Test</strong> checks what you entered.</figcaption>
+  </figure>
+
+  <h2 id="tmdb">
+    <img class="credits-logo" src="/assets/tmdb-logo.svg" alt="The Movie Database (TMDB)" height="28">
+  </h2>
+  <p>Used for movie metadata, posters and backdrops, and for TV shows&rsquo; ratings and crew.</p>
+
+  <h3>Getting a key</h3>
+  <ol>
+    <li>Create a free account at <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">themoviedb.org</a>.</li>
+    <li>Go to Account Settings &gt; API, and agree to TMDB's terms of use.</li>
+    <li>TMDB issues two credentials here: a legacy <strong>API Key (v3 auth)</strong> and an <strong>API Read Access Token (v4 auth)</strong>. MediaScout needs the <strong>Read Access Token</strong> — copy that one, not the shorter v3 key.</li>
+    <li>Paste it into MediaScout under Tools &gt; Settings &gt; Service Authentication &gt; TMDB &gt; API Read Access Token.</li>
+  </ol>
+
+  <h3>Cost</h3>
+  <p>Free for personal/non-commercial use. See <a href="https://www.themoviedb.org/documentation/api/terms-of-use" target="_blank" rel="noopener">TMDB's terms of use</a> for the exact conditions.</p>
+
+  <h2 id="tvdb">
+    <div class="credits-logo credits-logo--tvdb">
+      <img src="/assets/tvdb-logo.svg" alt="" height="28">
+      <span>TheTVDB</span>
+    </div>
+  </h2>
+  <p>Used for TV series, season, and episode metadata and artwork.</p>
+
+  <h3>Getting a key</h3>
+  <ol>
+    <li>Create a free account and register for API access at <a href="https://thetvdb.com/api-information" target="_blank" rel="noopener">thetvdb.com/api-information</a>.</li>
+    <li>Generate a v4 API key and Pin from your account's API dashboard.</li>
+    <li>Paste both into MediaScout under Tools &gt; Settings &gt; Service Authentication &gt; TVDB &gt; API Key / Pin.</li>
+  </ol>
+
+  <h3>Cost</h3>
+  <p>TheTVDB prices API access by the parent company's annual revenue — a personal, self-hosted install like MediaScout falls under the free tier below, which requires on-screen attribution ("Metadata provided by TheTVDB", already shown on our <a href="/credits/">Credits page</a>).</p>
+  <table>
+    <thead>
+      <tr><th>Annual revenue</th><th>Cost</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Under $50k</td><td>Free (with attribution)</td></tr>
+      <tr><td>$50k – $250k</td><td>$1,000/year</td></tr>
+      <tr><td>$250k – $1M</td><td>$10,000/year</td></tr>
+      <tr><td>$1M+</td><td>Contact TheTVDB sales</td></tr>
+    </tbody>
+  </table>
+  <p>See <a href="https://thetvdb.com/api-information" target="_blank" rel="noopener">thetvdb.com/api-information</a> for current figures — it's your responsibility to select the correct tier for your use.</p>
+
+  <h2 id="opensubtitles">OpenSubtitles</h2>
+  <p>Used for subtitle lookup. Unlike TMDB and TheTVDB, you do not need an API key: MediaScout has one of its own, and you sign in with your own OpenSubtitles account so that downloads count against your own daily allowance.</p>
+
+  <h3>Signing in</h3>
+  <ol>
+    <li>Create a free account at <a href="https://www.opensubtitles.com/en/users/sign_up" target="_blank" rel="noopener">opensubtitles.com</a>.</li>
+    <li>Enter your username and password in MediaScout under Tools &gt; Settings &gt; Service Authentication &gt; OpenSubtitles, or in the first-run wizard, and use <strong>Test</strong> to check them.</li>
+  </ol>
+  <p>Your password is stored encrypted for your Windows account and is only ever sent to OpenSubtitles.</p>
+
+  <h3>Cost</h3>
+  <p>A free account is enough, with a daily download allowance that depends on your OpenSubtitles level (about 20 for a new account). Paid VIP levels raise it. Without signing in, only a few downloads a day work. See <a href="https://www.opensubtitles.com/" target="_blank" rel="noopener">opensubtitles.com</a> for current figures.</p>
+
+  <h2>After you have a key</h2>
+  <p>Paste it into MediaScout under Tools &gt; Settings &gt; Service Authentication, then restart MediaScout: credentials are only read once, at startup, so a newly entered key (or OpenSubtitles sign-in) takes effect after a restart. The <strong>Restart Now</strong> button at the bottom of that tab does it for you.</p>
+</section>

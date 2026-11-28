@@ -1,0 +1,76 @@
+---
+layout: base.njk
+title: Presets
+permalink: /documentation/presets/
+---
+<section class="page-header">
+  <h1>Presets</h1>
+  <p>A preset is a saved set of MediaScout&rsquo;s behaviour settings: what to rename and move, which artwork and metadata files to write, the naming formats, the subtitle options and so on. Keep one for each way you work, for example one that only tidies names and one that also fetches artwork and metadata, and switch between them in one step. MediaScout comes with five built-in presets to start from.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <h2 id="where">Where presets are</h2>
+  <p>Use the <strong>File</strong> menu (<strong>Open...</strong>, <strong>Save</strong> and <strong>Save As...</strong>) or the <strong>Presets</strong> tab under <strong>Tools &gt; Settings</strong>. Both do the same thing.</p>
+  <figure class="doc-shot">
+    <img src="/assets/docs/settings-presets.png" alt="The Presets tab of the Settings dialog, showing the preset My Library marked as modified, with the setting that changed listed under it" width="1184" height="992" loading="lazy">
+    <figcaption>The Presets tab. &ldquo;My Library&rdquo; is the current preset, and one setting has been changed since it was saved.</figcaption>
+  </figure>
+
+  <h2 id="current">The current preset</h2>
+  <p>The current preset is the one you last opened or saved. Its name is shown in the main window&rsquo;s title, for example <em>MediaScout [My Library]</em>, and at the top of the Presets tab. Once you change a setting the preset holds, the title gains a <strong>*</strong> and the Presets tab says <strong>(modified)</strong> and lists what changed, so you know your settings no longer match the saved preset. <strong>Save</strong> updates the preset to match; opening it again puts the saved values back.</p>
+  <p>If your settings have never been saved as a preset, the Presets tab says <em>Unsaved custom settings</em>. Use <strong>Save As</strong> to keep them.</p>
+
+  <h2 id="open">Opening a preset</h2>
+  <p>Choose <strong>File &gt; Open...</strong> (<kbd>Ctrl+O</kbd>), pick a preset and read what it does, then click <strong>Open</strong>. On the Presets tab, choose one in the <strong>Preset</strong> list and click <strong>Open</strong>.</p>
+  <figure class="doc-shot">
+    <img src="/assets/docs/preset-open.png" alt="The Open Preset dialog with the Default built-in preset selected and its description shown" width="559" height="302" loading="lazy">
+  </figure>
+  <p>Opening replaces your current behaviour settings with the preset&rsquo;s, so MediaScout checks first:</p>
+  <ul>
+    <li>If you have changed settings since the current preset was saved, it offers to save them to that preset first: <strong>Yes</strong> saves and then opens, <strong>No</strong> opens without saving, <strong>Cancel</strong> leaves everything as it is.</li>
+    <li>If your settings are not saved as a preset at all, it warns that they will be replaced and cannot be got back.</li>
+    <li>If nothing has changed since the current preset was saved, it opens straight away.</li>
+  </ul>
+  <p>A preset changes only the settings it contains. Your library folders, keys and sign-ins are never part of a preset, so they stay as they are.</p>
+
+  <h2 id="save">Saving changes to a preset</h2>
+  <p>Choose <strong>File &gt; Save</strong> (<kbd>Ctrl+S</kbd>), or <strong>Save</strong> on the Presets tab. This saves your current settings into the current preset, keeping its name and description. Before it replaces the preset, MediaScout names it and lists the settings that differ, and asks you to confirm:</p>
+  <figure class="doc-shot">
+    <img src="/assets/docs/preset-save-confirm.png" alt="The question asking whether to replace the preset My Library with the current settings, listing the one setting that differs, with a Don't ask again tick box" width="534" height="243" loading="lazy">
+  </figure>
+  <ul>
+    <li>Tick <strong>Don&rsquo;t ask again</strong> before clicking <strong>Yes</strong> if you save often and don&rsquo;t need the question. To be asked again, tick <strong>Ask Before Save Replaces a Preset</strong> on the Presets tab.</li>
+    <li>If nothing has changed, Save says so and saves nothing, whether or not the question is turned off.</li>
+    <li>The built-in presets can&rsquo;t be overwritten, so Save on one of them works like Save As and saves a copy under a new name. The same happens when your settings are not saved as a preset yet.</li>
+  </ul>
+
+  <h2 id="save-as">Saving a new preset</h2>
+  <p>Choose <strong>File &gt; Save As...</strong> (<kbd>Ctrl+Shift+S</kbd>), or <strong>Save As</strong> on the Presets tab. Give the preset a name and, if you like, a description of what it is for: the description is shown whenever the preset is chosen. The new preset becomes the current one. The names of the built-in presets are reserved, and using the name of one of your own presets replaces it after asking.</p>
+
+  <h2 id="built-in">Built-in presets</h2>
+  <table>
+    <thead>
+      <tr><th>Preset</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Default</td><td>Organize only: renames and moves files and folders, with no artwork, metadata files or cast and crew images. MediaScout&rsquo;s out-of-the-box settings.</td></tr>
+      <tr><td>Organize + Artwork</td><td>Adds posters and backdrops for movies, shows, seasons and episodes.</td></tr>
+      <tr><td>Organize + Artwork + Metadata (Kodi)</td><td>Adds Kodi <code>.nfo</code> metadata files and per-file thumbnails, so Kodi shows the cast, plot, ratings and more.</td></tr>
+      <tr><td>Organize + Artwork + Metadata (Emby/Jellyfin)</td><td>Adds the metadata files Emby and Jellyfin read.</td></tr>
+      <tr><td>Full Automation</td><td>Every artwork variant, both kinds of metadata, cast and crew images, and Silent Mode, which picks the best match and overwrites without asking. The fastest to run, but only use it once you have checked that MediaScout matches your library correctly.</td></tr>
+    </tbody>
+  </table>
+  <p>MediaScout keeps the built-in presets up to date when it updates. You can delete any of them except Default. <strong>Restore Built-in Presets</strong> on the Presets tab puts all five back as they were shipped, replacing any preset of yours that has one of their names (it asks first).</p>
+
+  <h2 id="contents">What a preset contains</h2>
+  <p>Every option in the Settings dialog except the ones that belong to one computer or one person:</p>
+  <ul>
+    <li><strong>Left out:</strong> your Movies and TV Shows folders, the folders watched by Folder Monitoring, the Images By Name folder, a custom subtitle folder, your TMDB and TheTVDB keys, and your OpenSubtitles sign-in. A preset file is therefore safe to share.</li>
+    <li><strong>Also left out:</strong> <em>Ask Before Save Replaces a Preset</em>, since it is about presets themselves.</li>
+    <li><strong>Included:</strong> everything else, from the rename and download options and the naming formats to display choices such as the start tab, font size and where the Transcript is docked.</li>
+  </ul>
+
+  <h2 id="files">Preset files</h2>
+  <p>Each preset is a small <code>.json</code> file in <code>%APPDATA%\MediaScout\Presets</code>. <strong>Open Preset Folder</strong> on the Presets tab opens it, so you can back presets up, copy them to another computer, or rename and remove them. Presets survive MediaScout updates.</p>
+  <p>Presets can&rsquo;t be opened or saved while a Process, Fetch or Strip is running, because the settings must not change under a running job.</p>
+</section>

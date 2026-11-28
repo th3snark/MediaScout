@@ -1,0 +1,93 @@
+﻿<Window x:Class="MediaScout.ChangeTVBannerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:MediaScout.Helpers"
+        Title="{x:Static h:DialogNames.ChangeTVBannerTitle}"
+        AutomationProperties.AutomationId="{x:Static h:DialogNames.ChangeTVBannerId}"
+        Height="560"
+        Width="653"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:Controls="clr-namespace:MediaScout.Controls"
+        mc:Ignorable="d"
+        Icon="/MediaScout;component/Resources/Raster/media-scout-icon.png"
+        WindowStartupLocation="CenterOwner"
+        AllowsTransparency="False"
+        Opacity="1"
+        Background="{StaticResource AppWindowBackgroundBrush}">
+
+    <Window.Resources>
+      <DataTemplate x:Key="dtBanners">
+        <StackPanel Width="420"
+                    Margin="10">
+          <Controls:ImageUserControl SourcePath="{Binding Path=ThumbUri}"
+                                     DecodeWidth="512"
+                                     ShowFrame="False"
+                                     Margin="10"
+                                     Height="74"
+                                     Width="400"
+                                     Stretch="Uniform"
+                                     VerticalAlignment="Top" />
+          <TextBlock Text="{Binding Path=Resolution}"
+                     Foreground="{StaticResource AppForegroundBrush}"
+                     HorizontalAlignment="Center" />
+          <TextBlock HorizontalAlignment="Center"
+                     Margin="10,6,10,10">
+            <Hyperlink RequestNavigate="HandleLinkClick"
+                       NavigateUri="{Binding Path=PosterUri}">
+              <TextBlock Text="{Binding Path=FileName}"
+                         TextTrimming="CharacterEllipsis" />
+            </Hyperlink>
+          </TextBlock>
+        </StackPanel>
+      </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="LayoutRoot"
+          Margin="8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <Label Name="lblHeader"
+             Style="{StaticResource AppDialogHeadingStyle}">Select Banner</Label>
+      <Label Name="lblNoPosters"
+             Grid.Row="1"
+             Content="{Binding Status}"
+             Visibility="{Binding IsStatusVisible, Converter={StaticResource boolToVisConverter}}"
+             Margin="40,0"
+             Style="{StaticResource AppLoadingLabelStyle}" />
+      <ListBox Name="lstPosters"
+               Grid.Row="1"
+               ItemTemplate="{StaticResource dtBanners}"
+               ItemsSource="{Binding Banners}"
+               SelectedItem="{Binding SelectedBanner}"
+               Loaded="lstPosters_Loaded"
+               MouseDoubleClick="lstPosters_MouseDoubleClick"
+               Style="{StaticResource AppImageGalleryListStyle}"
+               TabIndex="0" />
+
+      <StackPanel Grid.Row="2"
+                  Style="{StaticResource AppDialogFooterStyle}">
+        <Button Name="btnDownloadAll"
+                Command="{Binding DownloadAllCommand}"
+                ToolTip="Download every banner shown above"
+                TabIndex="2"
+                Style="{StaticResource AppDialogButtonStyle}">_Download All</Button>
+        <Button Name="btnSelectBanner"
+                Command="{Binding ChooseCommand}"
+                IsDefault="True"
+                ToolTip="Use the selected banner"
+                TabIndex="1"
+                Style="{StaticResource AppDialogButtonStyle}">_Select Banner</Button>
+        <Button Name="btnCancel"
+                Command="{Binding CancelCommand}"
+                IsCancel="True"
+                ToolTip="Close without changing the current banner"
+                TabIndex="3"
+                Style="{StaticResource AppDialogButtonStyle}">_Cancel</Button>
+      </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,92 @@
+---
+layout: base.njk
+title: Settings Tour
+permalink: /documentation/settings/
+---
+<section class="page-header">
+  <h1>Settings Tour</h1>
+  <p>Everything MediaScout does is controlled from <strong>Tools &gt; Settings</strong>. This page goes through its ten tabs. Ticks and drop-downs take effect as soon as you change them; a typed value is saved when you leave the box or close the dialog. Hover over any setting in MediaScout for a fuller explanation.</p>
+</section>
+
+<section class="content-card content-card--prose">
+  <p>Most settings can be saved together as a <a href="/documentation/presets/">preset</a>, so you can switch between ways of working in one step. Before changing naming settings on a real library, read the <a href="/documentation/#before-you-start">notice on the Documentation page</a>.</p>
+
+  <h2 id="general">General</h2>
+  <figure class="doc-shot">
+    <img src="/assets/docs/settings-general.png" alt="The General tab of the Settings dialog" width="1184" height="992" loading="lazy">
+  </figure>
+  <ul>
+    <li><strong>Language</strong>: the language metadata is looked up in.</li>
+    <li><strong>Video Filetypes</strong>: the file extensions MediaScout treats as videos. <strong>Add Common Types</strong> adds the usual ones.</li>
+    <li><strong>Valid Filename Replace Char</strong>: what replaces characters Windows doesn&rsquo;t allow in file names, such as <code>:</code> in a title.</li>
+    <li><strong>Startup</strong>: which tab opens first, and whether the window starts maximised.</li>
+    <li><strong>Display</strong>: the font size, and the session badges that mark each title Processed, Fetched, Stripped and so on during this session, optionally kept between sessions.</li>
+    <li><strong>Overwrite Files</strong>: replace a file or folder of the same name when renaming instead of asking each time. Video files are never overwritten: both are kept and the newcomer gets a numbered name.</li>
+    <li><strong>Silent Mode</strong>: turns off the questions that can interrupt a run, choosing automatically instead. Not recommended until you have checked that MediaScout matches your library correctly.</li>
+    <li><strong>Automatically Check for Updates on Startup</strong>: you are only asked if there is a new version.</li>
+    <li><strong>Reset All Settings</strong>: puts every setting back to its default, including your folders and keys. Saved presets are kept.</li>
+  </ul>
+
+  <h2 id="metadata">Metadata</h2>
+  <figure class="doc-shot">
+    <img src="/assets/docs/settings-metadata.png" alt="The Metadata tab of the Settings dialog" width="1184" height="992" loading="lazy">
+  </figure>
+  <ul>
+    <li><strong>Search Term Filters</strong>: text removed from a folder or file name before it is searched for, such as release tags (a regular expression).</li>
+    <li><strong>Force Update</strong>: rewrite metadata files even when they already exist.</li>
+    <li><strong>Auto Select Movie Title</strong> / <strong>Auto Select TV Show Title</strong>: use the title the service gives without asking you to pick from its alternative titles.</li>
+    <li><strong>Enter Search Term For Lookup</strong>: always show the search box so you can type the search yourself, instead of searching by the title&rsquo;s ID or folder name.</li>
+    <li><strong>Output Format</strong>: which metadata files to write. <strong>Kodi</strong> writes <code>.nfo</code> files, which Kodi, Plex (through its NFO agent), Emby and Jellyfin read; <strong>Emby/Jellyfin</strong> writes <code>.xml</code> files. Both are off on a new install. The <a href="/how-it-works/">How It Works</a> page lists the files.</li>
+  </ul>
+
+  <h2 id="movies">Movies</h2>
+  <figure class="doc-shot">
+    <img src="/assets/docs/settings-movies.png" alt="The Movies tab of the Settings dialog" width="1184" height="992" loading="lazy">
+  </figure>
+  <ul>
+    <li><strong>File Format</strong> / <strong>Folder Format</strong>: how movie files and folders are named, with an example under each box. The numbered placeholders, such as <code>{0}</code> for the title and <code>{1}</code> for the year, are listed under the boxes.</li>
+    <li><strong>Rename Files</strong> and <strong>Move Unsorted Files</strong>: rename movie files to the File Format, and move loose movie files into a folder of their own.</li>
+    <li><strong>Fetch Images</strong>, <strong>Fetch File Images (for Kodi)</strong> and the <strong>Download All</strong> options: which artwork to download, from one poster and backdrop to every variant.</li>
+    <li><strong>Save Cast Images</strong> / <strong>Save Crew Images</strong>: download pictures of the people.</li>
+    <li><strong>Fetch Technical Info</strong>: read the resolution, codecs and audio channels from each file, for display and for use in naming formats. It uses ffmpeg, which MediaScout downloads the first time.</li>
+    <li><strong>Set Movie Folders</strong>: the folders that make up your movie library.</li>
+  </ul>
+
+  <h2 id="tv-shows">TV Shows</h2>
+  <figure class="doc-shot">
+    <img src="/assets/docs/settings-tv-shows.png" alt="The TV Shows tab of the Settings dialog" width="1184" height="992" loading="lazy">
+  </figure>
+  <ul>
+    <li><strong>File Format</strong>, <strong>Folder Format</strong>, <strong>Season Format</strong> and <strong>Special Format</strong>: how episode files, show folders, season folders and the Specials folder are named, with examples, and the zero padding for season and episode numbers (<code>1x01</code> or <code>01x001</code>).</li>
+    <li><strong>Season Keyword</strong> / <strong>Specials Keyword</strong>: the words MediaScout looks for to recognise season and Specials folders. Keep the season keyword in your Season Format, or renamed season folders won&rsquo;t be recognised after a reload.</li>
+    <li><strong>Rename Files</strong> and <strong>Move Unsorted Files</strong>: rename episodes to the File Format, and move loose episode files into the right show and season folder.</li>
+    <li>The image options: series, season and episode artwork, and the <strong>Download All</strong> variants.</li>
+    <li><strong>Save Actors Images</strong>, <strong>Save Crew Images</strong> and <strong>Fetch Technical Info</strong>, as for movies.</li>
+    <li><strong>Set TV Folders</strong>: the folders that make up your TV library.</li>
+  </ul>
+  <p>To give one show or movie its own formats, use <a href="/documentation/naming-overrides/">naming overrides</a> rather than changing these.</p>
+
+  <h2 id="folder-monitoring">Folder Monitoring</h2>
+  <p>A folder for TV and one for movies that MediaScout watches and processes new videos from automatically. See <a href="/documentation/folder-monitoring/">Folder Monitoring</a>.</p>
+
+  <h2 id="service-authentication">Service Authentication</h2>
+  <p>Your TMDB and TheTVDB keys and your OpenSubtitles sign-in, each with a <strong>Test</strong> button and a link to its setup guide. <strong>Show Keys</strong> reveals what you typed. A change takes effect after a restart (<strong>Restart Now</strong>). See <a href="/documentation/api-keys/">Getting API Keys</a>.</p>
+
+  <h2 id="subtitles">Subtitles</h2>
+  <p>Which subtitles to download from OpenSubtitles, in which languages, and where to save them. See <a href="/documentation/subtitles/">Subtitles</a>.</p>
+
+  <h2 id="cache">Cache</h2>
+  <ul>
+    <li><strong>Cache</strong>: MediaScout keeps the metadata it looks up for 14 days, so repeat runs are quicker and use fewer lookups. The tab shows the cache&rsquo;s size, with <strong>Clear</strong> and <strong>Open</strong>. Pictures are not cached.</li>
+    <li><strong>People Images (Emby/Jellyfin)</strong>: the shared <em>Images By Name</em> folder where cast and crew pictures are kept for Emby and Jellyfin, and whether to download them there. It also needs Save Actors Images and the Emby/Jellyfin output format.</li>
+  </ul>
+
+  <h2 id="transcript">Transcript</h2>
+  <figure class="doc-shot">
+    <img src="/assets/docs/settings-transcript.png" alt="The Transcript tab of the Settings dialog" width="1184" height="992" loading="lazy">
+  </figure>
+  <p>Where the Transcript panel sits (docked to a side, floating, tabbed or hidden; also under <strong>View &gt; Transcript</strong>), and whether it is exported as tab-delimited text or JSON.</p>
+
+  <h2 id="presets">Presets</h2>
+  <p>Open, save and manage presets. See <a href="/documentation/presets/">Presets</a>.</p>
+</section>
