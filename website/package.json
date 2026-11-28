@@ -8,9 +8,9 @@
     "serve": "eleventy --serve"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.0.0",
+    "@11ty/eleventy": "^3.1.8",
     "markdown-it": "^14.1.0",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.168.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
