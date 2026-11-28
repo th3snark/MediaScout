@@ -1,5 +1,6 @@
 ﻿using MediaScout.MetadataService.TMDB.v4;
 using MediaScout.MetadataService.TMDB.v4.Model;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using System;
@@ -86,6 +87,33 @@ namespace MediaScout.MetadataService.TMDB.Tests.V4
 
             Assert.Equal(1, result.TotalResults);
             Assert.Equal("Faves", result.Results[0].Name);
+        }
+
+        [Fact]
+        public async Task GetAccountListsAsync_LogsEndpointWithoutAccountId()
+        {
+            var handler = new StubHttpMessageHandler(_ => JsonResponse("""{ "page": 1, "total_pages": 1, "total_results": 0, "results": [] }"""));
+            var client = new HttpClient(handler) { BaseAddress = new Uri("https://fake.tmdb-v4.test/") };
+            var logger = new CapturingLogger();
+            var service = new TMDBMetadataServiceV4(client, Options.Create(new TMDBMetadataServiceV4Options()), new TMDBMetadataServiceV4Context(), logger);
+
+            await service.GetAccountListsAsync("secret-account-42", cancellationToken: TestContext.Current.CancellationToken);
+
+            Assert.Contains("/4/account/secret-account-42/lists", handler.Requests[0].RequestUri!.AbsolutePath);
+            var line = Assert.Single(logger.Messages);
+            Assert.Equal("TMDB v4 GET 4/account/{id}/lists", line);
+        }
+
+        private sealed class CapturingLogger : ILogger<TMDBMetadataServiceV4>
+        {
+            public List<string> Messages { get; } = [];
+
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+                Messages.Add(formatter(state, exception));
         }
 
         [Fact]

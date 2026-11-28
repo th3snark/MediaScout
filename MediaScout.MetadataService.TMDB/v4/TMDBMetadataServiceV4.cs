@@ -117,7 +117,8 @@ namespace MediaScout.MetadataService.TMDB.v4
             if (page.HasValue) queryParameters.Add("page", page.Value.ToString());
 
             var queryString = QueryStringHelper.Build(queryParameters);
-            return SendAsync<AccountListsResponse>(HttpMethod.Get, $"4/account/{accountObjectId}/lists{queryString}", cancellationToken: cancellationToken);
+            // The account ID identifies the user, so the log shows the endpoint without it.
+            return SendAsync<AccountListsResponse>(HttpMethod.Get, $"4/account/{accountObjectId}/lists{queryString}", logPath: "4/account/{id}/lists", cancellationToken: cancellationToken);
         }
 
         #endregion
@@ -182,9 +183,10 @@ namespace MediaScout.MetadataService.TMDB.v4
 
         #endregion
 
-        private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? bearerOverride = null, object? requestBody = null, CancellationToken cancellationToken = default)
+        // logPath: what the debug log shows instead of path, for a path that carries a user identifier.
+        private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? bearerOverride = null, object? requestBody = null, string? logPath = null, CancellationToken cancellationToken = default)
         {
-            _logger.LogDebug("TMDB v4 {Method} {Path}", method, path);
+            _logger.LogDebug("TMDB v4 {Method} {Path}", method, logPath ?? path);
 
             var request = new HttpRequestMessage(method, path);
 
@@ -203,9 +205,9 @@ namespace MediaScout.MetadataService.TMDB.v4
             return response;
         }
 
-        private async Task<T> SendAsync<T>(HttpMethod method, string path, string? bearerOverride = null, object? requestBody = null, CancellationToken cancellationToken = default)
+        private async Task<T> SendAsync<T>(HttpMethod method, string path, string? bearerOverride = null, object? requestBody = null, string? logPath = null, CancellationToken cancellationToken = default)
         {
-            var response = await SendAsync(method, path, bearerOverride, requestBody, cancellationToken);
+            var response = await SendAsync(method, path, bearerOverride, requestBody, logPath, cancellationToken);
             var jsonString = await response.Content.ReadAsStringAsync(cancellationToken);
             return JsonSerializer.Deserialize<T>(jsonString, JsonOptions)!;
         }
