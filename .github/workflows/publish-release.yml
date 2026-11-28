@@ -51,6 +51,9 @@ jobs:
     # The R2 secrets are only handed to a release tag or to master. A manual run from any
     # other branch still builds and tests (quality-gate) but cannot publish.
     if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master'
+    # The R2 and OpenSubtitles secrets live in the "release" environment, which GitHub only
+    # opens to the master branch and v* tags.
+    environment: release
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
